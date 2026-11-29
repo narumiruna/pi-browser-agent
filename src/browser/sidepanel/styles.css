@@ -109,12 +109,48 @@ button {
     transform 120ms ease;
 }
 
-button:hover:not(:disabled) {
-  background: var(--surface-hover);
+:where(.page-pen-tool-menu) button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-button:active:not(:disabled) {
-  transform: translateY(1px);
+dialog button {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.auth-method-options button {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+}
+
+input,
+select,
+textarea {
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+input,
+select {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  padding: 9px 11px;
+  resize: vertical;
 }
 
 button:focus-visible,
@@ -130,6 +166,14 @@ summary:focus-visible,
 button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 button.primary {
@@ -520,8 +564,8 @@ body[data-busy="true"] .status-dot {
   text-align: left;
 }
 
-.session-option:hover:not(:disabled),
-.session-option:focus-visible {
+.session-option:focus-visible,
+.session-option:hover:not(:disabled) {
   background: var(--surface-subtle);
 }
 
@@ -581,19 +625,6 @@ body[data-busy="true"] .status-dot {
 #new-session:hover {
   border-color: color-mix(in srgb, var(--accent) 28%, transparent);
   background: color-mix(in srgb, var(--accent) 16%, var(--surface));
-}
-
-input,
-select,
-textarea {
-  border-radius: 9px;
-  background: var(--surface);
-}
-
-input,
-select {
-  min-height: 36px;
-  padding: 6px 10px;
 }
 
 .settings-page[hidden],
@@ -725,13 +756,6 @@ body[data-view="microphone"] {
   margin: 5px 0 9px;
   color: var(--text-muted);
   font-size: 0.78rem;
-}
-
-textarea {
-  display: block;
-  width: 100%;
-  padding: 9px 11px;
-  resize: vertical;
 }
 
 #system-prompt,
@@ -913,10 +937,6 @@ textarea {
   box-shadow: none;
 }
 
-.assistant-turn > .message + .message {
-  margin-top: 6px;
-}
-
 .assistant-turn > .message > .role:not(.activity-title) {
   display: none;
 }
@@ -1017,6 +1037,10 @@ textarea {
   margin-inline-end: 7px;
   color: var(--success);
   content: "✓";
+}
+
+.assistant-turn > .message + .message {
+  margin-top: 6px;
 }
 
 .markdown,
@@ -1508,17 +1532,6 @@ button.remove-pasted-image {
   max-width: 176px;
 }
 
-:where(.page-pen-tool-menu) button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 6px;
-  text-align: start;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
 .page-pen-tool-menu .radix-icon {
   flex-shrink: 0;
 }
@@ -1692,13 +1705,6 @@ dialog h2 {
   overflow-wrap: anywhere;
 }
 
-dialog button {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
 dialog::backdrop {
   background: rgb(12 13 18 / 48%);
   backdrop-filter: blur(3px);
@@ -1837,12 +1843,6 @@ dialog p {
   display: grid;
   gap: 8px;
   margin-top: 16px;
-}
-
-.auth-method-options button {
-  justify-content: flex-start;
-  width: 100%;
-  text-align: left;
 }
 
 #auth-provider-dialog .searchable-select {

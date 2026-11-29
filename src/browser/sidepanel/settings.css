@@ -214,23 +214,6 @@
   margin: 4px 0 12px;
 }
 
-.settings-help {
-  margin-top: 24px;
-  border-top: 1px solid var(--border);
-}
-
-.settings-help summary {
-  display: list-item;
-  align-content: center;
-  padding-block: 12px;
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-
-.settings-help p:last-child {
-  margin-bottom: 0;
-}
-
 .settings-actions,
 .skills-actions {
   display: flex;
@@ -417,6 +400,23 @@
 
 .settings-page .icon-button {
   min-width: 44px;
+}
+
+.settings-help {
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-help summary {
+  display: list-item;
+  align-content: center;
+  padding-block: 12px;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.settings-help p:last-child {
+  margin-bottom: 0;
 }
 
 .tool-options,
