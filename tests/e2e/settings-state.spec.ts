@@ -252,7 +252,7 @@ test("thinking options match the locked SDK intersected with the six persisted n
       thinkingLevel: "medium",
     })
     const page = await openSettings(harness)
-    for (const id of ["gpt-5-mini", "gpt-5.1", "gpt-5.4", "o3-mini"]) {
+    for (const id of ["gpt-5-mini", "gpt-5.1", "gpt-5.4", "o3"]) {
       await chooseModel(page, id)
       const supported = getSupportedThinkingLevels(model(id)).filter((level) =>
         persistedLevels.includes(level),

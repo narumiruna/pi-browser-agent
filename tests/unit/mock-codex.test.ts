@@ -5,7 +5,6 @@ describe("Codex request tool declarations", () => {
   test("reads top-level declarations", () => {
     expect(
       declaredToolNames({
-        instructions: "",
         tools: [{ name: "browser_read_page" }],
         input: [],
       }),
@@ -15,7 +14,6 @@ describe("Codex request tool declarations", () => {
   test("reads additional_tools declarations without top-level tools", () => {
     expect(
       declaredToolNames({
-        instructions: "",
         input: [
           { type: "additional_tools", tools: [{ name: "browser_read_page" }] },
           { type: "additional_tools", tools: [{ name: "skills_load" }] },
@@ -27,7 +25,6 @@ describe("Codex request tool declarations", () => {
   test("reads both declaration locations and ignores other input items", () => {
     expect(
       declaredToolNames({
-        instructions: "",
         tools: [{ name: "browser_read_page" }],
         input: [
           { type: "additional_tools" },
@@ -42,7 +39,6 @@ describe("Codex request tool declarations", () => {
   test("retains historical declarations when a developer notice removes availability", () => {
     expect(
       declaredToolNames({
-        instructions: "",
         input: [
           { type: "additional_tools", tools: [{ name: "skills_load" }] },
           {
