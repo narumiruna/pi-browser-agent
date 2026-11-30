@@ -43,7 +43,11 @@
   "side_panel": {
     "default_path": "src/browser/sidepanel/index.html"
   },
+  "sandbox": {
+    "pages": ["src/browser/mermaid-sandbox/index.html"]
+  },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; connect-src http: https:"
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src http: https:",
+    "sandbox": "sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
   }
 }

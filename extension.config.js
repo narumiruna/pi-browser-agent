@@ -3,6 +3,8 @@ import { rspack } from "@rspack/core"
 /** @type {import("extension").FileConfig} */
 export default {
   config(config) {
+    config.optimization ??= {}
+    config.optimization.splitChunks = { chunks: "async" }
     config.plugins ??= []
     config.plugins.push(
       new rspack.DefinePlugin({
