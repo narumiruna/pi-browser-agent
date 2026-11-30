@@ -1,7 +1,6 @@
 export const CODEX_RESPONSES_URL = "https://chatgpt.com/backend-api/codex/responses"
 
 export type CodexRequest = {
-  instructions: string
   tools?: { name: string }[]
   input: {
     type?: string

@@ -43,6 +43,55 @@ describe("restricted assistant Markdown", () => {
     ).toBeNull()
   })
 
+  test("highlights named code without changing its text or interpreting its contents", () => {
+    const code = 'const price = "$20" // <tag>'
+    const container = render(`\`\`\`ts title\n${code}\n\`\`\`\n\n\`\`\`unknown\n${code}\n\`\`\``)
+    const [highlighted, plain] = container.querySelectorAll("pre code")
+    expect(highlighted?.querySelector(".hljs-keyword")?.textContent).toBe("const")
+    expect(highlighted?.textContent).toBe(code)
+    expect(plain?.children).toHaveLength(0)
+    expect(plain?.textContent).toBe(code)
+    expect(container.querySelector("tag, math")).toBeNull()
+  })
+
+  test("renders inline and display math without interpreting code, money or escaped delimiters", () => {
+    const container = render(
+      [
+        String.raw`Read $x^2$ and \(y_1\).`,
+        String.raw`$$\frac{1}{2}$$`,
+        String.raw`\[\sqrt{3}\]`,
+        "Prices: $5 and $10. The code is `$x$`.",
+        String.raw`Escaped \$x\$ and incomplete $y.`,
+      ].join("\n\n"),
+    )
+    expect(container.querySelectorAll('math[display="block"]')).toHaveLength(2)
+    expect(container.querySelectorAll("math:not([display])")).toHaveLength(2)
+    for (const selector of ["msup", "msub", "mfrac", "msqrt"])
+      expect(container.querySelector(selector)).not.toBeNull()
+    expect(container.textContent).toContain("Prices: $5 and $10. The code is $x$.")
+    expect(container.textContent).toContain("Escaped $x$ and incomplete $y.")
+  })
+
+  test("falls back to literal invalid math and disallows links and image loads from math", () => {
+    const container = render(
+      String.raw`Invalid $\undefinedMacro$; $\href{https://example.test}{link}$; $\includegraphics{https://example.test/pixel}$.`,
+    )
+    expect(container.textContent).toContain(String.raw`$\undefinedMacro$`)
+    expect(container.querySelector("a, img, mglyph, [href], [src], [style]")).toBeNull()
+  })
+
+  test("marks only closed Mermaid fences as diagrams", () => {
+    const source = "flowchart LR\n  A --> B"
+    for (const fence of ["```", "~~~"]) {
+      const markdown = `${fence}Mermaid\n${source}\n`
+      expect(render(markdown).querySelector(".mermaid-source")).toBeNull()
+      expect(render(`${markdown}${fence}`).querySelector(".mermaid-source")?.textContent).toBe(
+        source,
+      )
+    }
+    expect(render("````mermaid\nflowchart LR\n```").querySelector(".mermaid-source")).toBeNull()
+  })
+
   test("accepts every partial prefix of a streamed fence without executable nodes", () => {
     const text =
       "# Title\n\n```html\n<img src=x onerror=alert(1)>\n```\n\n[link](https://example.test)"

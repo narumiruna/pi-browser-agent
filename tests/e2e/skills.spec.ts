@@ -102,6 +102,14 @@ async function savedSessions(page: Page): Promise<unknown[]> {
   })
 }
 
+function developerPrompt(request: CodexRequest | undefined): string {
+  const prompt = request?.input.find(
+    (item) => item.role === "developer" && typeof item.content === "string",
+  )?.content
+  if (typeof prompt !== "string") throw new Error("Missing leading Codex developer prompt")
+  return prompt
+}
+
 async function send(page: Page, prompt: string, answer: string): Promise<void> {
   await page.locator("#prompt").fill(prompt)
   await page.locator("#send").click()
@@ -149,9 +157,10 @@ test("reviewed skills disclose metadata before model-requested load and retain h
     await send(harness.controller, `Use the enabled ${NAME} skill.`, "Skill round 2 complete")
     expect(requests).toHaveLength(2)
     const catalog = JSON.stringify([{ id, name: NAME, description: DESCRIPTION }])
-    expect(requests[0]?.instructions).toContain(catalog)
+    const initialPrompt = developerPrompt(requests[0])
+    expect(initialPrompt).toContain(catalog)
+    expect(initialPrompt).not.toContain('"body":')
     expect(JSON.stringify(requests[0])).not.toContain("SKILL_BODY_PRIVATE_E2E_MARKER")
-    expect(requests[0]?.instructions).not.toContain('"body":')
     // Codex can anchor new declarations in additional_tools rather than top-level tools.
     expect(declaredToolNames(requests[0])).toContain("skills_load")
     expect(JSON.stringify(requests[1]?.input)).toContain("SKILL_BODY_PRIVATE_E2E_MARKER")
@@ -177,7 +186,7 @@ test("reviewed skills disclose metadata before model-requested load and retain h
         ),
       }),
     )
-    expect(requests[2]?.instructions).not.toContain(catalog)
+    expect(developerPrompt(requests[2])).not.toContain(catalog)
     // Removing availability does not redact a previously authorized tool result.
     expect(JSON.stringify(requests[2]?.input)).toContain("SKILL_BODY_PRIVATE_E2E_MARKER")
 
@@ -206,7 +215,7 @@ test("reviewed skills disclose metadata before model-requested load and retain h
         ),
       }),
     )
-    expect(requests[3]?.instructions).not.toContain(catalog)
+    expect(developerPrompt(requests[3])).not.toContain(catalog)
     expect(JSON.stringify(requests[3]?.input)).toContain("SKILL_BODY_PRIVATE_E2E_MARKER")
     expect(JSON.stringify(await savedSessions(harness.controller))).toContain(
       "SKILL_BODY_PRIVATE_E2E_MARKER",

@@ -3,7 +3,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-biome migrate --write
-biome format --write src
-biome check --write src
+npx biome migrate --write
+npx biome format --write src
+npx biome check --write src
 zizmor --pedantic .

@@ -415,7 +415,11 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
     const messages = [...runtime.agent.state.messages, ...(streaming ? [streaming] : [])].filter(
       (message) => message.role !== "system",
     )
-    transcriptRenderer.render(messages, `${runtime.activeSession.id}:${transcriptPathVersion}`)
+    transcriptRenderer.render(
+      messages,
+      `${runtime.activeSession.id}:${transcriptPathVersion}`,
+      streaming,
+    )
     if (messages.length === 0) {
       const emptyState = document.createElement("div")
       emptyState.className = "empty-state"

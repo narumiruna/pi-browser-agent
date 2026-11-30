@@ -5,9 +5,11 @@ import { activityText, conversationText } from "./conversation-copy.js"
 import { CopyButton, type CopyButtonKind } from "./copy-button.js"
 import { imageContentSource } from "./images.js"
 import { renderMarkdown } from "./markdown.js"
+import { renderDiagram } from "./markdown-diagram.js"
 
 interface MessageRenderOptions {
   developerDetails?: boolean
+  streaming?: boolean
   onAnnotateScreenshot?: (image: ImageContent) => void
 }
 
@@ -93,6 +95,7 @@ function appendProse(
   text: string,
   markdown: boolean,
   state: ContentState,
+  streaming: boolean,
   blockKey = 0,
 ): void {
   if (!markdown) {
@@ -102,13 +105,18 @@ function appendProse(
   const block = document.createElement("div")
   block.className = "markdown"
   block.append(renderMarkdown(text))
+  let diagramCount = 0
   for (const [index, pre] of block.querySelectorAll("pre").entries()) {
     const wrapper = document.createElement("div")
     const codeText = pre.querySelector("code")?.textContent ?? ""
-    const visualExample = /[\u2500-\u257f]/u.test(codeText)
+    const diagram = pre.classList.contains("mermaid-source")
+    const visualExample = !diagram && /[\u2500-\u257f]/u.test(codeText)
     wrapper.className = visualExample ? "code-block visual-example" : "code-block"
     pre.replaceWith(wrapper)
     wrapper.append(pre)
+    if (diagram && !streaming && diagramCount++ < 4) {
+      renderDiagram(wrapper, pre, codeText)
+    }
     if (!visualExample && codeText) {
       wrapper.append(
         copyButton(
@@ -190,7 +198,7 @@ export function renderMessageContent(
     appendTextContent(container, text)
   } else if (typeof message.content === "string") {
     text = message.content
-    appendProse(container, text, message.role === "assistant", state)
+    appendProse(container, text, message.role === "assistant", state, options.streaming === true)
     if (message.role === "assistant") answers.push(text)
   } else {
     const textParts: string[] = []
@@ -231,7 +239,16 @@ export function renderMessageContent(
         }
       } else if (item.type === "text") {
         textParts.push(item.text)
-        if (item.text) appendProse(container, item.text, message.role === "assistant", state, index)
+        if (item.text) {
+          appendProse(
+            container,
+            item.text,
+            message.role === "assistant",
+            state,
+            options.streaming === true,
+            index,
+          )
+        }
         if (message.role === "assistant") answers.push(item.text)
       } else if (item.type === "toolCall") {
         toolCall = message.role === "assistant"
@@ -328,7 +345,7 @@ export class TranscriptRenderer {
         : (options.developerDetails ?? developerDetailsEnabled())
   }
 
-  render(messages: AgentMessage[], sessionId: string): void {
+  render(messages: AgentMessage[], sessionId: string, streaming?: AgentMessage): void {
     const changedSession = sessionId !== this.sessionId
     const nearBottom =
       this.transcript.scrollHeight - this.transcript.scrollTop - this.transcript.clientHeight < 48
@@ -377,7 +394,8 @@ export class TranscriptRenderer {
         view = { node, content, state: newContentState(), signature: "", initialized: false }
         this.views.set(key, view)
       }
-      const signature = `${getLocale()}:${JSON.stringify(message)}`
+      const isStreaming = message === streaming
+      const signature = `${getLocale()}:${isStreaming}:${JSON.stringify(message)}`
       if (view.signature !== signature) {
         view.content.replaceChildren()
         const rendered =
@@ -386,6 +404,7 @@ export class TranscriptRenderer {
             : renderMessageContent(view.content, message, this.images, view.state, {
                 ...this.options,
                 developerDetails: this.developerDetails,
+                streaming: isStreaming,
               })
         const heading = view.node.firstElementChild as HTMLElement
         if (message.role === "toolResult") {

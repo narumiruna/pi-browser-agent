@@ -23,6 +23,9 @@
   --border: #d5d7e0;
   --danger: #c93636;
   --success: #238b57;
+  --code-keyword: #7035a0;
+  --code-string: #156042;
+  --code-number: #89501d;
   --shadow: 0 8px 24px rgb(31 35 48 / 8%);
 }
 
@@ -56,6 +59,9 @@
     --border: #464852;
     --danger: #ff7b7b;
     --success: #65d69c;
+    --code-keyword: #d6a3f3;
+    --code-string: #8cd3ae;
+    --code-number: #ffc384;
     --shadow: 0 8px 24px rgb(0 0 0 / 24%);
   }
 }
@@ -1123,8 +1129,54 @@ body[data-view="microphone"] {
 }
 
 .markdown pre,
+.math-display,
 .table-scroll {
   overflow-x: auto;
+}
+
+.math-display {
+  display: block;
+}
+
+.mermaid-diagram {
+  position: absolute;
+  visibility: hidden;
+  width: 100%;
+  min-height: 48px;
+  max-height: 1000px;
+  border: 0;
+  pointer-events: none;
+}
+
+.mermaid-diagram.rendered {
+  position: static;
+  display: block;
+  visibility: visible;
+  margin-block-start: 40px;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-built_in {
+  color: var(--code-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-attr {
+  color: var(--code-string);
+}
+
+.hljs-number,
+.hljs-type,
+.hljs-title {
+  color: var(--code-number);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--text-muted);
 }
 
 .code-block {

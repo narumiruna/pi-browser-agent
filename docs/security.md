@@ -138,7 +138,9 @@ Selection requires an idle, auth-stable, owned session and is rechecked before t
 
 ## Transcript rendering
 
-Assistant Markdown is untrusted. Bundled Marked escapes raw HTML and suppresses image rendering; DOMPurify permits only presentation tags and necessary attributes. A separate URL check rejects non-HTTP(S), relative, and credential-bearing links. Allowed links open only on user clicks with `noopener noreferrer`. Script, SVG, MathML, forms, embeds, event handlers, inline styles, and passive remote resources are excluded. Sanitization also applies to incomplete streams and restored transcripts. Existing validated raster-image message blocks remain on their separate data-URL path.
+Assistant Markdown is untrusted. Bundled Marked escapes raw HTML and suppresses Markdown images. DOMPurify allows only presentation tags and attributes, including Highlight.js spans and KaTeX MathML with trust disabled. Raw SVG and MathML, forms, embeds, event handlers, inline styles, and passive remote resources are excluded. A separate URL check rejects non-HTTP(S), relative, and credential-bearing links. Allowed links open only on user clicks with `noopener noreferrer`. Sanitization also applies to incomplete streams and restored transcripts. Validated raster-image message blocks remain on their separate data-URL path.
+
+Mermaid runs in an opaque-origin sandbox without extension API access. Its content security policy allows bundled scripts, inline styles, and data images, but no network requests. Rendering uses strict mode, disables HTML labels, rejects configuration directives and front matter, and does not bind diagram actions. The sandbox shows generated SVG only as an image and sends only its aspect ratio to the Side Panel. It attempts at most four diagrams per assistant text block, with at most 8,000 UTF-16 units and 150 edges per diagram. Invalid or unsupported diagrams remain source text.
 
 User messages, thinking, and tool payloads remain plain text. Copy controls invoke the Clipboard API only from a user gesture and report failures without requesting new permissions. Rendered HTML, disclosure state, and DOM node registries are not persisted or sent to models. Saved discovery results cannot restore a live reference registry.
 
@@ -146,7 +148,7 @@ User messages, thinking, and tool payloads remain plain text. Copy controls invo
 
 The production build includes `pi-agent-core`, browser-compatible built-in `pi-ai` provider code, and browser-owned Codex OAuth. It excludes Amazon Bedrock's Node-only adapter, native processes, shell tools, filesystem discovery, dynamic remote code, and Node OAuth callback modules. The browser-boundary probe bundles all registered providers and their lazy API paths. `npm run audit:artifact` parses emitted JavaScript and rejects executable Node built-in imports while ignoring documentation strings, and also rejects loopback transport URLs, remote scripts, source maps, embedded credential patterns, bookmark mutation calls, and unexpected required, optional, or host permissions. It also requires screenshot access to remain declared as optional `<all_urls>` and rejects every required host permission.
 
-On 2026-09-21, `npm audit --omit=dev` and `npm audit` both reported zero vulnerabilities. Markdown dependencies are pinned to Marked 18.0.13 and DOMPurify 3.4.15 in the lockfile and bundled locally; no parser or sanitizer code is fetched at runtime.
+On 2026-09-21, `npm audit --omit=dev` and `npm audit` both reported zero vulnerabilities. Markdown and rich rendering dependencies are pinned in the lockfile and bundled locally. No renderer, parser, or sanitizer code is fetched at runtime.
 
 ## Residual risks
 
