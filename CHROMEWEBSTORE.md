@@ -88,7 +88,7 @@ Public availability and suitability for the store form have not been verified in
 
 ## Store submission
 
-Complete the listing and privacy details in the Developer Dashboard before submission. The API cannot create a store item. For an existing item, follow the [GitHub Actions publishing steps](README.md#publish-a-release-to-the-chrome-web-store). Check the Developer Dashboard for review and publication status.
+Complete the listing and privacy details in the Developer Dashboard before you merge the release pull request. The API cannot create a store item. For an existing item, the [Release workflow](README.md#publish-a-release-to-the-chrome-web-store) submits the package for review automatically. Check the Developer Dashboard for review and publication status.
 
 ## Version history
 

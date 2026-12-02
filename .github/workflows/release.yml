@@ -16,6 +16,8 @@ permissions:
 jobs:
   release:
     name: release
+    outputs:
+      release_tag: ${{ steps.archive.outputs.tag }}
     permissions:
       contents: write # Create releases and upload extension archives with GITHUB_TOKEN.
     runs-on: ubuntu-latest
@@ -63,6 +65,7 @@ jobs:
           mv dist/pi-browser-agent-chrome.zip dist/pi-browser-agent.zip
           test -s dist/pi-browser-agent.zip
       - name: Create release or upload extension archive
+        id: archive
         if: steps.extension_release.outputs.needed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,3 +77,100 @@ jobs:
           else
             gh release create "$tag" "$archive" --target "$GITHUB_SHA" --title "$tag" --generate-notes
           fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Submit the extension for review
+    needs: release
+    if: >-
+      github.repository == 'narumiruna/pi-browser-agent' &&
+      github.ref == 'refs/heads/main' &&
+      needs.release.outputs.release_tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # Download the GitHub release asset.
+      id-token: write # Obtain a GitHub OIDC token for Google Cloud authentication.
+    env:
+      CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+      CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+    steps:
+      - name: Download and verify the release package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.release.outputs.release_tag }}
+          GCP_WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+        shell: bash
+        run: |
+          : "${GCP_WIF_PROVIDER:?Set the GCP_WIF_PROVIDER Actions variable.}"
+          : "${CWS_PUBLISHER_ID:?Set the CWS_PUBLISHER_ID Actions variable.}"
+          : "${CWS_EXTENSION_ID:?Set the CWS_EXTENSION_ID Actions variable.}"
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a release tag in the form vX.Y.Z." >&2
+            exit 1
+          fi
+
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease \
+            | jq -e '.isDraft == false and .isPrerelease == false' >/dev/null; then
+            echo "Expected a published GitHub release that is not a prerelease." >&2
+            exit 1
+          fi
+
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern pi-browser-agent.zip
+          if ! unzip -p pi-browser-agent.zip manifest.json \
+            | jq -e --arg version "${RELEASE_TAG#v}" '.manifest_version == 3 and .version == $version' >/dev/null; then
+            echo "The package must contain a root Manifest V3 file with the release version." >&2
+            exit 1
+          fi
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.CWS_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Upload and submit for review
+        env:
+          CWS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        shell: bash
+        run: |
+          api=https://chromewebstore.googleapis.com
+          item="publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID"
+
+          cws() {
+            local response
+            if ! response=$(curl --silent --show-error --fail-with-body --max-time 60 \
+              --header "Authorization: Bearer $CWS_ACCESS_TOKEN" "$@"); then
+              jq -c '.error // empty' <<< "$response" >&2 || true
+              return 1
+            fi
+            printf '%s\n' "$response"
+          }
+
+          upload=$(cws --request POST --header 'Content-Type: application/zip' \
+            --data-binary @pi-browser-agent.zip "$api/upload/v2/$item:upload")
+          state=$(jq -r '.uploadState // empty' <<< "$upload")
+          for ((attempt = 0; attempt < 24; attempt++)); do
+            if [[ "$state" != IN_PROGRESS ]]; then
+              break
+            fi
+            sleep 5
+            status=$(cws "$api/v2/$item:fetchStatus")
+            state=$(jq -r '.lastAsyncUploadState // empty' <<< "$status")
+          done
+          if [[ "$state" != SUCCEEDED ]]; then
+            echo "Chrome Web Store upload did not succeed (state: ${state:-missing}). Check the Developer Dashboard." >&2
+            exit 1
+          fi
+
+          submission=$(cws --request POST --header 'Content-Type: application/json' \
+            --data '{"publishType":"DEFAULT_PUBLISH"}' "$api/v2/$item:publish")
+          jq -c '{state, warningInfo}' <<< "$submission"
+          jq -e '.state == "PENDING_REVIEW" or .state == "PUBLISHED" or .state == "PUBLISHED_TO_TESTERS"' \
+            <<< "$submission" >/dev/null

@@ -193,19 +193,18 @@ Set the repository Actions secret `PAT_TOKEN` to a fine-grained personal access 
 
 ### Publish a release to the Chrome Web Store
 
-The **Publish to Chrome Web Store** workflow uses the `pi-browser-agent.zip` asset from a GitHub release. It does not run automatically.
+The **Release** workflow on `main` automatically submits `pi-browser-agent.zip` from a stable GitHub release after it creates the release with the ZIP or adds the missing ZIP. Runs that only update a release pull request or find the ZIP already attached do not submit it.
 
 1. In the repository's **Settings → Secrets and variables → Actions**, configure:
-   - Secret `CWS_SERVICE_ACCOUNT`: the service account email, not a JSON key.
+   - Variable `CWS_SERVICE_ACCOUNT`: the service account email, not a JSON key.
    - Variable `GCP_WIF_PROVIDER`: the full Workload Identity Provider resource name, in the form `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/providers/PROVIDER_ID`.
    - Variable `CWS_PUBLISHER_ID`: the Publisher ID from the Developer Dashboard's publisher settings.
    - Variable `CWS_EXTENSION_ID`: the Item ID from the extension's **Package** tab in the Developer Dashboard.
-2. In Google Cloud, enable the Chrome Web Store API and the IAM Service Account Credentials API. Restrict the provider to this repository and `refs/heads/main`. Grant that GitHub identity `roles/iam.workloadIdentityUser` on the service account. [Link the service account](https://developer.chrome.com/docs/webstore/service-accounts) to the publisher in the Chrome Web Store Developer Dashboard.
+2. In Google Cloud, enable the Chrome Web Store API and the IAM Service Account Credentials API. Restrict the provider to this repository and `refs/heads/main`. If the provider also checks the workflow path or event, allow `.github/workflows/release.yml` on `main` for `push`. Grant that GitHub identity `roles/iam.workloadIdentityUser` on the service account. [Link the service account](https://developer.chrome.com/docs/webstore/service-accounts) to the publisher in the Chrome Web Store Developer Dashboard.
 3. Complete the existing store item's listing and privacy details. See [the store checklist](CHROMEWEBSTORE.md).
-4. In stable Chrome, complete and record the [manual acceptance checks](docs/manual-acceptance.md#procedure) for the production build from the selected GitHub release.
-5. In GitHub, open **Actions → Publish to Chrome Web Store → Run workflow**. Select `main` and enter a published GitHub release tag in the form `vX.Y.Z`. The ZIP's manifest version must be higher than the previous package version in the Developer Dashboard.
+4. Before you merge the release pull request, complete and record the [manual acceptance checks](docs/manual-acceptance.md#procedure) in stable Chrome with a production build from that pull request. The manifest version must be higher than the previous package version in the Developer Dashboard.
 
-The workflow uploads the ZIP, waits for the upload to complete, and submits the version for review. The store publishes it after approval. If the workflow fails after upload, check the Developer Dashboard before you run it again.
+The workflow verifies that the ZIP contains a root Manifest V3 file that matches the release tag, uploads the ZIP, and submits it for review. The store publishes it after approval. If submission fails, check the Developer Dashboard before you re-run the failed job in the same **Release** run.
 
 ## Troubleshooting
 
