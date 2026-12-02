@@ -118,7 +118,7 @@ Assistant answers support Markdown headings, lists, tables, and links. For riche
 2. **LaTeX:** Use `$...$` or `\(...\)` for inline math, and `$$...$$` or `\[...\]` for display math.
 3. **Code:** Label fenced code blocks with a language such as `ts`, `python`, or `bash` for syntax highlighting.
 
-If a diagram cannot render or a language is not recognized, the source stays visible. All rendering runs locally without extra permissions. Raw HTML and Markdown images are not rendered; only explicit HTTP(S) links are clickable.
+If a diagram cannot render or a language is not recognized, the source stays visible. If the Markdown sanitizer cannot return content, the answer appears as plain text. All rendering runs locally without extra permissions. Raw HTML and Markdown images are not rendered; only explicit HTTP(S) links are clickable.
 
 Each answer places a labeled **Copy all** action in its bottom action row, while each copyable code block places **Copy code** inside the block's top-right corner. Box-drawing visual examples omit the local copy action. Copy labels temporarily change to **Copying…**, **Copied**, or **Copy failed**, with matching icons, tooltips, and screen-reader status updates. User messages, tool data, and thinking remain plain text.
 
