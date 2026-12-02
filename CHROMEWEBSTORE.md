@@ -86,9 +86,13 @@ Public availability and suitability for the store form have not been verified in
 - Support URL: https://github.com/narumiruna/pi-browser-agent/issues
 - Homepage: https://github.com/narumiruna/pi-browser-agent
 
+## Store submission
+
+Complete the listing and privacy details in the Developer Dashboard before submission. The API cannot create a store item. For an existing item, follow the [GitHub Actions publishing steps](README.md#publish-a-release-to-the-chrome-web-store). Check the Developer Dashboard for review and publication status.
+
 ## Version history
 
-The source manifest is at `0.12.1`. The release workflow assigns the next version from pending changesets.
+The GitHub release workflow assigns the next version from pending changesets.
 
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
@@ -101,4 +105,4 @@ Rebuild with the repository's locked dependencies. Local production verification
 
 The declared Chrome 116 minimum has an unresolved startup limitation recorded in `docs/manual-acceptance.md`. Newer Chromium tests do not establish minimum-version acceptance. Native permission prompts, physical devices, and real provider authentication remain owner acceptance checks. Do not weaken trusted-storage restrictions to bypass the limitation.
 
-No store rejection or publication history was verified. Store submission is outside this pull request.
+No store rejection or publication history was verified.
