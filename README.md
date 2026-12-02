@@ -6,8 +6,8 @@ No local agent process, native host, shell, general filesystem access, pairing s
 
 ## Requirements
 
-- Node.js 22.19 or a newer supported even-numbered release
-- Chrome 116 or newer
+- Node.js 26 for builds and tests. CI uses this version.
+- A current Chrome release. The manifest permits Chrome 116, but the production extension has a [known startup failure on Chrome 116](docs/manual-acceptance.md#known-minimum-version-baseline-limitation).
 - A credential for at least one supported provider, or a ChatGPT Plus/Pro account with Codex access
 
 ## Install and build
@@ -43,7 +43,7 @@ Load the production artifact:
 
 **Element selection shortcut:** Press **Cmd+Shift+E** on macOS or **Ctrl+Shift+E** on Windows/Linux to open Pi Browser Agent and start selecting a page element. Press it again, or press **Esc**, to cancel selection without closing the panel. If site access is missing, select the picker button when prompted to authorize the site. The shortcut never sends a message. Change its assignment at `chrome://extensions/shortcuts`; another extension or Chrome can leave the suggested key unassigned. The picker tooltip shows the assigned key, refreshed when the panel receives focus. A command waiting for panel startup expires after 10 seconds; page/tab/window changes and worker restart discard it. Retry the shortcut if startup takes longer.
 
-**Generate an image:** Sign in to **OpenAI Codex (legacy)** with an account, then ask Pi to generate an image. The `codex_imagegen` tool requires fresh confirmation for each quota-consuming request and displays the result in the conversation. It also works with another chat provider or without a readable page. Request an explicit size, such as `512x512`, to reduce output dimensions; omission keeps automatic sizing. Static PNG, JPEG, and WebP results are limited to 3 MB; larger results fail without retry. See [image generation, limits, and account requirements](docs/image-generation.md).
+**Generate an image:** Choose **Add credential → Sign in with an account → OpenAI Codex — Account**. Complete login, then ask Pi to generate an image. The `codex_imagegen` tool requires fresh confirmation for each quota-consuming request and displays the result in the conversation. It also works with another chat provider or without a readable page. Request an explicit size, such as `512x512`, to reduce output dimensions; omission keeps automatic sizing. Static PNG, JPEG, and WebP results are limited to 3 MB; larger results fail without retry. See [image generation, limits, and account requirements](docs/image-generation.md).
 
 **Browser action confirmations:** Settings offers **Strict** (confirm every protected action), **Balanced** (default on new installations; remember an approved matching action until Chrome restarts), and **Convenient** (remember it across restarts until cleared). Existing installations start in Strict until a mode is selected. Approvals match the action and target: changed WebMCP arguments, bookmark queries, or destination URLs ask again. Submits, downloads, native option selections, actual checkbox/radio state changes, and clicks without a stable target always ask; the same WebMCP call may still have side effects. Use **Clear remembered approvals** in Settings or switch modes to revoke shortcuts. Escape rejects an open action confirmation, including after an earlier approval. Chrome's own permission prompts and runtime access checks remain separate.
 
@@ -106,7 +106,7 @@ The agent can read visible text and selection, discover visible controls and scr
 - Chrome can treat `<all_urls>` as satisfying narrower host requests. Pi Browser Agent separately records exact origins approved by explicit Send, login, site-access, catalog-load, GitHub-fetch, or cross-origin confirmation actions and requires that approval for ordinary access.
 - A message accepts up to four pasted PNG, JPEG, WebP, or GIF images using at most 3 MB in total.
 - Page text, selections, selected-element context, screenshot metadata, bookmark data, and WebMCP results are labeled as untrusted model input.
-- Bookmark access is optional and absent by default. Every search or recent-bookmark read requires confirmation, returns at most 50 items and 50 KB, and sends the returned titles and URLs to the selected model provider as part of the conversation.
+- Bookmark access is optional and absent by default. Each search or recent-bookmark read requires approval. Balanced and Convenient can reuse approval for identical requests. Each read returns at most 50 items and 50 KB. The returned titles and URLs go to the selected model provider as part of the conversation.
 - Chrome's bookmark permission covers reads and writes, but Pi Browser Agent exposes only search and recent-read operations; the production artifact audit rejects bookmark mutation calls.
 - Credentials stay in trusted extension storage and are never sent to the service worker, content injection, page context, transcript, or diagnostic export.
 
@@ -164,6 +164,8 @@ Install `zizmor` on `PATH` before committing, for example with
 `uv tool install zizmor`. After `npm ci`, the pre-commit hook migrates the Biome
 configuration, formats and checks `src/`, and runs `zizmor --pedantic .`.
 
+On a new machine, run `npx playwright install chromium` after `npm ci` and before you run E2E tests or `npm run ci`.
+
 ```sh
 npm run dev:chrome
 npm test
@@ -188,6 +190,22 @@ npm run changeset
 Pushes to `main` create or update the **chore(release): version packages** pull request. Merging that pull request updates `package.json`, `package-lock.json`, `manifest.json`, and `CHANGELOG.md`, creates the matching `vX.Y.Z` GitHub release, and uploads `pi-browser-agent.zip`.
 
 Set the repository Actions secret `PAT_TOKEN` to a fine-grained personal access token restricted to this repository, with **Contents: Read and write** and **Pull requests: Read and write** permissions. Changesets uses this token to create and update release pull requests so their CI can run without manual workflow approval. The archive check and upload steps keep the built-in `GITHUB_TOKEN`.
+
+### Publish a release to the Chrome Web Store
+
+The **Publish to Chrome Web Store** workflow uses the `pi-browser-agent.zip` asset from a GitHub release. It does not run automatically.
+
+1. In the repository's **Settings → Secrets and variables → Actions**, configure:
+   - Secret `CWS_SERVICE_ACCOUNT`: the service account email, not a JSON key.
+   - Variable `GCP_WIF_PROVIDER`: the full Workload Identity Provider resource name, in the form `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/providers/PROVIDER_ID`.
+   - Variable `CWS_PUBLISHER_ID`: the Publisher ID from the Developer Dashboard's publisher settings.
+   - Variable `CWS_EXTENSION_ID`: the Item ID from the extension's **Package** tab in the Developer Dashboard.
+2. In Google Cloud, enable the Chrome Web Store API and the IAM Service Account Credentials API. Restrict the provider to this repository and `refs/heads/main`. Grant that GitHub identity `roles/iam.workloadIdentityUser` on the service account. [Link the service account](https://developer.chrome.com/docs/webstore/service-accounts) to the publisher in the Chrome Web Store Developer Dashboard.
+3. Complete the existing store item's listing and privacy details. See [the store checklist](CHROMEWEBSTORE.md).
+4. In stable Chrome, complete and record the [manual acceptance checks](docs/manual-acceptance.md#procedure) for the production build from the selected GitHub release.
+5. In GitHub, open **Actions → Publish to Chrome Web Store → Run workflow**. Select `main` and enter a published GitHub release tag in the form `vX.Y.Z`. The ZIP's manifest version must be higher than the previous package version in the Developer Dashboard.
+
+The workflow uploads the ZIP, waits for the upload to complete, and submits the version for review. The store publishes it after approval. If the workflow fails after upload, check the Developer Dashboard before you run it again.
 
 ## Troubleshooting
 

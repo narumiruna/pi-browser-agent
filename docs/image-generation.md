@@ -4,7 +4,7 @@
 
 ## Use
 
-1. Select **Add credential → Sign in with an account → OpenAI Codex (legacy)** and complete login.
+1. Select **Add credential → Sign in with an account → OpenAI Codex — Account** and complete login.
 2. Send a request to generate an image. Include pixel dimensions, such as `512x512`, when needed. The tool becomes available at the start of a new run when a Codex OAuth credential is stored.
 3. Review the full image prompt, background choice, requested size, and endpoint in the confirmation dialog. Select **Confirm** to approve endpoint access and one generation request, or **Cancel** to decline.
 4. Open the image tool result in the conversation to inspect the image. Use Chrome's image context menu to save it if needed.
