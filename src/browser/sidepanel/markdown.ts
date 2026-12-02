@@ -134,6 +134,11 @@ export function renderMarkdown(text: string): DocumentFragment {
     ALLOW_ARIA_ATTR: false,
     RETURN_DOM_FRAGMENT: true,
   })
+  if (!fragment) {
+    const fallback = document.createDocumentFragment()
+    fallback.append(document.createTextNode(text))
+    return fallback
+  }
   for (const link of fragment.querySelectorAll("a")) {
     const href = link.getAttribute("href") ?? ""
     let safe = false

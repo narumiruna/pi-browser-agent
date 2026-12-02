@@ -43,6 +43,21 @@ describe("restricted assistant Markdown", () => {
     ).toBeNull()
   })
 
+  test("shows the original answer as text when sanitization returns no fragment", () => {
+    const parse = vi
+      .spyOn(DOMParser.prototype, "parseFromString")
+      .mockReturnValueOnce(document.implementation.createDocument(null, "root"))
+    try {
+      const text = "# Title\n\n<b>raw HTML</b>"
+      const container = render(text)
+      expect(parse).toHaveBeenCalled()
+      expect(container.textContent).toBe(text)
+      expect(container.children).toHaveLength(0)
+    } finally {
+      parse.mockRestore()
+    }
+  })
+
   test("highlights named code without changing its text or interpreting its contents", () => {
     const code = 'const price = "$20" // <tag>'
     const container = render(`\`\`\`ts title\n${code}\n\`\`\`\n\n\`\`\`unknown\n${code}\n\`\`\``)
