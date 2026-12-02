@@ -1,5 +1,11 @@
 # pi-browser-agent
 
+## 0.13.1
+
+### Patch Changes
+
+- 32c7453: Update DOMPurify, Marked, and Mermaid, which sanitize and render assistant responses.
+
 ## 0.13.0
 
 ### Minor Changes
