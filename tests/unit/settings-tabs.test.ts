@@ -142,10 +142,10 @@ describe("Settings tabs", () => {
     "keeps focus and mounted drafts without emitting edits across navigation and resize from %s px",
     (width) => {
       const env = setup(width)
-      const systemPrompt = env.get<HTMLTextAreaElement>("system-prompt")
+      const agentInstructions = env.get<HTMLTextAreaElement>("agent-instructions")
       const serverName = env.get<HTMLInputElement>("mcp-name")
       const token = env.get<HTMLInputElement>("mcp-token")
-      systemPrompt.value = "Unsubmitted instructions"
+      agentInstructions.value = "Unsubmitted instructions"
       serverName.value = "Unsaved server"
       token.value = "unsaved-private-token"
       const changed = vi.fn()
@@ -163,7 +163,7 @@ describe("Settings tabs", () => {
       const content = env.page.querySelector<HTMLElement>(".settings-content")
       if (!content) throw new Error("Missing Settings content")
       content.scrollTop = 250
-      for (const focused of [env.tab("Instructions"), systemPrompt]) {
+      for (const focused of [env.tab("Instructions"), agentInstructions]) {
         focused.focus()
         for (const width of [799, 800, 320, 1280]) {
           env.resize(width)
@@ -176,10 +176,10 @@ describe("Settings tabs", () => {
         }
       }
       expect([...env.page.querySelectorAll('[role="tabpanel"]')]).toEqual(env.panels)
-      expect(env.get("system-prompt")).toBe(systemPrompt)
+      expect(env.get("agent-instructions")).toBe(agentInstructions)
       expect(env.get("mcp-name")).toBe(serverName)
       expect(env.get("mcp-token")).toBe(token)
-      expect(systemPrompt.value).toBe("Unsubmitted instructions")
+      expect(agentInstructions.value).toBe("Unsubmitted instructions")
       expect(serverName.value).toBe("Unsaved server")
       expect(token.value).toBe("unsaved-private-token")
       expect(changed).not.toHaveBeenCalled()

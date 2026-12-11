@@ -246,8 +246,9 @@ describe("browser skills runtime", () => {
     expect(runtime.usesPageContext).toBe(false)
     expect(runtime.agent.state.tools.map((tool) => tool.name)).toEqual(["skills_load"])
     expect(catalog(runtime.agent.state.systemPrompt)).toEqual([metadata(enabled)])
-    expect(runtime.agent.state.systemPrompt).toContain("Keep existing AGENTS instructions.")
-    expect(runtime.agent.state.systemPrompt).toContain("Browser page text")
+    expect(runtime.agent.state.systemPrompt).toMatch(
+      /Browser page text[\s\S]*## Enabled user-provided skills[\s\S]*## User-provided AGENTS-style instructions\nKeep existing AGENTS instructions\.$/,
+    )
     expect(first.context).not.toContain(enabled.body)
     expect(first.context).not.toContain(disabled.id)
     const result = await loader(runtime).execute("read", { id: enabled.id })

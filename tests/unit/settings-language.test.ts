@@ -227,7 +227,6 @@ describe("Settings language drafts", () => {
       confirmationMode: "strict",
       enabledTools: state.persisted.enabledTools.filter((name) => name !== "browser_type"),
       fontFamily: "serif",
-      systemPrompt: "Prompt from another tab",
       agentInstructions: "Instructions from another tab",
     }
     const current = { ...state.persisted }

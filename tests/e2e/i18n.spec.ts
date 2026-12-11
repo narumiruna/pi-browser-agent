@@ -706,7 +706,9 @@ for (const locale of ["de", "ru", "zh-TW", "th", "hi"] as const) {
           await expect(firstTab).toBeFocused()
           await settings.keyboard.press("End")
           await expect(settings.locator("#settings-tab-instructions")).toBeFocused()
-          await settings.locator("#system-prompt").fill("Harmless unsaved dialog layout sample")
+          await settings
+            .locator("#agent-instructions")
+            .fill("Harmless unsaved dialog layout sample")
           await settings.locator("#cancel-settings").focus()
           await settings.keyboard.press("Enter")
           const discard = settings.locator("#settings-confirm-dialog")
@@ -718,7 +720,7 @@ for (const locale of ["de", "ru", "zh-TW", "th", "hi"] as const) {
           await settings.locator("#settings-confirm-cancel").focus()
           await settings.keyboard.press("Enter")
           await expect(discard).toBeHidden()
-          await expect(settings.locator("#system-prompt")).toHaveValue(
+          await expect(settings.locator("#agent-instructions")).toHaveValue(
             "Harmless unsaved dialog layout sample",
           )
           expect(requests).toEqual([])

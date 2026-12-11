@@ -591,8 +591,6 @@ export const english = {
   "Server edits not saved": "Server edits not saved",
   "Server requirements and data sharing": "Server requirements and data sharing",
   "Set checked state": "Set checked state",
-  "Set the assistant's general role and behavior.":
-    "Set the assistant's general role and behavior.",
   Settings: "Settings",
   "Settings saved": "Settings saved",
   "Settings sections": "Settings sections",
@@ -651,7 +649,6 @@ export const english = {
   "Switch to a web tab.": "Switch to a web tab.",
   "Switch web tab": "Switch web tab",
   "System default": "System default",
-  "System prompt": "System prompt",
   Table: "Table",
   "Technical name": "Technical name",
   "Test and enable": "Test and enable",

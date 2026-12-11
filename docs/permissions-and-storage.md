@@ -105,7 +105,9 @@ Local extension storage is restricted to trusted contexts. Content injection has
 
 ### General settings updates
 
-Settings writes only edited general fields and explicit model/thinking selections. A profile-wide Web Lock covers reading current settings, validating the model/thinking preference, clearing approvals for an explicit mode change, and writing the merged settings. Untouched fields retain values saved by other tabs. Browser-tool choices are saved as one field. The storage schema and Chrome permissions do not change.
+Settings writes only edited general fields and explicit model/thinking selections. A profile-wide Web Lock covers reading current settings, validating the model/thinking preference, clearing approvals for an explicit mode change, and writing the merged settings. Untouched fields retain values saved by other tabs. Browser-tool choices are saved as one field. Chrome permissions do not change.
+
+Settings reads a non-empty custom legacy `systemPrompt` as the first part of `agentInstructions`. It skips the former built-in default. This read does not write to storage. The next successful general settings save stores the combined or edited `agentInstructions` and removes `systemPrompt` from the same settings object. There is no session storage migration.
 
 ### Interface language preference
 

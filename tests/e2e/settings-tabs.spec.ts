@@ -75,7 +75,6 @@ test("tab navigation keeps drafts and Save general settings saves controls from 
     const initial = await read()
     await page.locator("#thinking-level").selectOption("high")
     await page.getByRole("tab", { name: "Instructions", exact: true }).click()
-    await page.locator("#system-prompt").fill("Cross-tab system instructions")
     await page.locator("#agent-instructions").fill("Cross-tab agent instructions")
     await page.getByRole("tab", { name: "Tools", exact: true }).click()
     await page.locator('#available-tools input[value="browser_click"]').uncheck()
@@ -87,7 +86,6 @@ test("tab navigation keeps drafts and Save general settings saves controls from 
     await page.locator("#mcp-name").fill("Unsaved server")
     await page.locator("#mcp-endpoint").fill("https://draft.example.com/mcp")
     await page.getByRole("tab", { name: "Instructions", exact: true }).click()
-    await expect(page.locator("#system-prompt")).toHaveValue("Cross-tab system instructions")
     await expect(page.locator("#agent-instructions")).toHaveValue("Cross-tab agent instructions")
     await page.getByRole("tab", { name: "MCP", exact: true }).click()
     await expect(page.locator("#mcp-name")).toHaveValue("Unsaved server")
@@ -111,7 +109,6 @@ test("tab navigation keeps drafts and Save general settings saves controls from 
     expect(saved).toMatchObject({
       piBrowserAgentSettings: {
         thinkingLevel: "high",
-        systemPrompt: "Cross-tab system instructions",
         agentInstructions: "Cross-tab agent instructions",
         confirmationMode: "strict",
         fontFamily: "serif",
@@ -130,7 +127,9 @@ test("tab navigation keeps drafts and Save general settings saves controls from 
     await expect(reopened.locator("#font-family")).toHaveValue("serif")
     await expect(reopened.locator("#font-size")).toHaveValue("20")
     await reopened.getByRole("tab", { name: "Instructions", exact: true }).click()
-    await expect(reopened.locator("#system-prompt")).toHaveValue("Cross-tab system instructions")
+    await expect(reopened.locator("#agent-instructions")).toHaveValue(
+      "Cross-tab agent instructions",
+    )
     await reopened.getByRole("tab", { name: "MCP", exact: true }).click()
     await expect(reopened.locator("#mcp-name")).toHaveValue("")
     expect(harness.pageErrors).toEqual([])
@@ -152,7 +151,7 @@ test("tab changes preserve skill review and Cancel keeps independent MCP and ski
         ]),
       )
     const initial = await read()
-    const initialPrompt = await page.locator("#system-prompt").inputValue()
+    const initialPrompt = await page.locator("#agent-instructions").inputValue()
     await page.getByRole("tab", { name: "Skills", exact: true }).click()
     await page.locator("#skills-file-input").setInputFiles({
       name: "SKILL.md",
@@ -167,7 +166,7 @@ test("tab changes preserve skill review and Cancel keeps independent MCP and ski
     const reviewed = await page.locator("#skills-preview").textContent()
     if (!reviewed) throw new Error("Missing reviewed skill content")
     await page.getByRole("tab", { name: "Instructions", exact: true }).click()
-    await page.locator("#system-prompt").fill("Discard this draft")
+    await page.locator("#agent-instructions").fill("Discard this draft")
     await page.getByRole("tab", { name: "Appearance", exact: true }).click()
     await page.locator("#font-size").fill("21")
     await page.getByRole("tab", { name: "Skills", exact: true }).click()
@@ -199,7 +198,7 @@ test("tab changes preserve skill review and Cancel keeps independent MCP and ski
     })
     const reopened = await openSettings(harness)
     await reopened.getByRole("tab", { name: "Instructions", exact: true }).click()
-    await expect(reopened.locator("#system-prompt")).toHaveValue(initialPrompt)
+    await expect(reopened.locator("#agent-instructions")).toHaveValue(initialPrompt)
     await reopened.getByRole("tab", { name: "Appearance", exact: true }).click()
     await expect(reopened.locator("#font-size")).toHaveValue("16")
     expect(harness.pageErrors).toEqual([])

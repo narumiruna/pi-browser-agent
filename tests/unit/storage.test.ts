@@ -68,7 +68,6 @@ describe("browser storage", () => {
       confirmationMode: "strict" as const,
       enabledTools: DEFAULT_SETTINGS.enabledTools.filter((name) => name !== "browser_type"),
       fontFamily: "serif" as const,
-      systemPrompt: "Prompt from another tab",
       agentInstructions: "Instructions from another tab",
     }
     const firstSave = saveSettings(preferences)
@@ -84,6 +83,35 @@ describe("browser storage", () => {
       language: "pt-BR",
       fontSize: 19,
     })
+  })
+
+  test("folds a legacy custom system prompt into user instructions without writing until Save", async () => {
+    const key = "piBrowserAgentSettings"
+    const values: Record<string, unknown> = {
+      [key]: {
+        systemPrompt: "  You are a browser assistant. Use browser tools only when needed.  ",
+        agentInstructions: "My guidance",
+      },
+    }
+    const set = vi.fn(async (items: Record<string, unknown>) => Object.assign(values, items))
+    vi.stubGlobal("chrome", {
+      storage: { local: { get: vi.fn(async () => structuredClone(values)), set } },
+    })
+    await expect(getSettings()).resolves.toMatchObject({ agentInstructions: "My guidance" })
+
+    values[key] = { systemPrompt: "My old prompt", agentInstructions: "My guidance" }
+    const combined = "My old prompt\n\nMy guidance"
+    await expect(getSettings()).resolves.toMatchObject({ agentInstructions: combined })
+    expect(set).not.toHaveBeenCalled()
+    await saveSettings({ fontSize: 19 })
+    expect(values[key]).not.toHaveProperty("systemPrompt")
+    await expect(getSettings()).resolves.toMatchObject({
+      agentInstructions: combined,
+      fontSize: 19,
+    })
+
+    await saveSettings({ agentInstructions: "" })
+    await expect(getSettings()).resolves.toMatchObject({ agentInstructions: "" })
   })
 
   test("a locked update validates after an earlier serialized writer finishes", async () => {
@@ -202,8 +230,7 @@ describe("browser storage", () => {
     }
     await expect(getSettings()).resolves.toEqual({
       language: "en",
-      systemPrompt: "Older prompt",
-      agentInstructions: "Older instructions",
+      agentInstructions: "Older prompt\n\nOlder instructions",
       fontFamily: "system",
       fontSize: 16,
       modelProvider: "openai-codex",

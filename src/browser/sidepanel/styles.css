@@ -764,7 +764,6 @@ body[data-view="microphone"] {
   font-size: 0.78rem;
 }
 
-#system-prompt,
 #agent-instructions {
   min-height: 92px;
 }
