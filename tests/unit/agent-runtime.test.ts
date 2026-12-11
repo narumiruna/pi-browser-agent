@@ -86,6 +86,33 @@ describe("browser agent configuration", () => {
     )
   })
 
+  test("lists only fixed summaries for eligible tools before the built-in rules and Skills", () => {
+    const tools = [
+      { name: "browser_list_elements" },
+      { name: "mcp_remote", description: "Untrusted remote description" },
+      { name: "browser_get_selection", description: "Not the app-authored summary" },
+      { name: "browser_read_page" },
+    ]
+    const prompt = composeSystemPrompt("Project rule", "Skills catalog", tools)
+    expect(prompt).toMatch(
+      /^You are a browser assistant\.[\s\S]*<tools>[\s\S]*<\/tools>\n\nBy default,[\s\S]*Skills catalog\n\n## User-provided AGENTS-style instructions\nProject rule$/,
+    )
+    expect(prompt.match(/<tools>\n([\s\S]*?)\n<\/tools>/)?.[1]).toBe(
+      [
+        "- browser_read_page: Read rendered page text, excluding form controls and editable content.",
+        "- browser_get_selection: Read the selected text on the current page.",
+        "- browser_list_elements: Discover visible controls and scroll containers.",
+        "",
+        "Additional tools may be available through their declarations.",
+      ].join("\n"),
+    )
+    const onlySelection = composeSystemPrompt("", "", [{ name: "browser_get_selection" }])
+    expect(onlySelection).toMatch(
+      /<tools>\n- browser_get_selection: [^\n]+\n\nAdditional tools may be available through their declarations\.\n<\/tools>/,
+    )
+    expect(composeSystemPrompt("", "", [{ name: "skills_load" }])).not.toContain("<tools>")
+  })
+
   test("serializes selected elements as bounded untrusted user context", () => {
     const result = composeElementContext("Change this", [selectedElement()])
     expect(result).toContain("Change this")
@@ -144,9 +171,12 @@ describe("browser agent configuration", () => {
 
     expect(await runtime.submit("Prompt", "steer", [], [selectedElement()])).toBe("prompt")
     expect(prompt).toHaveBeenCalledWith(expect.stringContaining('"cssSelector": "#buy"'))
+    expect(runtime.agent.state.systemPrompt).toContain("<tools>\n- browser_read_page:")
     const pageTool = runtime.agent.state.tools.find((tool) => tool.name === "browser_read_page")
     if (!pageTool) throw new Error("Missing page tool")
     expect(await runtime.submit("No context", "steer", [], [], false)).toBe("prompt")
+    expect(runtime.agent.state.systemPrompt).not.toContain("<tools>")
+    expect(runtime.agent.state.tools.map((tool) => tool.name)).toContain("browser_read_page")
     await expect(pageTool.execute("id", {}, undefined)).rejects.toThrow("does not use page context")
 
     ;(runtime.agent.state as { isStreaming: boolean }).isStreaming = true
@@ -156,6 +186,7 @@ describe("browser agent configuration", () => {
     )
     // Queued instructions cannot upgrade the current turn's page policy.
     await runtime.submit("Queued", "followUp", [], [], true)
+    expect(runtime.agent.state.systemPrompt).not.toContain("<tools>")
     await expect(pageTool.execute("id", {}, undefined)).rejects.toThrow("does not use page context")
 
     runtime.queueFollowUp("Follow up", [], [selectedElement()])
@@ -164,6 +195,7 @@ describe("browser agent configuration", () => {
     )
     ;(runtime.agent.state as { isStreaming: boolean }).isStreaming = false
     expect(await runtime.submit("Use page", "steer", [], [], true)).toBe("prompt")
+    expect(runtime.agent.state.systemPrompt).toContain("<tools>\n- browser_read_page:")
     await expect(pageTool.execute("id", {}, undefined)).resolves.toMatchObject({
       details: { text: "Page text" },
     })

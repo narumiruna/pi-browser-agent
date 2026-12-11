@@ -158,7 +158,7 @@ Open **Account and settings** (the fixed avatar button in the top-right) and cho
 
 Under **Instructions**, edit **AGENTS-style instructions** to add your guidance to the end of the next run's system prompt. The built-in instructions are not editable. If you customized the former **System prompt** field, its text appears before your existing guidance in **AGENTS-style instructions**. The extension does not discover instructions from the local filesystem.
 
-All built-in browser tools are enabled by default, including tools added by updates. Use **Settings → Tools → Available tools** to disable individual tools. Saved choices apply to the next run; confirmations and Chrome permissions still apply. On upgrade from the older enabled-tool list, the original 14 tools keep their saved choices and later additions are enabled. If you previously disabled one of those later additions, disable it again and save.
+All built-in browser tools are enabled by default, including tools added by updates. Use **Settings → Tools → Available tools** to disable individual tools. Saved choices apply to the next run. For a run that starts with page context, the system prompt summarizes selected built-in inspection tools before the Skills catalog if those tools are enabled. The separate tool declarations, confirmations, and Chrome permissions do not change. On upgrade from the older enabled-tool list, the original 14 tools keep their saved choices and later additions are enabled. If you previously disabled one of those later additions, disable it again and save.
 
 ## Development
 

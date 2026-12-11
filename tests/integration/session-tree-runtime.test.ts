@@ -426,6 +426,42 @@ describe("session tree runtime integration", () => {
     await runtime.shutdown()
   })
 
+  test("rebuilds the tool summary from current settings on tree navigation and session restore", async () => {
+    const { runtime, locks } = setup()
+    await runtime.initialize()
+    const sessionId = runtime.activeSession.id
+    expect(runtime.agent.state.systemPrompt).toContain("<tools>\n- browser_read_page:")
+    await seed(runtime, [user("Original"), assistant("Answer")])
+
+    await runtime.configuration.updateSettings({
+      ...runtime.configuration.appSettings,
+      enabledTools: ["browser_get_selection"],
+    })
+    await runtime.navigateTree(null)
+    const saved = await runtime.sessions.get(sessionId)
+    expect(saved?.messages[0]).toMatchObject({
+      role: "system",
+      content: expect.stringContaining("<tools>\n- browser_get_selection:"),
+      toolsAdded: [expect.objectContaining({ name: "browser_get_selection" })],
+    })
+    expect(runtime.agent.state.systemPrompt).toContain("<tools>\n- browser_get_selection:")
+    expect(runtime.agent.state.systemPrompt).not.toContain("- browser_read_page:")
+    expect(runtime.agent.state.systemPrompt).not.toContain("- browser_list_elements:")
+
+    await runtime.configuration.updateSettings({
+      ...runtime.configuration.appSettings,
+      enabledTools: ["browser_list_elements"],
+    })
+    await runtime.shutdown()
+
+    const { runtime: reopened } = setup(locks)
+    await reopened.initialize()
+    expect(reopened.activeSession.id).toBe(sessionId)
+    expect(reopened.agent.state.systemPrompt).toContain("<tools>\n- browser_list_elements:")
+    expect(reopened.agent.state.systemPrompt).not.toContain("- browser_get_selection:")
+    await reopened.shutdown()
+  })
+
   test("failed candidate writes leave legacy disk and live state unchanged, then allow retry", async () => {
     const { runtime, warnings } = setup()
     await runtime.initialize()
