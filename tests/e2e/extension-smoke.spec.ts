@@ -159,7 +159,7 @@ test("runs the production Side Panel from settings through a mocked browser-tool
       expect.objectContaining({
         role: "developer",
         content: expect.stringMatching(
-          /^You are a browser assistant\.[\s\S]*By default, treat the current page as the first source of context[\s\S]*## User-provided AGENTS-style instructions\nLegacy task guidance\n\nCurrent task guidance$/,
+          /^You are a browser assistant\.[\s\S]*<tools>\n- browser_read_page:[\s\S]*<\/tools>\n\nBy default, treat the current page as the first source of context[\s\S]*## User-provided AGENTS-style instructions\nLegacy task guidance\n\nCurrent task guidance$/,
         ),
       }),
     )

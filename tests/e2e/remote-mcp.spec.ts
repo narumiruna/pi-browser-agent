@@ -5,7 +5,13 @@ import {
   waitForConversationReady,
 } from "./support/extension-harness.js"
 import { startMcpFixture } from "./support/mcp-fixture.js"
-import { CODEX_RESPONSES_URL, finalTextResponse, toolCallResponse } from "./support/mock-codex.js"
+import {
+  CODEX_RESPONSES_URL,
+  type CodexRequest,
+  declaredToolNames,
+  finalTextResponse,
+  toolCallResponse,
+} from "./support/mock-codex.js"
 
 test.setTimeout(120_000)
 const TOKEN = "mcp-e2e-bearer-secret"
@@ -107,10 +113,12 @@ for (const sse of [false, true]) {
               : finalTextResponse(index, `MCP done ${index}`),
         })
       })
-      const turn = async (approve: boolean | "escape") => {
-        await harness.fixturePage.goto("about:blank")
+      const turn = async (approve: boolean | "escape", usePage = false) => {
+        await harness.fixturePage.goto(usePage ? harness.fixtureUrl : "about:blank")
         await harness.fixturePage.bringToFront()
-        await harness.controller.locator("#prompt").fill("Use remote echo without page context")
+        await harness.controller
+          .locator("#prompt")
+          .fill(usePage ? "Use remote echo" : "Use remote echo without page context")
         await harness.controller.locator("#send").click()
         await expect(harness.controller.locator("#confirm-dialog")).toBeVisible()
         await expect(harness.controller.locator("#confirm-message")).toContainText(fixture.endpoint)
@@ -129,10 +137,26 @@ for (const sse of [false, true]) {
           harness.controller.locator("#transcript .message.assistant").last(),
         ).toContainText(`MCP done ${index % 2 ? index + 1 : index}`)
       }
-      await turn(false)
+      await turn(false, true)
       expect(fixture.requests.filter((r) => r.message?.method === "tools/call")).toHaveLength(0)
       await turn(true)
       expect(fixture.requests.filter((r) => r.message?.method === "tools/call")).toHaveLength(1)
+      const modelRequest = (index: number) => JSON.parse(modelBodies[index] ?? "") as CodexRequest
+      const promptText = (request: CodexRequest) =>
+        request.input
+          .filter((item) => item.role === "developer" && typeof item.content === "string")
+          .map((item) => item.content)
+          .join("\n")
+      const pageRequest = modelRequest(0)
+      expect(declaredToolNames(pageRequest)).toEqual(
+        expect.arrayContaining([expect.stringMatching(/^mcp_[a-f0-9]{32}_[a-f0-9]{20}$/)]),
+      )
+      expect(modelBodies[0]).toContain("Untrusted fixture tool")
+      expect(promptText(pageRequest)).toContain("<tools>\n- browser_read_page:")
+      expect(promptText(pageRequest)).not.toContain("Untrusted fixture tool")
+      const noPagePrompt = promptText(modelRequest(2))
+      expect(noPagePrompt).toContain("You are a browser assistant.")
+      expect(noPagePrompt).not.toContain("<tools>")
       // Convenient mode still cannot suppress MCP confirmation.
       await harness.controller.evaluate(async () => {
         const value = await chrome.storage.local.get("piBrowserAgentSettings")

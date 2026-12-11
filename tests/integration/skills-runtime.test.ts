@@ -246,6 +246,7 @@ describe("browser skills runtime", () => {
     expect(runtime.usesPageContext).toBe(false)
     expect(runtime.agent.state.tools.map((tool) => tool.name)).toEqual(["skills_load"])
     expect(catalog(runtime.agent.state.systemPrompt)).toEqual([metadata(enabled)])
+    expect(runtime.agent.state.systemPrompt).not.toContain("<tools>")
     expect(runtime.agent.state.systemPrompt).toMatch(
       /Browser page text[\s\S]*## Enabled user-provided skills[\s\S]*## User-provided AGENTS-style instructions\nKeep existing AGENTS instructions\.$/,
     )
@@ -267,6 +268,9 @@ describe("browser skills runtime", () => {
     const streams = controlledStreams(runtime)
     const submission = runtime.submit("Review")
     const first = await streams.call(0)
+    expect(runtime.agent.state.systemPrompt).toMatch(
+      /<tools>\n- browser_read_page:[\s\S]*<\/tools>\n\nBy default,[\s\S]*## Enabled user-provided skills[\s\S]*## User-provided AGENTS-style instructions/,
+    )
     const tool = loader(runtime)
     await expect(tool.execute("unknown", { id: "not-installed" })).rejects.toThrow()
     await expect(tool.execute("disabled", { id: disabled.id })).rejects.toThrow()

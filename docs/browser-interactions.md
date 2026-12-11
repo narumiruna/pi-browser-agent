@@ -6,6 +6,8 @@ All objects reject unknown properties. References consist of both `snapshotId` (
 
 ## Page text reads
 
+At the start of a run with page context, the system prompt can summarize `browser_read_page`, `browser_get_selection`, and `browser_list_elements`. It lists only the enabled tools from that group. The summary uses fixed text, not page or MCP content. Existing tool availability and site-access checks still apply to each call.
+
 When a request refers to the current page or leaves its subject unclear, the agent starts with any page context the user supplied. If it needs more context, it tries a permitted read on the current page before asking for clarification. It does not switch tabs or change the page just to identify the subject. If key content is unavailable, such as code in an editable region, attach a screenshot crop or paste the text.
 
 `browser_read_page` excludes form controls and effectively editable subtrees from both full-page and scoped reads. A selector inside a form control or editable subtree is denied, even if the selected element or an intermediate ancestor has `contenteditable="false"`. Standalone non-editable content outside an editable ancestor remains readable. A document with `designMode` enabled is also denied. The UTF-16 offset applies to the filtered rendered text. Filtering does not change the live page; scopes without excluded subtrees keep native rendered whitespace.
