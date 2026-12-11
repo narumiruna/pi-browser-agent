@@ -404,7 +404,7 @@ describe("session tree runtime integration", () => {
       modelProvider: target.provider,
       modelId: target.id,
       thinkingLevel: "high",
-      systemPrompt: "Current baseline",
+      agentInstructions: "Current baseline",
       enabledTools: [],
     })
     await runtime.syncSettings({

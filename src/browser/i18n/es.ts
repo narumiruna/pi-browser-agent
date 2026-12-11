@@ -619,8 +619,6 @@ export default {
   "Server edits not saved": "Modificaciones del servidor sin guardar",
   "Server requirements and data sharing": "Requisitos del servidor y uso compartido de datos",
   "Set checked state": "Establecer estado de selección",
-  "Set the assistant's general role and behavior.":
-    "Establecer el rol y el comportamiento generales del asistente.",
   Settings: "Ajustes",
   "Settings saved": "Ajustes guardados",
   "Settings sections": "Secciones de ajustes",
@@ -684,7 +682,6 @@ export default {
   "Switch to a web tab.": "Cambiar a una pestaña web.",
   "Switch web tab": "Cambiar de pestaña web",
   "System default": "Predeterminado del sistema",
-  "System prompt": "Instrucción del sistema",
   Table: "Tabla",
   "Technical name": "Nombre técnico",
   "Test and enable": "Probar y activar",

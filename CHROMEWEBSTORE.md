@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Pi Browser Agent
 
-Last updated: 2026-12-01
+Last updated: 2026-12-12
 
 Status: draft. This file does not establish store readiness or a prior store submission.
 
@@ -16,7 +16,7 @@ Status: draft. This file does not establish store readiness or a prior store sub
 
 Ask questions about the page you are viewing and complete browser tasks with an AI provider you select.
 
-Read page text, point to an element, attach images, capture a visible region, or draw on a page before sending it. Review protected browser actions before they run. Optional bookmark access lets the assistant find matching or recent bookmarks. You can also configure remote tools or import reviewed text skills.
+Read page text, point to an element, attach images, capture a visible region, or draw on a page before sending it. Review protected browser actions before they run. Optional bookmark access lets the assistant find matching or recent bookmarks. You can also add AGENTS-style instructions after the built-in instructions, configure remote tools, or import reviewed text skills.
 
 Open the Side Panel, choose a provider and model, add a credential, and send a prompt. View Mermaid diagrams, LaTeX equations, and highlighted code in answers. Conversations remain in your Chrome profile until removed. Close other conversation windows before clearing all session data.
 
@@ -96,7 +96,7 @@ The GitHub release workflow assigns the next version from pending changesets.
 
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
-| Next release | 2026-12-01 | Render Mermaid diagrams, LaTeX equations, and highlighted code in answers. | Draft; not submitted |
+| Next release | 2026-12-12 | Render Mermaid diagrams, LaTeX equations, and highlighted code in answers. Keep one editable instructions field and append its text after the built-in instructions. | Draft; not submitted |
 | 0.12.1 | 2026-11-13 | Fix confirmation dismissal, page-text privacy, context invalidation, cancellation, conversation clearing, selected-text delivery, and credential flows. | Store status not verified |
 
 ## Review notes

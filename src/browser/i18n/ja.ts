@@ -588,8 +588,6 @@ export default {
   "Server edits not saved": "サーバーの編集は未保存です",
   "Server requirements and data sharing": "サーバーの要件とデータ共有",
   "Set checked state": "チェック状態を設定",
-  "Set the assistant's general role and behavior.":
-    "アシスタントの全般的な役割と動作を設定します。",
   Settings: "設定",
   "Settings saved": "設定を保存しました",
   "Settings sections": "設定項目",
@@ -649,7 +647,6 @@ export default {
   "Switch to a web tab.": "ウェブタブに切り替えます。",
   "Switch web tab": "ウェブタブを切り替え",
   "System default": "システムの既定",
-  "System prompt": "システムプロンプト",
   Table: "表",
   "Technical name": "技術名",
   "Test and enable": "テストして有効にする",

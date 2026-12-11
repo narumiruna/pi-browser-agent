@@ -68,6 +68,16 @@ test("runs the production Side Panel from settings through a mocked browser-tool
   const finalAnswer = "The production smoke test read meadow-42 from the visible page."
 
   try {
+    await harness.controller.evaluate(async () => {
+      const { piBrowserAgentSettings } = await chrome.storage.local.get("piBrowserAgentSettings")
+      await chrome.storage.local.set({
+        piBrowserAgentSettings: {
+          ...(piBrowserAgentSettings as Record<string, unknown> | undefined),
+          systemPrompt: "Legacy task guidance",
+          agentInstructions: "Current task guidance",
+        },
+      })
+    })
     await configureMockCodex(harness)
     await expect(harness.controller.locator("#auth-status")).toHaveText(
       "OpenAI Codex configured with an account",
@@ -78,6 +88,12 @@ test("runs the production Side Panel from settings through a mocked browser-tool
     await harness.controller.locator("#open-settings").click()
     const settingsTab = await settingsTabPromise
     await expect(settingsTab).toHaveTitle("Settings · Pi Browser Agent")
+    await settingsTab.getByRole("tab", { name: "Instructions", exact: true }).click()
+    const instructions = settingsTab.getByRole("tabpanel", { name: "Instructions", exact: true })
+    await expect(instructions.getByRole("textbox")).toHaveCount(1)
+    await expect(
+      instructions.getByRole("textbox", { name: "AGENTS-style instructions" }),
+    ).toHaveValue("Legacy task guidance\n\nCurrent task guidance")
     await settingsTab.getByRole("tab", { name: "Tools", exact: true }).click()
     const clickTool = settingsTab.locator('#available-tools input[value="browser_click"]')
     await expect(clickTool).toBeChecked()
@@ -139,6 +155,14 @@ test("runs the production Side Panel from settings through a mocked browser-tool
     await expect(harness.controller.locator("#run-status")).toHaveText("Ready")
     await expect(harness.controller.locator("#error")).toBeEmpty()
     expect(requestBodies).toHaveLength(3)
+    expect(requestBodies[0]?.input).toContainEqual(
+      expect.objectContaining({
+        role: "developer",
+        content: expect.stringMatching(
+          /^You are a browser assistant\.[\s\S]*By default, treat the current page as the first source of context[\s\S]*## User-provided AGENTS-style instructions\nLegacy task guidance\n\nCurrent task guidance$/,
+        ),
+      }),
+    )
     expect(declaredToolNames(requestBodies[0])).toContain("browser_read_page")
     expect(requestBodies[0]?.input).toContainEqual(
       expect.objectContaining({

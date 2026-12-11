@@ -109,7 +109,7 @@ test("general save preserves MCP and Skills drafts on Cancel, then explicitly di
     await expect(page.locator("#skills-status")).toContainText("Skill imported disabled")
     const saved = await readStorage(harness)
     await selectTab(page, "Instructions")
-    await page.locator("#system-prompt").fill("Save only these general instructions")
+    await page.locator("#agent-instructions").fill("Save only these general instructions")
     await selectTab(page, "MCP")
     await page.locator("#mcp-name").fill("Unsaved replacement name")
     await page.locator("#mcp-token").fill("unsaved-replacement-token")
@@ -125,7 +125,9 @@ test("general save preserves MCP and Skills drafts on Cancel, then explicitly di
     await expect(page.locator("#mcp-name")).toHaveValue("Unsaved replacement name")
     await expect(page.locator("#mcp-token")).toHaveValue("unsaved-replacement-token")
     await selectTab(page, "Instructions")
-    await expect(page.locator("#system-prompt")).toHaveValue("Save only these general instructions")
+    await expect(page.locator("#agent-instructions")).toHaveValue(
+      "Save only these general instructions",
+    )
     expect(await readStorage(harness)).toEqual(saved)
     await page.locator("#save-settings").click()
     await expectConfirmation(page, "Unsaved MCP or Skills changes")
@@ -134,7 +136,7 @@ test("general save preserves MCP and Skills drafts on Cancel, then explicitly di
     await closed
     const current = await readStorage(harness)
     expect(current).toMatchObject({
-      piBrowserAgentSettings: { systemPrompt: "Save only these general instructions" },
+      piBrowserAgentSettings: { agentInstructions: "Save only these general instructions" },
     })
     for (const key of [
       "piBrowserAgentMcpServersV1",
@@ -167,7 +169,7 @@ test("a pending general save blocks duplicate saves and exits; failure restores 
     const page = await openSettings(harness)
     const initial = await readStorage(harness)
     await selectTab(page, "Instructions")
-    await page.locator("#system-prompt").fill("Retain this draft after save failure")
+    await page.locator("#agent-instructions").fill("Retain this draft after save failure")
     await page.evaluate(() => {
       const originalSet = chrome.storage.local.set
       const callOriginalSet = originalSet.bind(chrome.storage.local)
@@ -223,7 +225,9 @@ test("a pending general save blocks duplicate saves and exits; failure restores 
     await expect(page.locator("#settings-page")).not.toHaveAttribute("aria-busy", "true")
     await expect(page.locator("#save-settings")).toHaveText("Save general settings")
     await expect(page.locator("#save-settings")).toBeFocused()
-    await expect(page.locator("#system-prompt")).toHaveValue("Retain this draft after save failure")
+    await expect(page.locator("#agent-instructions")).toHaveValue(
+      "Retain this draft after save failure",
+    )
     expect(await readStorage(harness)).toEqual(initial)
     const nativeTypes: string[] = []
     page.on("dialog", (dialog) => nativeTypes.push(dialog.type()))
@@ -232,7 +236,7 @@ test("a pending general save blocks duplicate saves and exits; failure restores 
     await closed
     expect(nativeTypes).toEqual([])
     expect(await readStorage(harness)).toMatchObject({
-      piBrowserAgentSettings: { systemPrompt: "Retain this draft after save failure" },
+      piBrowserAgentSettings: { agentInstructions: "Retain this draft after save failure" },
     })
     expect(harness.pageErrors).toEqual([])
   } finally {
@@ -247,8 +251,8 @@ for (const exit of ["Escape", "Back", "Cancel"] as const) {
       const page = await openSettings(harness)
       const initial = await readStorage(harness)
       await selectTab(page, "Instructions")
-      const initialPrompt = await page.locator("#system-prompt").inputValue()
-      await page.locator("#system-prompt").fill("Keep this unsaved draft")
+      const initialPrompt = await page.locator("#agent-instructions").inputValue()
+      await page.locator("#agent-instructions").fill("Keep this unsaved draft")
       const requestExit = async () => {
         if (exit === "Escape") await page.keyboard.press("Escape")
         else await page.locator(exit === "Back" ? "#close-settings" : "#cancel-settings").click()
@@ -258,11 +262,11 @@ for (const exit of ["Escape", "Back", "Cancel"] as const) {
       await page.locator("#settings-confirm-dialog").press("Escape")
       await expect(page.locator("#settings-confirm-dialog")).toBeHidden()
       await expect(page.locator("#settings-page")).toBeVisible()
-      await expect(page.locator("#system-prompt")).toHaveValue("Keep this unsaved draft")
+      await expect(page.locator("#agent-instructions")).toHaveValue("Keep this unsaved draft")
       await requestExit()
       await expectConfirmation(page, "Discard unsaved changes?")
       await page.locator("#settings-confirm-cancel").click()
-      await expect(page.locator("#system-prompt")).toHaveValue("Keep this unsaved draft")
+      await expect(page.locator("#agent-instructions")).toHaveValue("Keep this unsaved draft")
       expect(await readStorage(harness)).toEqual(initial)
       await requestExit()
       await expectConfirmation(page, "Discard unsaved changes?")
@@ -272,7 +276,7 @@ for (const exit of ["Escape", "Back", "Cancel"] as const) {
       expect(await readStorage(harness)).toEqual(initial)
       const reopened = await openSettings(harness)
       await selectTab(reopened, "Instructions")
-      await expect(reopened.locator("#system-prompt")).toHaveValue(initialPrompt)
+      await expect(reopened.locator("#agent-instructions")).toHaveValue(initialPrompt)
       const cleanClosed = reopened.waitForEvent("close")
       if (exit === "Escape") await reopened.keyboard.press("Escape")
       else await reopened.locator(exit === "Back" ? "#close-settings" : "#cancel-settings").click()
@@ -329,7 +333,7 @@ for (const draft of ["general", "MCP", "Skills"] as const) {
       const initial = await readStorage(harness)
       if (draft === "general") {
         await selectTab(page, "Instructions")
-        await page.locator("#system-prompt").fill("Retain this general draft")
+        await page.locator("#agent-instructions").fill("Retain this general draft")
       } else if (draft === "MCP") {
         await selectTab(page, "MCP")
         await page.locator("#mcp-token").fill(TOKEN)
@@ -346,7 +350,7 @@ for (const draft of ["general", "MCP", "Skills"] as const) {
       await expect(page.locator("#settings-page")).toBeVisible()
       await expect(page.locator("#settings-confirm-dialog")).toBeHidden()
       if (draft === "general") {
-        await expect(page.locator("#system-prompt")).toHaveValue("Retain this general draft")
+        await expect(page.locator("#agent-instructions")).toHaveValue("Retain this general draft")
       } else if (draft === "MCP") {
         await expect(page.locator("#mcp-token")).toHaveValue(TOKEN)
       } else {

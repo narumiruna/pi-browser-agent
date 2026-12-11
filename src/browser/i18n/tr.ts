@@ -601,8 +601,6 @@ export default {
   "Server edits not saved": "Sunucu düzenlemeleri kaydedilmedi",
   "Server requirements and data sharing": "Sunucu gereksinimleri ve veri paylaşımı",
   "Set checked state": "İşaretli durumu ayarla",
-  "Set the assistant's general role and behavior.":
-    "Asistanın genel rolünü ve davranışını belirleyin.",
   Settings: "Ayarlar",
   "Settings saved": "Ayarlar kaydedildi",
   "Settings sections": "Ayar bölümleri",
@@ -661,7 +659,6 @@ export default {
   "Switch to a web tab.": "Bir web sekmesine geç.",
   "Switch web tab": "Web sekmesini değiştir",
   "System default": "Sistem varsayılanı",
-  "System prompt": "Sistem istemi",
   Table: "Tablo",
   "Technical name": "Teknik ad",
   "Test and enable": "Test et ve etkinleştir",

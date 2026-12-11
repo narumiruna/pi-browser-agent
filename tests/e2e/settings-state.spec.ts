@@ -125,11 +125,11 @@ test("pristine, edited, reverted, and mixed-scope summaries follow their draft o
     await expect(page.locator("#settings-save-status")).toHaveText("No unsaved general changes")
     await expect(page.locator("#settings-draft-status")).toBeEmpty()
     await selectTab(page, "Instructions")
-    const baseline = await page.locator("#system-prompt").inputValue()
-    await page.locator("#system-prompt").fill("General draft")
+    const baseline = await page.locator("#agent-instructions").inputValue()
+    await page.locator("#agent-instructions").fill("General draft")
     await expect(page.locator("#save-settings")).toBeEnabled()
     await expect(page.locator("#settings-save-status")).toHaveText("Unsaved general changes")
-    await page.locator("#system-prompt").fill(baseline)
+    await page.locator("#agent-instructions").fill(baseline)
     await expect(page.locator("#save-settings")).toBeDisabled()
     await expect(page.locator("#settings-save-status")).toHaveText("No unsaved general changes")
     await selectTab(page, "Tools")
@@ -147,7 +147,7 @@ test("pristine, edited, reverted, and mixed-scope summaries follow their draft o
       "Server edits not saved · Skill review not imported",
     )
     await selectTab(page, "Instructions")
-    await page.locator("#system-prompt").fill("Mixed-scope general draft")
+    await page.locator("#agent-instructions").fill("Mixed-scope general draft")
     await expect(page.locator("#settings-save-status")).toHaveText("Unsaved general changes")
     await expect(page.locator("#settings-draft-status")).toContainText("Skill review not imported")
     await page.locator("#save-settings").click()
@@ -155,7 +155,7 @@ test("pristine, edited, reverted, and mixed-scope summaries follow their draft o
       "Unsaved MCP or Skills changes",
     )
     await page.locator("#settings-confirm-cancel").click()
-    await expect(page.locator("#system-prompt")).toHaveValue("Mixed-scope general draft")
+    await expect(page.locator("#agent-instructions")).toHaveValue("Mixed-scope general draft")
     await selectTab(page, "MCP")
     await expect(page.locator("#mcp-name")).toHaveValue("Unsaved local server")
     await selectTab(page, "Skills")
@@ -176,7 +176,6 @@ test("a stale general save keeps untouched preferences saved by another Settings
     await first.locator('input[name="confirmation-mode"][value="strict"]').check()
     await first.locator('input[type="checkbox"][value="browser_type"]').uncheck()
     await selectTab(first, "Instructions")
-    await first.locator("#system-prompt").fill("Prompt saved by the first tab")
     await first.locator("#agent-instructions").fill("Instructions saved by the first tab")
     await selectTab(first, "Appearance")
     await first.locator("#font-family").selectOption("serif")
@@ -398,13 +397,13 @@ test("an unrelated save preserves an unsupported old preference and the opener s
     await expect(page.locator("#thinking-level")).toHaveValue("")
     await expect(page.locator("#save-settings")).toBeDisabled()
     await selectTab(page, "Instructions")
-    await page.locator("#system-prompt").fill("Unrelated general save")
+    await page.locator("#agent-instructions").fill("Unrelated general save")
     await saveAndClose(page)
     expect(await readSettings(harness)).toMatchObject({
       modelProvider: "openai",
       modelId: "gpt-5-mini",
       thinkingLevel: "max",
-      systemPrompt: "Unrelated general save",
+      agentInstructions: "Unrelated general save",
     })
     await expect
       .poll(() => saveEvents(harness))

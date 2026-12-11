@@ -66,7 +66,6 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
   const fontFamilySelect = element<HTMLSelectElement>("font-family")
   const fontSizeInput = element<HTMLInputElement>("font-size")
   const fontSizeOutput = element<HTMLOutputElement>("font-size-value")
-  const systemPrompt = element<HTMLTextAreaElement>("system-prompt")
   const agentInstructions = element<HTMLTextAreaElement>("agent-instructions")
   const providerPicker = new SearchableSelect({
     container: element<HTMLElement>("provider-picker"),
@@ -225,7 +224,6 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
       languageSelect.value,
       fontFamilySelect.value,
       fontSizeInput.value,
-      systemPrompt.value,
       agentInstructions.value,
     ])
   }
@@ -237,7 +235,6 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
       enabledTools: toolCheckboxes
         .filter((checkbox) => checkbox.checked)
         .map((checkbox) => checkbox.value),
-      systemPrompt: systemPrompt.value,
       agentInstructions: agentInstructions.value,
       fontFamily: selectedFontFamily(),
       fontSize: selectedFontSize(),
@@ -343,7 +340,6 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
     fontFamilySelect.value = configuration.appSettings.fontFamily
     fontSizeInput.value = String(configuration.appSettings.fontSize)
     fontSizeOutput.value = `${configuration.appSettings.fontSize} px`
-    systemPrompt.value = configuration.appSettings.systemPrompt
     agentInstructions.value = configuration.appSettings.agentInstructions
     savedFormState = generalFormState()
   }

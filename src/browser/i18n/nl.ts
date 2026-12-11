@@ -613,8 +613,6 @@ export default {
   "Server edits not saved": "Serverbewerkingen niet opgeslagen",
   "Server requirements and data sharing": "Serververeisten en gegevens delen",
   "Set checked state": "Selectiestatus instellen",
-  "Set the assistant's general role and behavior.":
-    "Stel de algemene rol en het gedrag van de assistent in.",
   Settings: "Instellingen",
   "Settings saved": "Instellingen opgeslagen",
   "Settings sections": "Instellingsonderdelen",
@@ -678,7 +676,6 @@ export default {
   "Switch to a web tab.": "Schakel over naar een webtabblad.",
   "Switch web tab": "Van webtabblad wisselen",
   "System default": "Systeemstandaard",
-  "System prompt": "Systeemprompt",
   Table: "Tabel",
   "Technical name": "Technische naam",
   "Test and enable": "Testen en inschakelen",
