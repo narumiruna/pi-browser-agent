@@ -139,6 +139,9 @@ test("runs the production Side Panel from settings through a mocked browser-tool
     await expect(harness.controller.locator("#run-status")).toHaveText("Ready")
     await expect(harness.controller.locator("#error")).toBeEmpty()
     expect(requestBodies).toHaveLength(3)
+    expect(JSON.stringify(requestBodies[0])).toContain(
+      "By default, treat the current page as the first source of context",
+    )
     expect(declaredToolNames(requestBodies[0])).toContain("browser_read_page")
     expect(requestBodies[0]?.input).toContainEqual(
       expect.objectContaining({
