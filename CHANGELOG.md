@@ -1,5 +1,13 @@
 # pi-browser-agent
 
+## 0.13.2
+
+### Patch Changes
+
+- e010e0c: Keep AGENTS-style instructions as the only editable part of the system prompt. Append them after the built-in instructions and Skills catalog, and preserve any custom text from the former System prompt field.
+- 31377f5: Use the current page as the first source of context for page-related or ambiguous requests. Skip page reads when the request is self-contained.
+- 3b80ee3: Give the model short summaries of enabled page inspection tools before the Skills catalog. Keep AGENTS-style instructions last and leave tool declarations and permissions unchanged.
+
 ## 0.13.1
 
 ### Patch Changes
