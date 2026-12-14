@@ -49,6 +49,7 @@ import { TranscriptRenderer } from "./message-rendering.js"
 import { PageAnnotationController } from "./page-annotation.js"
 import { RegionCaptureController } from "./region-capture.js"
 import { ScreenshotAnnotationController } from "./screenshot-annotation.js"
+import { setupSessionActionsMenu } from "./session-actions-menu.js"
 import { SessionPicker } from "./session-picker.js"
 import { SessionTreeDialog } from "./session-tree-dialog.js"
 import { createSessionsOpener, type SessionAction } from "./sessions-channel.js"
@@ -98,6 +99,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
   const scrollToBottomButton = element<HTMLButtonElement>("scroll-to-bottom")
   const sessionSelect = element<HTMLSelectElement>("sessions")
   const disclosures = document.querySelectorAll<HTMLDetailsElement>("details.disclosure")
+  const sessionActions = setupSessionActionsMenu()
   const sessionPicker = new SessionPicker({
     container: element<HTMLElement>("session-picker"),
     trigger: element<HTMLButtonElement>("session-trigger"),
@@ -108,6 +110,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
     emptyText: conversationText("newSession"),
     onOpen: () => {
       commandResumePending = false
+      sessionActions.close()
       for (const disclosure of disclosures) disclosure.open = false
     },
   })
@@ -183,8 +186,6 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
   let currentStatus: ConversationTextKey | (() => string) = "ready"
   let currentStatusOptions: { busy?: boolean; streaming?: boolean } = {}
 
-  newSessionButton.ariaLabel = conversationText("newSession")
-  newSessionButton.title = conversationText("newSession")
   abortButton.textContent = conversationText("stop")
   queueInstructionButton.ariaLabel = conversationText("queueInstruction")
   queueInstructionButton.title = conversationText("queueInstruction")
@@ -368,13 +369,10 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
       regionCapture?.occupied === true ||
       pageAnnotation?.occupied === true ||
       annotationSubmissionAbort !== undefined
+    sessionPicker.setDisabled(navigationBusy)
+    sessionActions.setDisabled(navigationBusy)
     manageSessionsButton.disabled =
       navigationBusy || pickerActive || pickerStarting || Boolean(pickerStopping)
-    newSessionButton.disabled = navigationBusy
-    sessionPicker.setDisabled(navigationBusy)
-    element<HTMLButtonElement>("rename-session").disabled = navigationBusy
-    element<HTMLButtonElement>("delete-session").disabled = navigationBusy
-    element<HTMLButtonElement>("clear-sessions").disabled = navigationBusy
     sendButton.disabled =
       activeSubmissionGuard !== undefined ||
       pendingPasteOperations > 0 ||
@@ -1022,8 +1020,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
     const sessionId = runtime.activeSession.id
     const providerId = runtime.model.provider
     const draftText = promptInput.value
-    if (treeSessionId !== sessionId)
-      throw new Error(t("The conversation changed. Open /tree again."))
+    if (treeSessionId !== sessionId) throw new Error(t("The session changed. Open /tree again."))
     if (draftText.trim()) throw new Error(t("Clear the unsent draft before changing branches"))
     const restored = restoreComposerImages(runtime.previewTreeSelection(nodeId).images).map(
       (image) => ({ ...image, id: crypto.randomUUID() }),
@@ -1037,7 +1034,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
         runtime.model.provider !== providerId ||
         promptInput.value !== draftText
       )
-        throw new Error(t("The conversation or draft changed. Open /tree again."))
+        throw new Error(t("The session or draft changed. Open /tree again."))
     }
     activeSubmissionGuard = guard
     commandInProgress = true
@@ -1103,9 +1100,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
         document.querySelector("dialog[open]") ||
         (switches && (promptInput.value || composerImages.length || selectedElements.length))
       ) {
-        throw new Error(
-          t("Session action failed. Check the conversation, draft and other open panels."),
-        )
+        throw new Error(t("Session action failed. Check the session, draft and other open panels."))
       }
     }
     if (activeSubmissionGuard || commandInProgress || runtime.isBusy) throw new Error("Busy")
@@ -1148,7 +1143,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
   }
 
   async function renameSession(title?: string, accept?: () => void): Promise<boolean> {
-    const name = title ?? globalThis.prompt(t("Conversation name"), runtime.activeSession.title)
+    const name = title ?? globalThis.prompt(t("Session name"), runtime.activeSession.title)
     if (name === null) return false
     accept?.()
     await runtime.renameSession(name)
@@ -1163,7 +1158,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
   ): Promise<void> {
     assertCommandIdle()
     const auth = authentication
-    if (!auth) throw new Error(t("Wait for conversation initialization"))
+    if (!auth) throw new Error(t("Wait for session initialization"))
     const guard = {}
     const sessionId = runtime.activeSession.id
     const providerId = runtime.model.provider
@@ -1174,7 +1169,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
         runtime.activeSession.id !== sessionId ||
         runtime.model.provider !== providerId
       ) {
-        throw new Error(t("The conversation changed. Enter the command again."))
+        throw new Error(t("The session changed. Enter the command again."))
       }
     }
     activeSubmissionGuard = guard
@@ -1235,7 +1230,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
     }
     if (parsed.kind === "command") {
       if (queueAfterCurrentTask) {
-        setError(t("Commands cannot be queued. Use Send when the conversation is idle."))
+        setError(t("Commands cannot be queued. Use Send when the session is idle."))
         return
       }
       void run(() => executeCommand(parsed.name, parsed.argument, draft), setError)
@@ -1570,15 +1565,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
   element<HTMLButtonElement>("open-settings").addEventListener("click", () => {
     void run(() => openSettingsTab(), setError)
   })
-  manageSessionsButton.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault()
-      event.stopPropagation()
-      sessionPicker.close(true)
-    }
-  })
   manageSessionsButton.addEventListener("click", () => {
-    sessionPicker.close(true)
     if (
       disposed ||
       manageSessionsButton.disabled ||
@@ -1624,7 +1611,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
     }, setError)
   })
   element<HTMLButtonElement>("delete-session").addEventListener("click", () => {
-    if (!confirm(t("Delete this conversation and its stored images?"))) return
+    if (!confirm(t("Delete this session and its stored images?"))) return
     void run(async () => {
       await clearElementComposerContext()
       await runtime.deleteSession(sessionSelect.value)
@@ -1632,7 +1619,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
     }, setError)
   })
   element<HTMLButtonElement>("clear-sessions").addEventListener("click", () => {
-    if (!confirm(t("Delete every saved conversation and image?"))) return
+    if (!confirm(t("Delete every saved session and image?"))) return
     void run(async () => {
       await clearElementComposerContext()
       await runtime.clearSessions()
@@ -1643,6 +1630,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
   document.addEventListener(
     "keydown",
     (event) => {
+      if (event.key === "Escape" && sessionActions.isOpen()) return
       if (event.key === "Escape" && regionCapture?.occupied) {
         event.preventDefault()
         event.stopImmediatePropagation()
@@ -1821,6 +1809,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
       Boolean(voiceInput?.active) ||
       pendingPasteOperations > 0 ||
       document.querySelector("dialog[open], details.disclosure[open]") !== null ||
+      sessionActions.isOpen() ||
       !element<HTMLElement>("session-menu").hidden ||
       !element<HTMLElement>("slash-command-menu").hidden
     )
@@ -1830,7 +1819,6 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
   languageWatcher = observeDocumentLanguage({
     isBusy: isPresentationBusy,
     refresh() {
-      newSessionButton.ariaLabel = newSessionButton.title = conversationText("newSession")
       abortButton.textContent = conversationText("stop")
       queueInstructionButton.ariaLabel = queueInstructionButton.title =
         conversationText("queueInstruction")

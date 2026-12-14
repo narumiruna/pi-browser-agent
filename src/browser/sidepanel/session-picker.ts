@@ -190,7 +190,7 @@ export class SessionPicker {
     if (focusIndex !== undefined) this.focusOption(focusIndex)
   }
 
-  close(returnFocus = false): void {
+  private close(returnFocus = false): void {
     const { menu, trigger, container } = this.elements
     menu.hidden = true
     trigger.setAttribute("aria-expanded", "false")

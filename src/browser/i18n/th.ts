@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "การดำเนินการกับเซสชัน",
   "Manage sessions": "จัดการเซสชัน",
+  Session: "เซสชัน",
   Sessions: "เซสชัน",
+  "Session branches": "แขนงเซสชัน",
+  "Session name": "ชื่อเซสชัน",
+  "Session preview": "ตัวอย่างเซสชัน",
+  "Session tree": "แผนผังเซสชัน",
   "Search title or domain": "ค้นหาตามชื่อหรือโดเมน",
   "All statuses": "ทุกสถานะ",
   Current: "ปัจจุบัน",
@@ -14,19 +20,19 @@ export default {
   Created: "วันที่สร้าง",
   "Last updated": "อัปเดตล่าสุด",
   Actions: "การดำเนินการ",
-  Resume: "สนทนาต่อ",
+  Resume: "ดำเนินเซสชันต่อ",
   Fork: "สร้างสำเนา",
   "Delete “{title}” with all its branches and stored images?":
-    "ลบ “{title}” พร้อมแขนงทั้งหมดและรูปภาพที่บันทึกไว้ในการสนทนานี้หรือไม่?",
+    "ลบ “{title}” พร้อมแขนงทั้งหมดและรูปภาพที่บันทึกไว้ในเซสชันนี้หรือไม่?",
   "No messages yet": "ยังไม่มีข้อความ",
   "No text": "ไม่มีข้อความตัวอักษร",
   "No reply yet": "ยังไม่มีคำตอบ",
   "Preview unavailable": "ไม่สามารถแสดงตัวอย่างได้",
   "No matching sessions": "ไม่พบเซสชันที่ตรงกัน",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "เปิด “เซสชัน” จากแผงด้านข้างเพื่อจัดการการสนทนา",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "ดำเนินการกับเซสชันไม่สำเร็จ โปรดตรวจสอบการสนทนา ฉบับร่าง และแผงอื่นที่เปิดอยู่",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "อ่านอย่างเดียว เลือก {menu} → {action} ในแผงด้านข้าง",
+  "Session action failed. Check the session, draft and other open panels.":
+    "ดำเนินการกับเซสชันไม่สำเร็จ โปรดตรวจสอบเซสชัน ฉบับร่าง และแผงอื่นที่เปิดอยู่",
   "Fork of {title}": "สำเนาของ {title}",
   Close: "ปิด",
   "Session forked": "สร้างสำเนาเซสชันแล้ว",
@@ -141,7 +147,7 @@ export default {
   "Authentication is unavailable. Try again.": "ไม่สามารถยืนยันตัวตนได้ โปรดลองอีกครั้ง",
   "Available tools": "เครื่องมือที่มี",
   Back: "ย้อนกลับ",
-  "Back to conversation": "กลับไปยังการสนทนา",
+  "Back to session": "กลับไปยังเซสชัน",
   Balanced: "สมดุล",
   "Bearer token (optional)": "โทเค็น Bearer (ไม่บังคับ)",
   "Bookmark access is required for this read": "ต้องมีสิทธิ์เข้าถึงบุ๊กมาร์กเพื่ออ่านข้อมูลนี้",
@@ -192,8 +198,8 @@ export default {
     "เลือกระยะเวลาเก็บการอนุมัติสำหรับการดำเนินการและเป้าหมายเดิม",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "เลือกแบบอักษรและขนาดข้อความที่ใช้ทั้งส่วนติดต่อ ดูตัวอย่างการเปลี่ยนแปลงก่อนบันทึก",
-  "Choose the provider and model for this session and new conversations.":
-    "เลือกผู้ให้บริการและโมเดลสำหรับเซสชันนี้และการสนทนาใหม่",
+  "Choose the provider and model for this session and new sessions.":
+    "เลือกผู้ให้บริการและโมเดลสำหรับเซสชันนี้และเซสชันใหม่",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome บล็อกการเข้าถึงไมโครโฟน เปิดการตั้งค่าไมโครโฟนของ Chrome นำ Pi Browser Agent ออกจากรายการไม่อนุญาต แล้วกลับมาที่นี่และลองอีกครั้ง",
   "Chrome could not export the annotated screenshot": "Chrome ส่งออกภาพหน้าจอที่มีคำอธิบายประกอบไม่ได้",
@@ -201,7 +207,7 @@ export default {
     "Chrome ไม่พบไมโครโฟน เชื่อมต่อหรือเปิดใช้งานไมโครโฟน แล้วลองอีกครั้ง",
   "Chrome did not export a PNG annotation": "Chrome ไม่ได้ส่งออกคำอธิบายประกอบเป็น PNG",
   Clear: "ล้าง",
-  "Clear all conversation data": "ล้างข้อมูลการสนทนาทั้งหมด",
+  "Clear all session data": "ล้างข้อมูลเซสชันทั้งหมด",
   "Clear headings": "หัวข้อที่ชัดเจน",
   "Clear remembered approvals": "ล้างการอนุมัติที่เก็บไว้",
   "Clear the unsent draft before changing branches": "ล้างฉบับร่างที่ยังไม่ส่งก่อนเปลี่ยนแขนง",
@@ -216,8 +222,8 @@ export default {
     other: "เปิดรายการคำสั่งแล้ว มีคำสั่ง {count} รายการ",
   },
   Commands: "คำสั่ง",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "ไม่สามารถเพิ่มคำสั่งในคิวได้ ใช้ส่งเมื่อการสนทนาว่าง",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "ไม่สามารถเพิ่มคำสั่งในคิวได้ ใช้ “ส่ง” เมื่อเซสชันว่าง",
   "Composer image limits changed while attachments were loading":
     "ขีดจำกัดภาพของช่องเขียนเปลี่ยนขณะโหลดไฟล์แนบ",
   "Configure provider": "ตั้งค่าผู้ให้บริการ",
@@ -233,12 +239,6 @@ export default {
   "Connect browser-compatible remote tools.": "เชื่อมต่อเครื่องมือระยะไกลที่เข้ากันได้กับเบราว์เซอร์",
   Continue: "ดำเนินการต่อ",
   Convenient: "สะดวก",
-  Conversation: "การสนทนา",
-  "Conversation branches": "แขนงการสนทนา",
-  "Conversation name": "ชื่อการสนทนา",
-  "Conversation preview": "ตัวอย่างการสนทนา",
-  "Conversation tree": "แผนผังการสนทนา",
-  Conversations: "การสนทนา",
   Copied: "คัดลอกแล้ว",
   "Copy all": "คัดลอกทั้งหมด",
   "Copy code": "คัดลอกโค้ด",
@@ -265,12 +265,12 @@ export default {
   "Current page: {page} — cannot read or operate": "หน้าปัจจุบัน: {page} — อ่านหรือดำเนินการไม่ได้",
   "Current page: {page} — not used": "หน้าปัจจุบัน: {page} — ไม่ได้ใช้",
   "Current position": "ตำแหน่งปัจจุบัน",
-  "Delete conversation": "ลบการสนทนา",
-  "Delete every saved conversation and image?": "ลบการสนทนาและภาพที่บันทึกไว้ทั้งหมดหรือไม่?",
+  "Delete session": "ลบเซสชัน",
+  "Delete every saved session and image?": "ลบเซสชันและภาพที่บันทึกไว้ทั้งหมดหรือไม่?",
   "Delete selected skill": "ลบทักษะที่เลือก",
   "Delete selected skill?": "ลบทักษะที่เลือกหรือไม่?",
   "Delete skill": "ลบทักษะ",
-  "Delete this conversation and its stored images?": "ลบการสนทนานี้และภาพที่จัดเก็บไว้หรือไม่?",
+  "Delete this session and its stored images?": "ลบเซสชันนี้และภาพที่จัดเก็บไว้หรือไม่?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "คำเตือนเกี่ยวกับส่วนที่ต้องใช้ประกอบอาศัยการประเมินเบื้องต้น และตรวจไม่พบข้อกำหนดสคริปต์หรือไฟล์ประกอบทั้งหมด ตรวจสอบทักษะก่อนเปิดใช้งาน",
   Disable: "ปิดใช้งาน",
@@ -397,11 +397,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "ชื่อ: {name}\n\nคำอธิบาย: {description}\n\nเนื้อหา:\n{body}",
   Navigate: "นำทาง",
-  "Navigate conversation branches": "นำทางแขนงการสนทนา",
+  "Navigate session branches": "นำทางแขนงเซสชัน",
   "Navigate from {source} to {destination}?": "นำทางจาก {source} ไปยัง {destination} หรือไม่?",
   "Navigate the current page.": "นำทางหน้าปัจจุบัน",
   "Never reuse approvals.": "ไม่ใช้การอนุมัติซ้ำ",
-  "New conversation": "การสนทนาใหม่",
   "New server": "เซิร์ฟเวอร์ใหม่",
   "New session": "เซสชันใหม่",
   "No active page": "ไม่มีหน้าที่ใช้งาน",
@@ -513,7 +512,7 @@ export default {
   "Remove “{name}”? Its stored token will be deleted.": "นำ “{name}” ออกหรือไม่? โทเค็นที่จัดเก็บไว้จะถูกลบ",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "นำ “{name}” ออกหรือไม่? โทเค็นที่จัดเก็บไว้จะถูกลบ การเปลี่ยนแปลงที่ยังไม่บันทึกจะถูกทิ้ง",
-  "Rename conversation": "เปลี่ยนชื่อการสนทนา",
+  "Rename session": "เปลี่ยนชื่อเซสชัน",
   "Rename the current session": "เปลี่ยนชื่อเซสชันปัจจุบัน",
   "Replace or remove the invalid MCP token explicitly": "แทนที่หรือนำโทเค็น MCP ที่ไม่ถูกต้องออกโดยชัดแจ้ง",
   "Replace selected skill": "แทนที่ทักษะที่เลือก",
@@ -526,7 +525,7 @@ export default {
   "SKILL.md file": "ไฟล์ SKILL.md",
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md ต้องมีขนาดไม่เกิน {bytes} ไบต์",
   "Sample content only. Nothing is sent or saved.": "เนื้อหาตัวอย่างเท่านั้น ไม่มีข้อมูลถูกส่งหรือบันทึก",
-  "Sample conversation": "การสนทนาตัวอย่าง",
+  "Sample session": "เซสชันตัวอย่าง",
   "Sans serif": "แบบอักษรไม่มีเชิง",
   "Save disconnected": "บันทึกโดยไม่เชื่อมต่อ",
   "Save general settings": "บันทึกการตั้งค่าทั่วไป",
@@ -540,7 +539,7 @@ export default {
   "Saved MCP servers": "เซิร์ฟเวอร์ MCP ที่บันทึกไว้",
   "Saved MCP token storage is invalid; no records were changed":
     "ที่จัดเก็บโทเค็น MCP ที่บันทึกไม่ถูกต้อง ไม่มีระเบียนถูกเปลี่ยน",
-  "Saved conversations:": "การสนทนาที่บันทึกไว้:",
+  "Saved sessions:": "เซสชันที่บันทึกไว้:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "บันทึกโดยไม่เชื่อมต่อแล้ว เลือกทดสอบและเปิดใช้งานเพื่อให้ใช้เครื่องมือในการทำงานใหม่ได้",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -632,7 +631,7 @@ export default {
   "Slash commands": "คำสั่งสแลช",
   "Slash commands must use a single line.": "คำสั่งสแลชต้องอยู่ในบรรทัดเดียว",
   "Start a new session": "เริ่มเซสชันใหม่",
-  "Start of conversation": "จุดเริ่มต้นการสนทนา",
+  "Start of session": "จุดเริ่มต้นเซสชัน",
   "Start voice input": "เริ่มป้อนข้อมูลด้วยเสียง",
   Stop: "หยุด",
   "Stop voice input": "หยุดป้อนข้อมูลด้วยเสียง",
@@ -654,9 +653,9 @@ export default {
   "Testing saved endpoint…": "กำลังทดสอบปลายทางที่บันทึกไว้…",
   "Text input": "การป้อนข้อความ",
   "The annotated screenshot must use 3 MB or less": "ภาพหน้าจอที่มีคำอธิบายประกอบต้องมีขนาดไม่เกิน 3 MB",
-  "The conversation changed. Enter the command again.": "การสนทนาเปลี่ยน ป้อนคำสั่งอีกครั้ง",
-  "The conversation changed. Open /tree again.": "การสนทนาเปลี่ยน เปิด /tree อีกครั้ง",
-  "The conversation or draft changed. Open /tree again.": "การสนทนาหรือฉบับร่างเปลี่ยน เปิด /tree อีกครั้ง",
+  "The session changed. Enter the command again.": "เซสชันเปลี่ยนไปแล้ว ป้อนคำสั่งอีกครั้ง",
+  "The session changed. Open /tree again.": "เซสชันเปลี่ยนไปแล้ว เปิด /tree อีกครั้ง",
+  "The session or draft changed. Open /tree again.": "เซสชันหรือฉบับร่างเปลี่ยนไปแล้ว เปิด /tree อีกครั้ง",
   "The current task finished before the instruction could be queued. Send it again.":
     "งานปัจจุบันเสร็จก่อนเพิ่มคำสั่งในคิว โปรดส่งอีกครั้ง",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -735,7 +734,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "Chrome บล็อกการรู้จำเสียง",
   "Voice recognition stopped unexpectedly.": "การรู้จำเสียงหยุดโดยไม่คาดคิด",
   "Wait for a page condition.": "รอเงื่อนไขของหน้า",
-  "Wait for conversation initialization": "รอเริ่มต้นการสนทนา",
+  "Wait for session initialization": "รอให้เซสชันเริ่มต้น",
   "Wait for page condition": "รอเงื่อนไขของหน้า",
   "Wait for the current operation to finish before sending": "รอให้การดำเนินการปัจจุบันเสร็จก่อนส่ง",
   "Wait for the current operation to finish before using a command":

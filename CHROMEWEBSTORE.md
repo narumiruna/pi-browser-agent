@@ -20,7 +20,7 @@ Read page text, point to an element, attach images, capture a visible region, or
 
 Open the Side Panel, choose a provider and model, add a credential, and send a prompt. View Mermaid diagrams, LaTeX equations, and highlighted code in your sent messages and the assistant's answers.
 
-Choose Manage sessions to search by title or domain and preview the last exchange before switching conversations. Resume a conversation, make an independent copy, explore its branches, or delete it. Conversations remain in your Chrome profile until removed. Close other conversation windows before clearing all session data.
+Choose Session actions next to the session title to start, rename, or delete a session. Select Manage sessions to search by title or domain and preview the last exchange before switching sessions. Resume a session, make an independent copy, or explore its branches. Sessions remain in your Chrome profile until removed. Close other Side Panels before clearing all session data.
 
 Prompts, approved page content, images, and tool results can be sent to your selected provider. Optional remote tools receive confirmed arguments. Page-text reads exclude form controls and editable drafts; separately approved screenshots can still contain sensitive visible pixels. Escape rejects an open action confirmation and cancels device login. Cancellation cannot undo an operation already sent.
 
@@ -36,7 +36,7 @@ Support: https://github.com/narumiruna/pi-browser-agent/issues
 | Small promotional tile | Not supplied | Optional | None |
 | Marquee promotional tile | Not supplied | Optional | None |
 
-Before submission, review Screenshot 1 and consider a screenshot that shows a diagram, an equation, and highlighted code in a sent message. For a Sessions preview, use sample conversations and hostnames. Make sure screenshots show no credentials or private content.
+Before submission, check that Screenshot 1 shows the new Session actions button. Consider a screenshot that shows a diagram, an equation, and highlighted code in a sent message. For a Sessions preview, use sample sessions and hostnames. Make sure screenshots show no credentials or private content.
 
 ## Permissions justification
 
@@ -64,8 +64,8 @@ The extension handles user data and can transmit it off-device. It has no develo
 | Data type | Handling and transmission | Purpose |
 | --- | --- | --- |
 | Authentication information | Provider credentials remain in trusted local storage and authenticate only to the associated provider. Remote-tool tokens authenticate only to their configured endpoint. | User-selected authentication. |
-| Personal communications and website content | Prompts, responses, approved page reads, images, bookmark results, and tool results can reach the selected provider and local conversation history. | Answer questions and complete requested tasks. |
-| Browsing information | Current-page URLs, bounded current-window tab metadata, and optional bookmark results can be shared for a requested task. A session can keep one hostname or a multiple-domain label locally from a successful page operation or submitted, verified page content. There is no continuous history collection. | Identify and use the intended page or bookmark. Find and group saved conversations. |
+| Personal communications and website content | Prompts, responses, approved page reads, images, bookmark results, and tool results can reach the selected provider and local session history. | Answer questions and complete requested tasks. |
+| Browsing information | Current-page URLs, bounded current-window tab metadata, and optional bookmark results can be shared for a requested task. A session can keep one hostname or a multiple-domain label locally from a successful page operation or submitted, verified page content. There is no continuous history collection. | Identify and use the intended page or bookmark. Find and group saved sessions. |
 | User activity | Confirmed browser actions and tool arguments can reach the current site or configured remote server. | Complete approved tasks. |
 | Identifying, health, financial, or location information | May occur in user-supplied prompts, approved website content, screenshots, or tool results. No separate background collection is implemented. | Only the task for which that content is shared. |
 
@@ -73,7 +73,7 @@ Data-use statements from `PRIVACY.md`: data is not sold, used for advertising or
 
 Full-page and scoped text reads exclude form controls and editable subtrees. Selecting a non-editable child does not bypass an editable ancestor.
 
-Session previews stay local. Deleting a session removes its domain label, branches, and images, but not independent copies. Another open conversation blocks clearing all conversations. Deleting local data cannot retract provider-held data.
+Session previews stay local. Deleting a session removes its domain label, branches, and images, but not independent copies. Another open session blocks clearing all session data. Deleting local data cannot retract provider-held data.
 
 ## Privacy policy
 
@@ -98,7 +98,7 @@ Complete the listing and privacy details in the Developer Dashboard before you m
 
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
-| Next release | 2026-12-14 | Find, preview, and manage saved conversations in a Sessions tab. Render Mermaid diagrams, LaTeX equations, and highlighted code in sent messages and answers. Keep one editable instructions field and append its text after the built-in instructions. | Draft; not submitted |
+| Next release | 2026-12-14 | Use the Session actions menu to open the Sessions tab and manage saved sessions. Render Mermaid diagrams, LaTeX equations, and highlighted code in sent messages and answers. Keep one editable instructions field and append its text after the built-in instructions. | Draft; not submitted |
 | 0.12.1 | 2026-11-13 | Fix confirmation dismissal, page-text privacy, context invalidation, cancellation, conversation clearing, selected-text delivery, and credential flows. | Store status not verified |
 
 ## Review notes

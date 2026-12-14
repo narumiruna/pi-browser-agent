@@ -357,16 +357,6 @@ body[data-busy="true"] .status-dot {
   border-top: 1px solid var(--border);
 }
 
-.menu-label {
-  display: block;
-  padding: 5px 9px 3px;
-  color: var(--text-muted);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 .account-summary {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -534,13 +524,53 @@ body[data-busy="true"] .status-dot {
   display: none;
 }
 
-#manage-sessions {
+#session-actions-menu {
+  position: fixed;
+  position-anchor: auto;
+  inset: 56px clamp(8px, 100vw - 288px, 64px) auto auto;
+  max-height: calc(100dvh - 64px);
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+}
+
+@supports (top: anchor(bottom)) {
+  #session-actions-menu {
+    top: calc(anchor(bottom, 50px) + 6px);
+    right: clamp(8px, 100vw - 288px, anchor(right, 64px));
+  }
+}
+
+#session-actions-menu .menu-item {
   display: flex;
-  width: 100%;
+  min-height: 40px;
   align-items: center;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+#session-actions-menu .menu-item:focus-visible {
+  outline-offset: -2px;
+  background: var(--surface-hover);
+}
+
+:where(#session-actions-menu) svg {
+  flex: none;
+}
+
+#session-actions-menu hr {
+  margin: 5px 4px;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+#manage-sessions {
   color: var(--accent);
+}
+
+:where(#manage-sessions) svg:last-child {
+  margin-left: auto;
 }
 
 .session-menu-label {
@@ -631,13 +661,19 @@ body[data-busy="true"] .status-dot {
   line-height: 1.4;
 }
 
-#new-session {
+#session-actions-trigger {
   border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
   background: var(--accent-soft);
 }
 
-#new-session:hover {
+:where(#session-actions-trigger) .radix-icon {
+  width: 20px;
+  height: 20px;
+}
+
+#session-actions-trigger:hover:not(:disabled),
+#session-actions-trigger[aria-expanded="true"] {
   border-color: color-mix(in srgb, var(--accent) 28%, transparent);
   background: color-mix(in srgb, var(--accent) 16%, var(--surface));
 }

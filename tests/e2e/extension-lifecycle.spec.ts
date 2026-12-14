@@ -6,6 +6,7 @@ test("restores the active session after a full Chrome restart", async () => {
   const harness = await launchExtensionHarness()
   try {
     const previous = await harness.controller.locator("#sessions").inputValue()
+    await harness.controller.locator("#session-actions-trigger").click()
     await harness.controller.locator("#new-session").click()
     await expect(harness.controller.locator("#sessions")).not.toHaveValue(previous)
     const savedSessionId = await harness.controller.locator("#sessions").inputValue()

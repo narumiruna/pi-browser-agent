@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "Azioni della sessione",
   "Manage sessions": "Gestisci sessioni",
+  Session: "Sessione",
   Sessions: "Sessioni",
+  "Session branches": "Rami della sessione",
+  "Session name": "Nome della sessione",
+  "Session preview": "Anteprima della sessione",
+  "Session tree": "Albero della sessione",
   "Search title or domain": "Cerca per titolo o dominio",
   "All statuses": "Tutti gli stati",
   Current: "Corrente",
@@ -23,10 +29,10 @@ export default {
   "No reply yet": "Ancora nessuna risposta",
   "Preview unavailable": "Anteprima non disponibile",
   "No matching sessions": "Nessuna sessione corrispondente",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "Apri «Sessioni» dal pannello laterale per gestire le conversazioni.",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "Operazione sulla sessione non riuscita. Controlla la conversazione, la bozza e gli altri pannelli aperti.",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "Sola lettura. Nel pannello laterale, seleziona {menu} → {action}.",
+  "Session action failed. Check the session, draft and other open panels.":
+    "Operazione sulla sessione non riuscita. Controlla la sessione, la bozza e gli altri pannelli aperti.",
   "Fork of {title}": "Copia di {title}",
   Close: "Chiudi",
   "Session forked": "Sessione duplicata",
@@ -163,7 +169,7 @@ export default {
   "Authentication is unavailable. Try again.": "L’autenticazione non è disponibile. Riprova.",
   "Available tools": "Strumenti disponibili",
   Back: "Indietro",
-  "Back to conversation": "Torna alla conversazione",
+  "Back to session": "Torna alla sessione",
   Balanced: "Bilanciato",
   "Bearer token (optional)": "Token Bearer (facoltativo)",
   "Bookmark access is required for this read":
@@ -217,8 +223,8 @@ export default {
     "Scegli per quanto tempo ricordare un’approvazione per la stessa azione e lo stesso obiettivo.",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "Scegli il carattere e la dimensione del testo per tutta l’interfaccia. Visualizza l’anteprima prima di salvare.",
-  "Choose the provider and model for this session and new conversations.":
-    "Scegli il fornitore e il modello per questa sessione e per le nuove conversazioni.",
+  "Choose the provider and model for this session and new sessions.":
+    "Scegli il fornitore e il modello per questa sessione e per le nuove sessioni.",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome ha bloccato l’accesso al microfono. Apri le impostazioni del microfono di Chrome, rimuovi Pi Browser Agent dall’elenco dei siti non consentiti, poi torna qui e riprova.",
   "Chrome could not export the annotated screenshot":
@@ -227,7 +233,7 @@ export default {
     "Chrome non ha trovato un microfono. Collegane o attivane uno, poi riprova.",
   "Chrome did not export a PNG annotation": "Chrome non ha esportato un’annotazione PNG",
   Clear: "Cancella",
-  "Clear all conversation data": "Cancella tutti i dati delle conversazioni",
+  "Clear all session data": "Cancella tutti i dati delle sessioni",
   "Clear headings": "Titoli chiari",
   "Clear remembered approvals": "Cancella approvazioni memorizzate",
   "Clear the unsent draft before changing branches":
@@ -245,8 +251,8 @@ export default {
     other: "Elenco dei comandi aperto. {count} comandi disponibili.",
   },
   Commands: "Comandi",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "I comandi non possono essere messi in coda. Usa Invia quando la conversazione è inattiva.",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "I comandi non possono essere messi in coda. Usa Invia quando la sessione è inattiva.",
   "Composer image limits changed while attachments were loading":
     "I limiti delle immagini nell’area di composizione sono cambiati durante il caricamento degli allegati",
   "Configure provider": "Configura fornitore",
@@ -265,12 +271,6 @@ export default {
     "Collega strumenti remoti compatibili con il browser.",
   Continue: "Continua",
   Convenient: "Pratico",
-  Conversation: "Conversazione",
-  "Conversation branches": "Rami della conversazione",
-  "Conversation name": "Nome della conversazione",
-  "Conversation preview": "Anteprima della conversazione",
-  "Conversation tree": "Albero della conversazione",
-  Conversations: "Conversazioni",
   Copied: "Copiato",
   "Copy all": "Copia tutto",
   "Copy code": "Copia codice",
@@ -299,14 +299,13 @@ export default {
     "Pagina attuale: {page} — lettura e operazioni non possibili",
   "Current page: {page} — not used": "Pagina attuale: {page} — non utilizzata",
   "Current position": "Posizione attuale",
-  "Delete conversation": "Elimina conversazione",
-  "Delete every saved conversation and image?":
-    "Eliminare tutte le conversazioni e le immagini salvate?",
+  "Delete session": "Elimina sessione",
+  "Delete every saved session and image?": "Eliminare tutte le sessioni e le immagini salvate?",
   "Delete selected skill": "Elimina competenza selezionata",
   "Delete selected skill?": "Eliminare la competenza selezionata?",
   "Delete skill": "Elimina competenza",
-  "Delete this conversation and its stored images?":
-    "Eliminare questa conversazione e le immagini memorizzate?",
+  "Delete this session and its stored images?":
+    "Eliminare questa sessione e le immagini memorizzate?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "Gli avvisi sulle dipendenze usano euristiche e non possono rilevare tutti gli script o i file di supporto necessari. Esamina la competenza prima di attivarla.",
   Disable: "Disattiva",
@@ -443,11 +442,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "Nome: {name}\n\nDescrizione: {description}\n\nCorpo:\n{body}",
   Navigate: "Naviga",
-  "Navigate conversation branches": "Naviga tra i rami della conversazione",
+  "Navigate session branches": "Naviga tra i rami della sessione",
   "Navigate from {source} to {destination}?": "Navigare da {source} a {destination}?",
   "Navigate the current page.": "Naviga nella pagina attuale.",
   "Never reuse approvals.": "Non riutilizzare mai le approvazioni.",
-  "New conversation": "Nuova conversazione",
   "New server": "Nuovo server",
   "New session": "Nuova sessione",
   "No active page": "Nessuna pagina attiva",
@@ -567,7 +565,7 @@ export default {
     "Rimuovere «{name}»? Il token memorizzato verrà eliminato.",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "Rimuovere «{name}»? Il token memorizzato verrà eliminato. Le modifiche non salvate verranno scartate.",
-  "Rename conversation": "Rinomina conversazione",
+  "Rename session": "Rinomina sessione",
   "Rename the current session": "Rinomina sessione attuale",
   "Replace or remove the invalid MCP token explicitly":
     "Sostituisci o rimuovi esplicitamente il token MCP non valido",
@@ -582,7 +580,7 @@ export default {
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md non deve superare {bytes} byte.",
   "Sample content only. Nothing is sent or saved.":
     "Solo contenuto di esempio. Nulla viene inviato o salvato.",
-  "Sample conversation": "Conversazione di esempio",
+  "Sample session": "Sessione di esempio",
   "Sans serif": "Senza grazie",
   "Save disconnected": "Salva senza connessione",
   "Save general settings": "Salva impostazioni generali",
@@ -597,7 +595,7 @@ export default {
   "Saved MCP servers": "Server MCP salvati",
   "Saved MCP token storage is invalid; no records were changed":
     "L’archivio dei token MCP salvati non è valido; nessun record è stato modificato",
-  "Saved conversations:": "Conversazioni salvate:",
+  "Saved sessions:": "Sessioni salvate:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "Salvato senza connessione. Seleziona Verifica e attiva per rendere disponibili gli strumenti nelle nuove esecuzioni.",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -701,7 +699,7 @@ export default {
   "Slash commands": "Comandi con barra",
   "Slash commands must use a single line.": "I comandi con barra devono occupare una sola riga.",
   "Start a new session": "Avvia una nuova sessione",
-  "Start of conversation": "Inizio della conversazione",
+  "Start of session": "Inizio della sessione",
   "Start voice input": "Avvia input vocale",
   Stop: "Interrompi",
   "Stop voice input": "Interrompi input vocale",
@@ -723,12 +721,11 @@ export default {
   "Testing saved endpoint…": "Verifica dell’endpoint salvato…",
   "Text input": "Inserimento di testo",
   "The annotated screenshot must use 3 MB or less": "La schermata annotata non deve superare 3 MB",
-  "The conversation changed. Enter the command again.":
-    "La conversazione è cambiata. Inserisci di nuovo il comando.",
-  "The conversation changed. Open /tree again.":
-    "La conversazione è cambiata. Apri di nuovo /tree.",
-  "The conversation or draft changed. Open /tree again.":
-    "La conversazione o la bozza è cambiata. Apri di nuovo /tree.",
+  "The session changed. Enter the command again.":
+    "La sessione è cambiata. Inserisci di nuovo il comando.",
+  "The session changed. Open /tree again.": "La sessione è cambiata. Apri di nuovo /tree.",
+  "The session or draft changed. Open /tree again.":
+    "La sessione o la bozza è cambiata. Apri di nuovo /tree.",
   "The current task finished before the instruction could be queued. Send it again.":
     "L’attività attuale è terminata prima che l’istruzione potesse essere messa in coda. Inviala di nuovo.",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -815,7 +812,7 @@ export default {
   "Voice recognition stopped unexpectedly.":
     "Il riconoscimento vocale si è interrotto in modo imprevisto.",
   "Wait for a page condition.": "Attendi una condizione della pagina.",
-  "Wait for conversation initialization": "Attendi l’inizializzazione della conversazione",
+  "Wait for session initialization": "Attendi l’inizializzazione della sessione",
   "Wait for page condition": "Attendi condizione della pagina",
   "Wait for the current operation to finish before sending":
     "Attendi il completamento dell’operazione in corso prima di inviare",

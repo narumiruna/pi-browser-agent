@@ -57,8 +57,8 @@ export function createSessionsTable(
   const actions = {
     resume: t("Resume"),
     fork: t("Fork"),
-    tree: t("Conversation tree"),
-    delete: t("Delete conversation"),
+    tree: t("Session tree"),
+    delete: t("Delete session"),
   }
   const toolbar = create("div", "", "sessions-toolbar")
   const heading = create("h1", t("Sessions"))
@@ -93,7 +93,7 @@ export function createSessionsTable(
   updated.append(sort)
   updated.setAttribute("aria-sort", "descending")
   header.append(
-    create("th", t("Conversation")),
+    create("th", t("Session")),
     create("th", t("Created")),
     updated,
     create("th", t("Actions")),

@@ -27,7 +27,7 @@ export function createSessionsPreview(main: HTMLElement, store: SessionStore) {
   card.setAttribute("role", "tooltip")
   const dialog = document.createElement("dialog")
   dialog.id = "session-preview-dialog"
-  dialog.setAttribute("aria-label", t("Conversation preview"))
+  dialog.setAttribute("aria-label", t("Session preview"))
   const content = document.createElement("div")
   content.setAttribute("role", "status")
   const close = document.createElement("button")
@@ -70,7 +70,7 @@ export function createSessionsPreview(main: HTMLElement, store: SessionStore) {
       if (!record) throw new Error()
       const { user, assistant } = sessionPreview(record)
       const label = document.createElement("small")
-      label.textContent = t("Conversation preview")
+      label.textContent = t("Session preview")
       const domain = document.createElement("bdi")
       domain.textContent = domainLabel(record.domain)
       label.append(domain)

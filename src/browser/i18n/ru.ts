@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "Действия с сеансом",
   "Manage sessions": "Управление сеансами",
+  Session: "Сеанс",
   Sessions: "Сеансы",
+  "Session branches": "Ветки сеанса",
+  "Session name": "Название сеанса",
+  "Session preview": "Предпросмотр сеанса",
+  "Session tree": "Дерево сеанса",
   "Search title or domain": "Поиск по названию или домену",
   "All statuses": "Все статусы",
   Current: "Текущий",
@@ -17,16 +23,16 @@ export default {
   Resume: "Продолжить",
   Fork: "Создать копию",
   "Delete “{title}” with all its branches and stored images?":
-    "Удалить беседу «{title}» со всеми её ветками и сохранёнными изображениями?",
+    "Удалить сеанс «{title}» со всеми его ветками и сохранёнными изображениями?",
   "No messages yet": "Сообщений пока нет",
   "No text": "Нет текста",
   "No reply yet": "Ответа пока нет",
   "Preview unavailable": "Предпросмотр недоступен",
   "No matching sessions": "Нет подходящих сеансов",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "Чтобы управлять беседами, откройте раздел «Сеансы» на боковой панели.",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "Не удалось выполнить действие с сеансом. Проверьте беседу, черновик и другие открытые панели.",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "Только для чтения. На боковой панели выберите «{menu}» → «{action}».",
+  "Session action failed. Check the session, draft and other open panels.":
+    "Не удалось выполнить действие с сеансом. Проверьте сеанс, черновик и другие открытые панели.",
   "Fork of {title}": "Копия сеанса «{title}»",
   Close: "Закрыть",
   "Session forked": "Копия сеанса создана",
@@ -165,7 +171,7 @@ export default {
   "Authentication is unavailable. Try again.": "Аутентификация недоступна. Повторите попытку.",
   "Available tools": "Доступные инструменты",
   Back: "Назад",
-  "Back to conversation": "Вернуться к беседе",
+  "Back to session": "Вернуться к сеансу",
   Balanced: "Сбалансированный",
   "Bearer token (optional)": "Токен Bearer (необязательно)",
   "Bookmark access is required for this read": "Для этого чтения нужен доступ к закладкам",
@@ -217,8 +223,8 @@ export default {
     "Выберите, как долго помнить одобрение для того же действия и цели.",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "Выберите шрифт и размер текста для всего интерфейса. Просмотрите изменения перед сохранением.",
-  "Choose the provider and model for this session and new conversations.":
-    "Выберите поставщика и модель для этого сеанса и новых бесед.",
+  "Choose the provider and model for this session and new sessions.":
+    "Выберите поставщика и модель для этого сеанса и новых сеансов.",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome заблокировал доступ к микрофону. Откройте настройки микрофона Chrome, удалите Pi Browser Agent из списка запрещённых, затем вернитесь сюда и повторите попытку.",
   "Chrome could not export the annotated screenshot":
@@ -227,7 +233,7 @@ export default {
     "Chrome не удалось найти микрофон. Подключите или включите его и повторите попытку.",
   "Chrome did not export a PNG annotation": "Chrome не экспортировал пометки в формате PNG",
   Clear: "Очистить",
-  "Clear all conversation data": "Удалить все данные бесед",
+  "Clear all session data": "Удалить все данные сеансов",
   "Clear headings": "Понятные заголовки",
   "Clear remembered approvals": "Очистить запомненные одобрения",
   "Clear the unsent draft before changing branches":
@@ -246,8 +252,8 @@ export default {
     other: "Список команд открыт. Доступно {count} команды.",
   },
   Commands: "Команды",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "Команды нельзя ставить в очередь. Используйте «Отправить», когда в беседе нет активных операций.",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "Команды нельзя ставить в очередь. Используйте «Отправить», когда в сеансе нет активных операций.",
   "Composer image limits changed while attachments were loading":
     "Во время загрузки вложений изменились ограничения изображений в поле ввода",
   "Configure provider": "Настроить поставщика",
@@ -265,12 +271,6 @@ export default {
     "Подключите удалённые инструменты, совместимые с браузером.",
   Continue: "Продолжить",
   Convenient: "Удобный",
-  Conversation: "Беседа",
-  "Conversation branches": "Ветки беседы",
-  "Conversation name": "Название беседы",
-  "Conversation preview": "Предпросмотр беседы",
-  "Conversation tree": "Дерево беседы",
-  Conversations: "Беседы",
   Copied: "Скопировано",
   "Copy all": "Копировать всё",
   "Copy code": "Копировать код",
@@ -300,13 +300,13 @@ export default {
     "Текущая страница: {page} — чтение и действия недоступны",
   "Current page: {page} — not used": "Текущая страница: {page} — не используется",
   "Current position": "Текущая позиция",
-  "Delete conversation": "Удалить беседу",
-  "Delete every saved conversation and image?": "Удалить все сохранённые беседы и изображения?",
+  "Delete session": "Удалить сеанс",
+  "Delete every saved session and image?": "Удалить все сохранённые сеансы и изображения?",
   "Delete selected skill": "Удалить выбранный навык",
   "Delete selected skill?": "Удалить выбранный навык?",
   "Delete skill": "Удалить навык",
-  "Delete this conversation and its stored images?":
-    "Удалить эту беседу и её сохранённые изображения?",
+  "Delete this session and its stored images?":
+    "Удалить этот сеанс и сохранённые в нём изображения?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "Предупреждения о зависимостях используют эвристики и не могут выявить все требуемые скрипты или вспомогательные файлы. Изучите навык перед включением.",
   Disable: "Отключить",
@@ -439,11 +439,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "Имя: {name}\n\nОписание: {description}\n\nСодержимое:\n{body}",
   Navigate: "Переход",
-  "Navigate conversation branches": "Перейти по веткам беседы",
+  "Navigate session branches": "Перейти по веткам сеанса",
   "Navigate from {source} to {destination}?": "Перейти из {source} в {destination}?",
   "Navigate the current page.": "Выполнить переход на текущей странице.",
   "Never reuse approvals.": "Никогда не использовать одобрения повторно.",
-  "New conversation": "Новая беседа",
   "New server": "Новый сервер",
   "New session": "Новый сеанс",
   "No active page": "Нет активной страницы",
@@ -562,7 +561,7 @@ export default {
     "Удалить «{name}»? Сохранённый токен будет удалён.",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "Удалить «{name}»? Сохранённый токен будет удалён. Несохранённые изменения будут отброшены.",
-  "Rename conversation": "Переименовать беседу",
+  "Rename session": "Переименовать сеанс",
   "Rename the current session": "Переименовать текущий сеанс",
   "Replace or remove the invalid MCP token explicitly":
     "Явно замените или удалите недопустимый токен MCP",
@@ -577,7 +576,7 @@ export default {
   "SKILL.md must be at most {bytes} bytes.": "Размер SKILL.md не должен превышать {bytes} байт.",
   "Sample content only. Nothing is sent or saved.":
     "Только пример содержимого. Ничего не отправляется и не сохраняется.",
-  "Sample conversation": "Пример беседы",
+  "Sample session": "Пример сеанса",
   "Sans serif": "Без засечек",
   "Save disconnected": "Сохранить без подключения",
   "Save general settings": "Сохранить общие настройки",
@@ -592,7 +591,7 @@ export default {
   "Saved MCP servers": "Сохранённые серверы MCP",
   "Saved MCP token storage is invalid; no records were changed":
     "Сохранённое хранилище токенов MCP недопустимо; записи не изменены",
-  "Saved conversations:": "Сохранённые беседы:",
+  "Saved sessions:": "Сохранённые сеансы:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "Сохранено без подключения. Выберите «Проверить и включить», чтобы инструменты стали доступны для новых запусков.",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -692,7 +691,7 @@ export default {
   "Slash commands": "Команды с косой чертой",
   "Slash commands must use a single line.": "Команда с косой чертой должна занимать одну строку.",
   "Start a new session": "Начать новый сеанс",
-  "Start of conversation": "Начало беседы",
+  "Start of session": "Начало сеанса",
   "Start voice input": "Начать голосовой ввод",
   Stop: "Остановить",
   "Stop voice input": "Остановить голосовой ввод",
@@ -715,10 +714,10 @@ export default {
   "Text input": "Текстовый ввод",
   "The annotated screenshot must use 3 MB or less":
     "Размер снимка экрана с пометками не должен превышать 3 MB",
-  "The conversation changed. Enter the command again.": "Беседа изменилась. Введите команду снова.",
-  "The conversation changed. Open /tree again.": "Беседа изменилась. Откройте /tree снова.",
-  "The conversation or draft changed. Open /tree again.":
-    "Беседа или черновик изменились. Откройте /tree снова.",
+  "The session changed. Enter the command again.": "Сеанс изменился. Введите команду снова.",
+  "The session changed. Open /tree again.": "Сеанс изменился. Откройте /tree снова.",
+  "The session or draft changed. Open /tree again.":
+    "Сеанс или черновик изменился. Откройте /tree снова.",
   "The current task finished before the instruction could be queued. Send it again.":
     "Текущая задача завершилась до добавления инструкции в очередь. Отправьте её снова.",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -801,7 +800,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "Распознавание речи заблокировано Chrome.",
   "Voice recognition stopped unexpectedly.": "Распознавание речи неожиданно остановилось.",
   "Wait for a page condition.": "Дождаться условия страницы.",
-  "Wait for conversation initialization": "Дождитесь инициализации беседы",
+  "Wait for session initialization": "Дождитесь инициализации сеанса",
   "Wait for page condition": "Дождаться условия страницы",
   "Wait for the current operation to finish before sending":
     "Дождитесь завершения текущей операции перед отправкой",

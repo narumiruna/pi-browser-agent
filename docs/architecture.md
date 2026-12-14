@@ -43,15 +43,15 @@ Translate the interface, not action identities, model or worker payloads, provid
 
 ### Sessions tab
 
-**Manage sessions** opens `?view=sessions` in a full tab. This view does not start an agent, discover providers, claim a session, change the active ID, or consume pending selections. It reads summaries from IndexedDB and loads the selected record for preview or tree inspection without migrating or saving it.
+The session picker switches between recent sessions. The separate **Session actions** menu uses the same Side Panel handlers as `/new` and `/name`. **Manage sessions** opens `?view=sessions` in a full tab. This view does not start an agent, discover providers, claim a session, change the active ID, or consume pending selections. It reads summaries from IndexedDB and loads the selected record for preview or tree inspection without migrating or saving it.
 
 The preview uses the last user turn on the saved active path and the final assistant text after that turn. It never pairs an unanswered prompt with an earlier answer. Discard late reads when the target changes or the preview closes.
 
-Only the conversation that opened the tab handles actions through a [dedicated extension port](security.md#session-management-controls). It coordinates access with the session lease and checks the saved revision before a change. A fork saves the active transcript, including images and paired tool calls and results, with the model settings under a new ID. It copies neither inactive branches nor pending work.
+Only the Side Panel that opened the tab handles actions through a [dedicated extension port](security.md#session-management-controls). It coordinates access with the session lease and checks the saved revision before a change. A fork saves the active transcript, including images and paired tool calls and results, with the model settings under a new ID. It copies neither inactive branches nor pending work.
 
-### Persistent conversation tree
+### Persistent session tree
 
-A session lease protects one conversation's history from other panels. Claims and clearing must be coordinated so a panel cannot restore a deleted record or clear another panel's live session. Shutdown keeps the lease through a final save attempt even after the end listener runs. This can recover a failed save or record an interruption when closing races with an idle save. Never continue an interrupted run automatically.
+A session lease protects one session's history from other panels. Claims and clearing must be coordinated so a panel cannot restore a deleted record or clear another panel's live session. Shutdown keeps the lease through a final save attempt even after the end listener runs. This can recover a failed save or record an interruption when closing races with an idle save. Never continue an interrupted run automatically.
 
 Previewing a linear transcript must not migrate it. The first successful navigation saves all branches and the active transcript together. The IndexedDB commit, including retention cleanup, is the point at which the live path can change. Tree records must not silently discard history to fit the storage limit.
 

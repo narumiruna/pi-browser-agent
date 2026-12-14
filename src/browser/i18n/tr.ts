@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "Oturum işlemleri",
   "Manage sessions": "Oturumları yönet",
+  Session: "Oturum",
   Sessions: "Oturumlar",
+  "Session branches": "Oturum dalları",
+  "Session name": "Oturum adı",
+  "Session preview": "Oturum önizlemesi",
+  "Session tree": "Oturum ağacı",
   "Search title or domain": "Başlığa veya alan adına göre ara",
   "All statuses": "Tüm durumlar",
   Current: "Geçerli oturum",
@@ -17,16 +23,16 @@ export default {
   Resume: "Devam et",
   Fork: "Kopyasını oluştur",
   "Delete “{title}” with all its branches and stored images?":
-    "“{title}” adlı sohbet tüm dalları ve kayıtlı resimleriyle birlikte silinsin mi?",
+    "“{title}” adlı oturum tüm dalları ve kayıtlı resimleriyle birlikte silinsin mi?",
   "No messages yet": "Henüz mesaj yok",
   "No text": "Metin yok",
   "No reply yet": "Henüz yanıt yok",
   "Preview unavailable": "Önizleme kullanılamıyor",
   "No matching sessions": "Eşleşen oturum yok",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "Sohbetleri yönetmek için yan panelden “Oturumlar” sayfasını açın.",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "Oturum işlemi başarısız oldu. Sohbeti, taslağı ve diğer açık panelleri kontrol edin.",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "Salt okunur. Yan panelde {menu} → {action} yolunu izleyin.",
+  "Session action failed. Check the session, draft and other open panels.":
+    "Oturum işlemi başarısız oldu. Oturumu, taslağı ve diğer açık panelleri kontrol edin.",
   "Fork of {title}": "{title} kopyası",
   Close: "Kapat",
   "Session forked": "Oturumun kopyası oluşturuldu",
@@ -157,7 +163,7 @@ export default {
   "Authentication is unavailable. Try again.": "Kimlik doğrulama kullanılamıyor. Tekrar deneyin.",
   "Available tools": "Kullanılabilir araçlar",
   Back: "Geri",
-  "Back to conversation": "Sohbete dön",
+  "Back to session": "Oturuma dön",
   Balanced: "Dengeli",
   "Bearer token (optional)": "Bearer belirteci (isteğe bağlı)",
   "Bookmark access is required for this read": "Bu okuma için yer işareti erişimi gerekir",
@@ -210,8 +216,8 @@ export default {
     "Aynı işlem ve hedef için bir onayın ne kadar süre hatırlanacağını seçin.",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "Arayüz genelinde kullanılacak yazı tipini ve metin boyutunu seçin. Kaydetmeden önce değişiklikleri önizleyin.",
-  "Choose the provider and model for this session and new conversations.":
-    "Bu oturum ve yeni sohbetler için sağlayıcıyı ve modeli seçin.",
+  "Choose the provider and model for this session and new sessions.":
+    "Bu oturum ve yeni oturumlar için sağlayıcıyı ve modeli seçin.",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome mikrofon erişimini engelledi. Chrome mikrofon ayarlarını açın, Pi Browser Agent'ı izin verilmeyenler listesinden kaldırın, ardından buraya dönüp tekrar deneyin.",
   "Chrome could not export the annotated screenshot":
@@ -220,7 +226,7 @@ export default {
     "Chrome bir mikrofon bulamadı. Bir mikrofon bağlayın veya etkinleştirin, ardından tekrar deneyin.",
   "Chrome did not export a PNG annotation": "Chrome açıklamayı PNG olarak dışa aktarmadı",
   Clear: "Temizle",
-  "Clear all conversation data": "Tüm sohbet verilerini temizle",
+  "Clear all session data": "Tüm oturum verilerini temizle",
   "Clear headings": "Net başlıklar",
   "Clear remembered approvals": "Hatırlanan onayları temizle",
   "Clear the unsent draft before changing branches":
@@ -237,8 +243,8 @@ export default {
     other: "Komut listesi açık. {count} komut kullanılabilir.",
   },
   Commands: "Komutlar",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "Komutlar kuyruğa alınamaz. Sohbet boşta olduğunda Gönder'i kullanın.",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "Komutlar kuyruğa alınamaz. Oturum boşta olduğunda Gönder'i kullanın.",
   "Composer image limits changed while attachments were loading":
     "Ekler yüklenirken ileti düzenleyicisinin resim sınırları değişti",
   "Configure provider": "Sağlayıcıyı yapılandır",
@@ -256,12 +262,6 @@ export default {
   "Connect browser-compatible remote tools.": "Tarayıcıyla uyumlu uzak araçları bağlayın.",
   Continue: "Devam et",
   Convenient: "Kolay",
-  Conversation: "Sohbet",
-  "Conversation branches": "Sohbet dalları",
-  "Conversation name": "Sohbet adı",
-  "Conversation preview": "Sohbet önizlemesi",
-  "Conversation tree": "Sohbet ağacı",
-  Conversations: "Sohbetler",
   Copied: "Kopyalandı",
   "Copy all": "Tümünü kopyala",
   "Copy code": "Kodu kopyala",
@@ -291,12 +291,12 @@ export default {
     "Geçerli sayfa: {page} — okunamaz veya üzerinde işlem yapılamaz",
   "Current page: {page} — not used": "Geçerli sayfa: {page} — kullanılmıyor",
   "Current position": "Geçerli konum",
-  "Delete conversation": "Sohbeti sil",
-  "Delete every saved conversation and image?": "Tüm kayıtlı sohbetler ve resimler silinsin mi?",
+  "Delete session": "Oturumu sil",
+  "Delete every saved session and image?": "Tüm kayıtlı oturumlar ve resimler silinsin mi?",
   "Delete selected skill": "Seçili beceriyi sil",
   "Delete selected skill?": "Seçili beceri silinsin mi?",
   "Delete skill": "Beceriyi sil",
-  "Delete this conversation and its stored images?": "Bu sohbet ve kayıtlı resimleri silinsin mi?",
+  "Delete this session and its stored images?": "Bu oturum ve kayıtlı resimleri silinsin mi?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "Bağımlılık uyarıları sezgisel yöntemler kullanır ve her betik veya destek dosyası gereksinimini tespit edemez. Etkinleştirmeden önce beceriyi inceleyin.",
   Disable: "Devre dışı bırak",
@@ -430,12 +430,11 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "Ad: {name}\n\nAçıklama: {description}\n\nGövde:\n{body}",
   Navigate: "Gezin",
-  "Navigate conversation branches": "Sohbet dallarında gezin",
+  "Navigate session branches": "Oturum dallarında gezin",
   "Navigate from {source} to {destination}?":
     "{source} kaynağından {destination} hedefine gidilsin mi?",
   "Navigate the current page.": "Geçerli sayfada gezin.",
   "Never reuse approvals.": "Onayları asla yeniden kullanma.",
-  "New conversation": "Yeni sohbet",
   "New server": "Yeni sunucu",
   "New session": "Yeni oturum",
   "No active page": "Etkin sayfa yok",
@@ -553,7 +552,7 @@ export default {
     "“{name}” kaldırılsın mı? Kayıtlı belirteci silinecektir.",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "“{name}” kaldırılsın mı? Kayıtlı belirteci silinecektir. Kaydedilmemiş değişiklikler atılacaktır.",
-  "Rename conversation": "Sohbeti yeniden adlandır",
+  "Rename session": "Oturumu yeniden adlandır",
   "Rename the current session": "Geçerli oturumu yeniden adlandır",
   "Replace or remove the invalid MCP token explicitly":
     "Geçersiz MCP belirtecini açıkça değiştirin veya kaldırın",
@@ -568,7 +567,7 @@ export default {
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md en fazla {bytes} bayt olmalıdır.",
   "Sample content only. Nothing is sent or saved.":
     "Yalnızca örnek içerik. Hiçbir şey gönderilmez veya kaydedilmez.",
-  "Sample conversation": "Örnek sohbet",
+  "Sample session": "Örnek oturum",
   "Sans serif": "Tırnaksız",
   "Save disconnected": "Bağlantısız kaydet",
   "Save general settings": "Genel ayarları kaydet",
@@ -583,7 +582,7 @@ export default {
   "Saved MCP servers": "Kayıtlı MCP sunucuları",
   "Saved MCP token storage is invalid; no records were changed":
     "Kayıtlı MCP belirteç deposu geçersiz; hiçbir kayıt değiştirilmedi",
-  "Saved conversations:": "Kayıtlı sohbetler:",
+  "Saved sessions:": "Kayıtlı oturumlar:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "Bağlantısız kaydedildi. Araçları yeni çalıştırmalarda kullanılabilir yapmak için Test et ve etkinleştir'i seçin.",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -678,7 +677,7 @@ export default {
   "Slash commands": "Eğik çizgi komutları",
   "Slash commands must use a single line.": "Eğik çizgi komutları tek satır olmalıdır.",
   "Start a new session": "Yeni oturum başlat",
-  "Start of conversation": "Sohbet başlangıcı",
+  "Start of session": "Oturum başlangıcı",
   "Start voice input": "Sesli girişi başlat",
   Stop: "Durdur",
   "Stop voice input": "Sesli girişi durdur",
@@ -701,10 +700,10 @@ export default {
   "Text input": "Metin girdisi",
   "The annotated screenshot must use 3 MB or less":
     "Açıklamalı ekran görüntüsü 3 MB veya daha küçük olmalıdır",
-  "The conversation changed. Enter the command again.": "Sohbet değişti. Komutu tekrar girin.",
-  "The conversation changed. Open /tree again.": "Sohbet değişti. /tree komutunu tekrar açın.",
-  "The conversation or draft changed. Open /tree again.":
-    "Sohbet veya taslak değişti. /tree komutunu tekrar açın.",
+  "The session changed. Enter the command again.": "Oturum değişti. Komutu tekrar girin.",
+  "The session changed. Open /tree again.": "Oturum değişti. /tree komutunu tekrar açın.",
+  "The session or draft changed. Open /tree again.":
+    "Oturum veya taslak değişti. /tree komutunu tekrar açın.",
   "The current task finished before the instruction could be queued. Send it again.":
     "Talimat kuyruğa alınamadan geçerli görev tamamlandı. Tekrar gönderin.",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -787,7 +786,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "Konuşma tanıma Chrome tarafından engellendi.",
   "Voice recognition stopped unexpectedly.": "Konuşma tanıma beklenmedik biçimde durdu.",
   "Wait for a page condition.": "Bir sayfa koşulunu bekle.",
-  "Wait for conversation initialization": "Sohbetin başlatılmasını bekleyin",
+  "Wait for session initialization": "Oturumun başlatılmasını bekleyin",
   "Wait for page condition": "Sayfa koşulunu bekle",
   "Wait for the current operation to finish before sending":
     "Göndermeden önce geçerli işlemin tamamlanmasını bekleyin",

@@ -1,7 +1,13 @@
 // English source messages are stable catalog keys. Use them only for trusted presentation.
 export const english = {
+  "Session actions": "Session actions",
   "Manage sessions": "Manage sessions",
+  Session: "Session",
   Sessions: "Sessions",
+  "Session branches": "Session branches",
+  "Session name": "Session name",
+  "Session preview": "Session preview",
+  "Session tree": "Session tree",
   "Search title or domain": "Search title or domain",
   "All statuses": "All statuses",
   Current: "Current",
@@ -22,10 +28,10 @@ export const english = {
   "No reply yet": "No reply yet",
   "Preview unavailable": "Preview unavailable",
   "No matching sessions": "No matching sessions",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "Open Sessions from the Side Panel to manage conversations.",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "Session action failed. Check the conversation, draft and other open panels.",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "Read-only. In the Side Panel, select {menu} → {action}.",
+  "Session action failed. Check the session, draft and other open panels.":
+    "Session action failed. Check the session, draft and other open panels.",
   "Fork of {title}": "Fork of {title}",
   Close: "Close",
   "Session forked": "Session forked",
@@ -154,7 +160,7 @@ export const english = {
   "Authentication is unavailable. Try again.": "Authentication is unavailable. Try again.",
   "Available tools": "Available tools",
   Back: "Back",
-  "Back to conversation": "Back to conversation",
+  "Back to session": "Back to session",
   Balanced: "Balanced",
   "Bearer token (optional)": "Bearer token (optional)",
   "Bookmark access is required for this read": "Bookmark access is required for this read",
@@ -206,8 +212,8 @@ export const english = {
     "Choose how long to remember an approval for the same action and target.",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "Choose the font and text size used throughout the interface. Preview changes before saving.",
-  "Choose the provider and model for this session and new conversations.":
-    "Choose the provider and model for this session and new conversations.",
+  "Choose the provider and model for this session and new sessions.":
+    "Choose the provider and model for this session and new sessions.",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.",
   "Chrome could not export the annotated screenshot":
@@ -216,7 +222,7 @@ export const english = {
     "Chrome could not find a microphone. Connect or enable one, then try again.",
   "Chrome did not export a PNG annotation": "Chrome did not export a PNG annotation",
   Clear: "Clear",
-  "Clear all conversation data": "Clear all conversation data",
+  "Clear all session data": "Clear all session data",
   "Clear headings": "Clear headings",
   "Clear remembered approvals": "Clear remembered approvals",
   "Clear the unsent draft before changing branches":
@@ -233,8 +239,8 @@ export const english = {
     other: "Command list open. {count} commands available.",
   },
   Commands: "Commands",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "Commands cannot be queued. Use Send when the conversation is idle.",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "Commands cannot be queued. Use Send when the session is idle.",
   "Composer image limits changed while attachments were loading":
     "Composer image limits changed while attachments were loading",
   "Configure provider": "Configure provider",
@@ -251,12 +257,6 @@ export const english = {
   "Connect browser-compatible remote tools.": "Connect browser-compatible remote tools.",
   Continue: "Continue",
   Convenient: "Convenient",
-  Conversation: "Conversation",
-  "Conversation branches": "Conversation branches",
-  "Conversation name": "Conversation name",
-  "Conversation preview": "Conversation preview",
-  "Conversation tree": "Conversation tree",
-  Conversations: "Conversations",
   Copied: "Copied",
   "Copy all": "Copy all",
   "Copy code": "Copy code",
@@ -284,13 +284,12 @@ export const english = {
   "Current page: {page} — cannot read or operate": "Current page: {page} — cannot read or operate",
   "Current page: {page} — not used": "Current page: {page} — not used",
   "Current position": "Current position",
-  "Delete conversation": "Delete conversation",
-  "Delete every saved conversation and image?": "Delete every saved conversation and image?",
+  "Delete session": "Delete session",
+  "Delete every saved session and image?": "Delete every saved session and image?",
   "Delete selected skill": "Delete selected skill",
   "Delete selected skill?": "Delete selected skill?",
   "Delete skill": "Delete skill",
-  "Delete this conversation and its stored images?":
-    "Delete this conversation and its stored images?",
+  "Delete this session and its stored images?": "Delete this session and its stored images?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.",
   Disable: "Disable",
@@ -421,11 +420,10 @@ export const english = {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}",
   Navigate: "Navigate",
-  "Navigate conversation branches": "Navigate conversation branches",
+  "Navigate session branches": "Navigate session branches",
   "Navigate from {source} to {destination}?": "Navigate from {source} to {destination}?",
   "Navigate the current page.": "Navigate the current page.",
   "Never reuse approvals.": "Never reuse approvals.",
-  "New conversation": "New conversation",
   "New server": "New server",
   "New session": "New session",
   "No active page": "No active page",
@@ -543,7 +541,7 @@ export const english = {
     "Remove “{name}”? Its stored token will be deleted.",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.",
-  "Rename conversation": "Rename conversation",
+  "Rename session": "Rename session",
   "Rename the current session": "Rename the current session",
   "Replace or remove the invalid MCP token explicitly":
     "Replace or remove the invalid MCP token explicitly",
@@ -558,7 +556,7 @@ export const english = {
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md must be at most {bytes} bytes.",
   "Sample content only. Nothing is sent or saved.":
     "Sample content only. Nothing is sent or saved.",
-  "Sample conversation": "Sample conversation",
+  "Sample session": "Sample session",
   "Sans serif": "Sans serif",
   "Save disconnected": "Save disconnected",
   "Save general settings": "Save general settings",
@@ -573,7 +571,7 @@ export const english = {
   "Saved MCP servers": "Saved MCP servers",
   "Saved MCP token storage is invalid; no records were changed":
     "Saved MCP token storage is invalid; no records were changed",
-  "Saved conversations:": "Saved conversations:",
+  "Saved sessions:": "Saved sessions:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "Saved disconnected. Select Test and enable to make tools available for new runs.",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -668,7 +666,7 @@ export const english = {
   "Slash commands": "Slash commands",
   "Slash commands must use a single line.": "Slash commands must use a single line.",
   "Start a new session": "Start a new session",
-  "Start of conversation": "Start of conversation",
+  "Start of session": "Start of session",
   "Start voice input": "Start voice input",
   Stop: "Stop",
   "Stop voice input": "Stop voice input",
@@ -691,11 +689,10 @@ export const english = {
   "Text input": "Text input",
   "The annotated screenshot must use 3 MB or less":
     "The annotated screenshot must use 3 MB or less",
-  "The conversation changed. Enter the command again.":
-    "The conversation changed. Enter the command again.",
-  "The conversation changed. Open /tree again.": "The conversation changed. Open /tree again.",
-  "The conversation or draft changed. Open /tree again.":
-    "The conversation or draft changed. Open /tree again.",
+  "The session changed. Enter the command again.": "The session changed. Enter the command again.",
+  "The session changed. Open /tree again.": "The session changed. Open /tree again.",
+  "The session or draft changed. Open /tree again.":
+    "The session or draft changed. Open /tree again.",
   "The current task finished before the instruction could be queued. Send it again.":
     "The current task finished before the instruction could be queued. Send it again.",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -776,7 +773,7 @@ export const english = {
   "Voice recognition is blocked by Chrome.": "Voice recognition is blocked by Chrome.",
   "Voice recognition stopped unexpectedly.": "Voice recognition stopped unexpectedly.",
   "Wait for a page condition.": "Wait for a page condition.",
-  "Wait for conversation initialization": "Wait for conversation initialization",
+  "Wait for session initialization": "Wait for session initialization",
   "Wait for page condition": "Wait for page condition",
   "Wait for the current operation to finish before sending":
     "Wait for the current operation to finish before sending",

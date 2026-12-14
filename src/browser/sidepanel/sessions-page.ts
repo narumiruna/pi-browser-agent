@@ -37,7 +37,7 @@ export async function initializeSessionsPage(): Promise<void> {
   const lease = new SessionLease()
   const preview = createSessionsPreview(main, store)
   const update = createSessionsTable(shell, preview, act)
-  const failure = t("Session action failed. Check the conversation, draft and other open panels.")
+  const failure = t("Session action failed. Check the session, draft and other open panels.")
   let current: string | undefined
   let revision = 0
   let busy = false
@@ -126,7 +126,10 @@ export async function initializeSessionsPage(): Promise<void> {
   const channel = connectSessions((activeId) => {
     current = activeId
     if (!current) {
-      notice.textContent = t("Open Sessions from the Side Panel to manage conversations.")
+      notice.textContent = t("Read-only. In the Side Panel, select {menu} → {action}.", {
+        menu: t("Session actions"),
+        action: t("Manage sessions"),
+      })
       for (const button of shell.querySelectorAll<HTMLButtonElement>("[data-action]"))
         button.disabled = true
       tree.close()

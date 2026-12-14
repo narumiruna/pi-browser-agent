@@ -273,10 +273,15 @@ test("skill validation and explicit replacement are local and clearing sessions 
     await expect(settings.locator("#skills-review")).toBeHidden()
 
     const session = await harness.controller.locator("#sessions").inputValue()
-    await harness.controller.locator("#account-menu-trigger").click()
-    harness.controller.once("dialog", (dialog) => dialog.accept())
+    await harness.controller.locator("#session-actions-trigger").click()
+    let confirmation = ""
+    harness.controller.once("dialog", (dialog) => {
+      confirmation = dialog.message()
+      return dialog.accept()
+    })
     await harness.controller.locator("#clear-sessions").click()
     await expect(harness.controller.locator("#sessions")).not.toHaveValue(session)
+    expect(confirmation).toBe("Delete every saved session and image?")
     await expect(harness.controller.locator("#transcript .message")).toHaveCount(0)
     expect(await records(settings)).toEqual([{ ...original, body: replacement, enabled: false }])
     expect(requests).toEqual([])

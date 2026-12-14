@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "Sessieacties",
   "Manage sessions": "Sessies beheren",
+  Session: "Sessie",
   Sessions: "Sessies",
+  "Session branches": "Sessietakken",
+  "Session name": "Sessienaam",
+  "Session preview": "Sessievoorbeeld",
+  "Session tree": "Sessieboom",
   "Search title or domain": "Zoeken op titel of domein",
   "All statuses": "Alle statussen",
   Current: "Huidige sessie",
@@ -17,16 +23,16 @@ export default {
   Resume: "Hervatten",
   Fork: "Dupliceren",
   "Delete “{title}” with all its branches and stored images?":
-    "‘{title}’ met alle gesprekstakken en opgeslagen afbeeldingen verwijderen?",
+    "‘{title}’ met alle sessietakken en opgeslagen afbeeldingen verwijderen?",
   "No messages yet": "Nog geen berichten",
   "No text": "Geen tekst",
   "No reply yet": "Nog geen antwoord",
   "Preview unavailable": "Voorbeeld niet beschikbaar",
   "No matching sessions": "Geen overeenkomende sessies",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "Open ‘Sessies’ vanuit het zijpaneel om gesprekken te beheren.",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "De sessieactie is mislukt. Controleer het gesprek, het concept en de andere geopende panelen.",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "Alleen-lezen. Kies in het zijpaneel {menu} → {action}.",
+  "Session action failed. Check the session, draft and other open panels.":
+    "De sessieactie is mislukt. Controleer de sessie, het concept en de andere geopende panelen.",
   "Fork of {title}": "Kopie van {title}",
   Close: "Sluiten",
   "Session forked": "Sessie gedupliceerd",
@@ -161,7 +167,7 @@ export default {
     "Authenticatie is niet beschikbaar. Probeer het opnieuw.",
   "Available tools": "Beschikbare hulpmiddelen",
   Back: "Terug",
-  "Back to conversation": "Terug naar gesprek",
+  "Back to session": "Terug naar de sessie",
   Balanced: "Evenwichtig",
   "Bearer token (optional)": "Bearer-token (optioneel)",
   "Bookmark access is required for this read":
@@ -170,7 +176,7 @@ export default {
     "Het lezen van bladwijzers vereist goedkeuring. Uw bevestigingsmodus kan goedkeuring voor identieke argumenten hergebruiken. Resultaten zijn niet vertrouwd.",
   Bookmarks: "Bladwijzers",
   "Branch changed. Your newer draft and attachments were retained.":
-    "Gesprekstak gewijzigd. Uw nieuwere concept en bijlagen zijn behouden.",
+    "Sessietak gewijzigd. Uw nieuwere concept en bijlagen zijn behouden.",
   "Browser action confirmations": "Bevestigingen van browseracties",
   "Browser active tab": "Actief browsertabblad",
   "Browser assistant": "Browserassistent",
@@ -214,8 +220,8 @@ export default {
     "Kies hoelang goedkeuring voor dezelfde actie en hetzelfde doel wordt onthouden.",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "Kies het lettertype en de tekstgrootte voor de hele interface. Bekijk wijzigingen voordat u opslaat.",
-  "Choose the provider and model for this session and new conversations.":
-    "Kies de aanbieder en het model voor deze sessie en nieuwe gesprekken.",
+  "Choose the provider and model for this session and new sessions.":
+    "Kies de aanbieder en het model voor deze sessie en nieuwe sessies.",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome heeft microfoontoegang geblokkeerd. Open de microfooninstellingen van Chrome, verwijder Pi Browser Agent uit Niet toegestaan, keer hier terug en probeer het opnieuw.",
   "Chrome could not export the annotated screenshot":
@@ -224,11 +230,11 @@ export default {
     "Chrome kon geen microfoon vinden. Sluit er een aan of schakel er een in en probeer het opnieuw.",
   "Chrome did not export a PNG annotation": "Chrome heeft geen PNG-annotatie geëxporteerd",
   Clear: "Wissen",
-  "Clear all conversation data": "Alle gespreksgegevens wissen",
+  "Clear all session data": "Alle sessiegegevens wissen",
   "Clear headings": "Duidelijke koppen",
   "Clear remembered approvals": "Onthouden goedkeuringen wissen",
   "Clear the unsent draft before changing branches":
-    "Wis het niet-verzonden concept voordat u van gesprekstak wisselt",
+    "Wis het niet-verzonden concept voordat u van sessietak wisselt",
   "Clearing takes effect immediately. Cancel does not restore approvals.":
     "Wissen heeft direct effect. Annuleren herstelt geen goedkeuringen.",
   "Click Select page element to allow this site and start selection":
@@ -241,8 +247,8 @@ export default {
     other: "Opdrachtenlijst geopend. {count} opdrachten beschikbaar.",
   },
   Commands: "Opdrachten",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "Opdrachten kunnen niet in de wachtrij worden geplaatst. Gebruik Verzenden wanneer het gesprek niet actief is.",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "Opdrachten kunnen niet in de wachtrij worden geplaatst. Gebruik Verzenden wanneer de sessie niet actief is.",
   "Composer image limits changed while attachments were loading":
     "De afbeeldingslimieten van het invoerveld zijn gewijzigd tijdens het laden van bijlagen",
   "Configure provider": "Aanbieder instellen",
@@ -261,12 +267,6 @@ export default {
     "Verbind externe hulpmiddelen die met de browser werken.",
   Continue: "Doorgaan",
   Convenient: "Gemakkelijk",
-  Conversation: "Gesprek",
-  "Conversation branches": "Gesprekstakken",
-  "Conversation name": "Gespreksnaam",
-  "Conversation preview": "Gespreksvoorbeeld",
-  "Conversation tree": "Gespreksboom",
-  Conversations: "Gesprekken",
   Copied: "Gekopieerd",
   "Copy all": "Alles kopiëren",
   "Copy code": "Code kopiëren",
@@ -296,14 +296,13 @@ export default {
     "Huidige pagina: {page} — lezen of bedienen niet mogelijk",
   "Current page: {page} — not used": "Huidige pagina: {page} — niet gebruikt",
   "Current position": "Huidige positie",
-  "Delete conversation": "Gesprek verwijderen",
-  "Delete every saved conversation and image?":
-    "Alle opgeslagen gesprekken en afbeeldingen verwijderen?",
+  "Delete session": "Sessie verwijderen",
+  "Delete every saved session and image?": "Alle opgeslagen sessies en afbeeldingen verwijderen?",
   "Delete selected skill": "Geselecteerde vaardigheid verwijderen",
   "Delete selected skill?": "Geselecteerde vaardigheid verwijderen?",
   "Delete skill": "Vaardigheid verwijderen",
-  "Delete this conversation and its stored images?":
-    "Dit gesprek en de bijbehorende opgeslagen afbeeldingen verwijderen?",
+  "Delete this session and its stored images?":
+    "Deze sessie en de bijbehorende opgeslagen afbeeldingen verwijderen?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "Waarschuwingen over afhankelijkheden gebruiken heuristieken en kunnen niet alle vereiste scripts of ondersteunende bestanden detecteren. Controleer de vaardigheid voordat u deze inschakelt.",
   Disable: "Uitschakelen",
@@ -439,11 +438,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "Naam: {name}\n\nBeschrijving: {description}\n\nInhoud:\n{body}",
   Navigate: "Navigeren",
-  "Navigate conversation branches": "Door gesprekstakken navigeren",
+  "Navigate session branches": "Door sessietakken navigeren",
   "Navigate from {source} to {destination}?": "Van {source} naar {destination} navigeren?",
   "Navigate the current page.": "Navigeer de huidige pagina.",
   "Never reuse approvals.": "Goedkeuringen nooit hergebruiken.",
-  "New conversation": "Nieuw gesprek",
   "New server": "Nieuwe server",
   "New session": "Nieuwe sessie",
   "No active page": "Geen actieve pagina",
@@ -563,7 +561,7 @@ export default {
     "‘{name}’ verwijderen? Het opgeslagen token wordt verwijderd.",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "‘{name}’ verwijderen? Het opgeslagen token wordt verwijderd. Niet-opgeslagen wijzigingen worden verworpen.",
-  "Rename conversation": "Gesprek hernoemen",
+  "Rename session": "Sessie hernoemen",
   "Rename the current session": "Huidige sessie hernoemen",
   "Replace or remove the invalid MCP token explicitly":
     "Vervang of verwijder het ongeldige MCP-token uitdrukkelijk",
@@ -578,7 +576,7 @@ export default {
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md mag maximaal {bytes} bytes groot zijn.",
   "Sample content only. Nothing is sent or saved.":
     "Alleen voorbeeldinhoud. Er wordt niets verzonden of opgeslagen.",
-  "Sample conversation": "Voorbeeldgesprek",
+  "Sample session": "Voorbeeldsessie",
   "Sans serif": "Schreefloos",
   "Save disconnected": "Opslaan zonder verbinding",
   "Save general settings": "Algemene instellingen opslaan",
@@ -593,7 +591,7 @@ export default {
   "Saved MCP servers": "Opgeslagen MCP-servers",
   "Saved MCP token storage is invalid; no records were changed":
     "De opslag van MCP-tokens is ongeldig; geen records gewijzigd",
-  "Saved conversations:": "Opgeslagen gesprekken:",
+  "Saved sessions:": "Opgeslagen sessies:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "Opgeslagen zonder verbinding. Selecteer Testen en inschakelen om hulpmiddelen beschikbaar te maken voor nieuwe uitvoeringen.",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -618,7 +616,7 @@ export default {
     "Selecteer Opslaan zonder verbinding om serverbewerkingen op te slaan en de server uit te schakelen. Serveracties worden afzonderlijk van Algemene instellingen opslaan opgeslagen. Annuleren maakt opgeslagen serverwijzigingen niet ongedaan.",
   "Select a provider before configuring it": "Selecteer een aanbieder voordat u deze instelt",
   "Select a user message to edit it, or a completed response to continue there. Other branches are kept. Previous browser actions are not undone.":
-    "Selecteer een gebruikersbericht om het te bewerken, of een voltooid antwoord om daar verder te gaan. Andere gesprekstakken blijven behouden. Eerdere browseracties worden niet ongedaan gemaakt.",
+    "Selecteer een gebruikersbericht om het te bewerken, of een voltooid antwoord om daar verder te gaan. Andere sessietakken blijven behouden. Eerdere browseracties worden niet ongedaan gemaakt.",
   "Select authentication method": "Authenticatiemethode selecteren",
   "Select native option": "Standaardoptie selecteren",
   "Select one UTF-8 text file named SKILL.md.":
@@ -695,7 +693,7 @@ export default {
   "Slash commands": "Slashopdrachten",
   "Slash commands must use a single line.": "Slashopdrachten moeten op één regel staan.",
   "Start a new session": "Nieuwe sessie starten",
-  "Start of conversation": "Begin van gesprek",
+  "Start of session": "Begin van de sessie",
   "Start voice input": "Spraakinvoer starten",
   Stop: "Stoppen",
   "Stop voice input": "Spraakinvoer stoppen",
@@ -718,11 +716,11 @@ export default {
   "Text input": "Tekstinvoer",
   "The annotated screenshot must use 3 MB or less":
     "De geannoteerde schermafbeelding mag maximaal 3 MB groot zijn",
-  "The conversation changed. Enter the command again.":
-    "Het gesprek is gewijzigd. Voer de opdracht opnieuw in.",
-  "The conversation changed. Open /tree again.": "Het gesprek is gewijzigd. Open /tree opnieuw.",
-  "The conversation or draft changed. Open /tree again.":
-    "Het gesprek of concept is gewijzigd. Open /tree opnieuw.",
+  "The session changed. Enter the command again.":
+    "De sessie is gewijzigd. Voer de opdracht opnieuw in.",
+  "The session changed. Open /tree again.": "De sessie is gewijzigd. Open /tree opnieuw.",
+  "The session or draft changed. Open /tree again.":
+    "De sessie of het concept is gewijzigd. Open /tree opnieuw.",
   "The current task finished before the instruction could be queued. Send it again.":
     "De huidige taak was voltooid voordat de instructie in de wachtrij kon worden geplaatst. Verzend deze opnieuw.",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -808,7 +806,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "Spraakherkenning is geblokkeerd door Chrome.",
   "Voice recognition stopped unexpectedly.": "Spraakherkenning is onverwacht gestopt.",
   "Wait for a page condition.": "Wacht op een paginavoorwaarde.",
-  "Wait for conversation initialization": "Wacht tot het gesprek is geïnitialiseerd",
+  "Wait for session initialization": "Wacht tot de sessie is geïnitialiseerd",
   "Wait for page condition": "Op paginavoorwaarde wachten",
   "Wait for the current operation to finish before sending":
     "Wacht tot de huidige bewerking is voltooid voordat u verzendt",

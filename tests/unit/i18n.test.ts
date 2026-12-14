@@ -104,6 +104,18 @@ describe("interface locale resolution", () => {
 })
 
 describe("complete bundled catalogs", () => {
+  test("uses session terminology in English and the Traditional Chinese actions menu", () => {
+    expect(Object.keys(english).filter((key) => /\bconversations?\b/i.test(key))).toEqual([])
+    expect(catalogs["zh-TW"]).toMatchObject({
+      "Session actions": "工作階段操作",
+      "New session": "新工作階段",
+      "Manage sessions": "管理工作階段",
+      "Rename session": "重新命名工作階段",
+      "Delete session": "刪除工作階段",
+      "Clear all session data": "清除所有工作階段資料",
+    })
+  })
+
   test("keeps the lightweight worker menu and stored tool names aligned with their owners", () => {
     expect([...BROWSER_TOOL_NAMES]).toEqual(BROWSER_TOOL_OPTIONS.map((tool) => tool.name))
     expect(Object.keys(CONTEXT_MENU_TITLES).sort()).toEqual([...codes].sort())

@@ -553,7 +553,7 @@ test("retains captured drafts after preparation failure or cancellation; retries
   expect(await captures()).toBe(1)
 
   await test.step("Escape while preparation waits after surface cleanup", async () => {
-    await harness.controller.locator("#account-menu-trigger").click()
+    await harness.controller.locator("#session-actions-trigger").click()
     await harness.controller.locator("#new-session").click()
     await expect(harness.controller.locator("#transcript .message")).toHaveCount(0)
     requests = []
@@ -803,7 +803,7 @@ test("does not offer drawing for a text-only model", async () => {
   await harness.controller.reload()
   await waitForConversationReady(harness.controller)
   await harness.fixturePage.bringToFront()
-  await harness.controller.locator("#account-menu-trigger").click()
+  await harness.controller.locator("#session-actions-trigger").click()
   await harness.controller.locator("#new-session").click()
   await expect(harness.controller.locator("#error")).toBeEmpty()
   await expect(harness.controller.locator("#page-pen")).toBeDisabled()
