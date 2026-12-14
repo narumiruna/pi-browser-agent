@@ -1,5 +1,5 @@
 import { isPageAnnotationId, PAGE_ANNOTATION_REASONS } from "./page-annotation.js"
-import { RuntimeError, type TabContext } from "./types.js"
+import { MAX_TAB_URL_LENGTH, RuntimeError, type TabContext } from "./types.js"
 
 export const REGION_CAPTURE_LIMITS = {
   minSide: 8,
@@ -140,7 +140,7 @@ export function parseRegionCaptureNotification(value: unknown): RegionCaptureNot
     !integer(context.epoch, 0, Number.MAX_SAFE_INTEGER) ||
     typeof context.url !== "string" ||
     !context.url.length ||
-    context.url.length > 16_384
+    context.url.length > MAX_TAB_URL_LENGTH
   )
     return malformed()
   const state = parseRegionCaptureState(value.state)

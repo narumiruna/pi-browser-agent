@@ -203,6 +203,28 @@ describe("MCP settings", () => {
     expect(await store.listMcpServers()).toHaveLength(8)
   })
 
+  test("keeps an oversized legacy endpoint editable without requesting access", async () => {
+    const legacy = {
+      id: crypto.randomUUID(),
+      revision: crypto.randomUUID(),
+      name: "Legacy",
+      endpoint: new URL(`${endpoint}/${"é".repeat(338)}`).href,
+      enabled: false,
+      approved: false,
+      hasToken: false,
+    }
+    vi.spyOn(store, "listMcpServers").mockResolvedValueOnce([legacy])
+    const env = await setup()
+    env.choose(legacy.id)
+    expect(env.button("connect").hidden).toBe(true)
+    expect(env.button("remove").disabled).toBe(false)
+    expect(env.document.getElementById("mcp-action-hint")?.textContent).toContain("too long")
+    env.button("connect").click()
+    expect(env.request).not.toHaveBeenCalled()
+    env.input(env.endpoint, endpoint)
+    expect(env.button("save").disabled).toBe(false)
+  })
+
   test("renders long untrusted names and endpoints as text without active markup", async () => {
     const env = await setup()
     const name = `<img src=x onerror=alert(1)>${"x".repeat(50)}`

@@ -173,7 +173,7 @@ The store publishes the extension after approval. If submission fails, check the
 
 - **Provider host access was declined or revoked:** send again and approve the selected endpoint, or reconfigure the provider if its endpoint changed.
 - **OpenAI Codex host access was revoked:** select **Add credential** → **Sign in with an account** → **OpenAI Codex**, then approve both requested OpenAI origins.
-- **A page tool is denied:** ask the agent to use an accessible HTTP(S) tab or open a website, then approve its confirmation. If access was previously declined, use **Allow current site**. Protected pages, local files, and PDF viewers cannot be controlled. Ordinary questions can still be sent without a page.
+- **A page tool is denied:** ask the agent to use an accessible HTTP(S) tab or open a website, then approve its confirmation. If access was previously declined, use **Allow current site**. Page tools cannot control protected pages, local files, PDF viewers, or tabs with [URLs over the limit](docs/browser-interactions.md). Ordinary questions can still be sent without a page.
 - **A screenshot is denied:** request it again, confirm Pi Browser Agent's explanation, and approve Chrome's optional all-sites prompt.
 - **An annotation will not attach:** choose an image-capable model, add at least one stroke, and remove composer images if the four-image or 3 MB total limit is reached.
 - **Page drawing will not send:** use an image-capable model, add a mark, and leave composer capacity for one image. If cleanup cannot be confirmed, reload the page before sending. If a captured preview remains after a later submission failure, retry that preview manually; do not capture again. See [failure and retry](docs/page-annotation.md#failure-and-retry).

@@ -104,12 +104,21 @@ export function sessionByteLength(record: SessionRecord): number {
   return new TextEncoder().encode(JSON.stringify(record)).byteLength
 }
 
+function fitsSession(record: SessionRecord): boolean {
+  // Reserve room for recovery without dropping messages or rewriting the tree.
+  return (
+    sessionByteLength(
+      record.status === "running" ? { ...record, status: "interrupted" } : record,
+    ) <= MAX_SESSION_BYTES
+  )
+}
+
 /** On a write candidate, drop the optional label before considering any loss of history. */
 export function assertSessionSize(candidate: SessionRecord): void {
-  if (sessionByteLength(candidate) <= MAX_SESSION_BYTES) return
+  if (fitsSession(candidate)) return
   if (candidate.domain !== undefined) {
     delete candidate.domain
-    if (sessionByteLength(candidate) <= MAX_SESSION_BYTES) return
+    if (fitsSession(candidate)) return
   }
   throw new SessionSizeLimitError()
 }
@@ -126,10 +135,9 @@ export function compactSession(record: SessionRecord): {
     return { record: candidate, removedImages: 0, removedMessages: 0 }
   }
   const compacted = structuredClone(record)
-  if (compacted.domain !== undefined && sessionByteLength(compacted) > MAX_SESSION_BYTES) {
+  if (compacted.domain !== undefined && !fitsSession(compacted)) {
     delete compacted.domain
-    if (sessionByteLength(compacted) <= MAX_SESSION_BYTES)
-      return { record: compacted, removedImages: 0, removedMessages: 0 }
+    if (fitsSession(compacted)) return { record: compacted, removedImages: 0, removedMessages: 0 }
   }
   let removedImages = 0
   for (const message of compacted.messages) {
@@ -149,10 +157,7 @@ export function compactSession(record: SessionRecord): {
 
   let removedMessages = 0
   const firstTurnStart = compacted.messages[0]?.role === "system" ? 1 : 0
-  while (
-    sessionByteLength(compacted) > MAX_SESSION_BYTES &&
-    compacted.messages.length > firstTurnStart
-  ) {
+  while (!fitsSession(compacted) && compacted.messages.length > firstTurnStart) {
     const nextTurn = compacted.messages.findIndex(
       (message, index) => index > firstTurnStart && message.role === "user",
     )
@@ -161,7 +166,7 @@ export function compactSession(record: SessionRecord): {
     compacted.messages.splice(firstTurnStart, turnLength)
     removedMessages += turnLength
   }
-  if (sessionByteLength(compacted) > MAX_SESSION_BYTES) throw new SessionSizeLimitError()
+  if (!fitsSession(compacted)) throw new SessionSizeLimitError()
   return { record: compacted, removedImages, removedMessages }
 }
 
@@ -349,9 +354,11 @@ export class SessionStore {
   async markSessionInterrupted(id: string): Promise<void> {
     const record = await this.get(id)
     if (record?.status !== "running") return
+    record.status = "interrupted"
+    assertSessionSize(record)
     const database = await this.open()
     const transaction = database.transaction(STORE_NAME, "readwrite")
-    transaction.objectStore(STORE_NAME).put({ ...record, status: "interrupted" })
+    transaction.objectStore(STORE_NAME).put(record)
     await transactionDone(transaction)
   }
 }

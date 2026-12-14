@@ -233,6 +233,50 @@ describe("session storage", () => {
     database.close()
   })
 
+  test("reserves the interruption bytes on save and during compaction", async () => {
+    const store = new SessionStore(new IDBFactory())
+    const record = createSession("gpt-5.4")
+    record.status = "running"
+    record.title = "A"
+    const message = { role: "user" as const, content: "é", timestamp: 1 }
+    record.messages = [message]
+    message.content += "x".repeat(MAX_SESSION_BYTES - sessionByteLength(record))
+    await expect(store.put(record)).rejects.toBeInstanceOf(SessionSizeLimitError)
+    const compacted = compactSession(record)
+    expect(compacted.removedMessages).toBe(1)
+    await store.put(compacted.record)
+
+    message.content = message.content.slice(0, -4)
+    await store.put({ ...record, domain: "example.org" })
+    expect(await store.inspect(record.id)).toEqual(record)
+    await store.markSessionInterrupted(record.id)
+    await store.rename(record.id, "B")
+    const saved = await store.inspect(record.id)
+    expect(saved).toEqual({
+      ...record,
+      title: "B",
+      updatedAt: expect.any(Number),
+      status: "interrupted",
+    })
+    expect(sessionByteLength(saved as SessionRecord)).toBe(MAX_SESSION_BYTES)
+  })
+
+  test("never writes an oversized interruption over full legacy history", async () => {
+    const db = new IDBFactory()
+    const store = new SessionStore(db)
+    const record = createSession("gpt-5.4")
+    await store.put(record)
+    record.status = "running"
+    const message = { role: "user" as const, content: "", timestamp: 1 }
+    record.messages = [message]
+    message.content = "x".repeat(MAX_SESSION_BYTES - sessionByteLength(record))
+    await rawRecord(db, record.id, record)
+    await expect(store.markSessionInterrupted(record.id)).rejects.toBeInstanceOf(
+      SessionSizeLimitError,
+    )
+    expect(await rawRecord(db, record.id)).toEqual(record)
+  })
+
   test("marks sessions interrupted instead of treating partial work as complete", async () => {
     const store = new SessionStore(new IDBFactory())
     const session = { ...createSession("gpt-5.4"), status: "running" as const }

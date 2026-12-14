@@ -2,6 +2,8 @@
 
 Use these tools on the active HTTP(S) tab in the focused Chrome window. Grant site access first. They work with the top document, not the contents of iframes or shadow trees. For exact input schemas, see [browser tools](../src/browser/agent/browser-tools.ts).
 
+The complete tab URL must fit within 16,384 UTF-16 units before and after URL encoding. Longer URLs leave chat available without page context.
+
 ## Page text reads
 
 When a request refers to the current page or leaves its subject unclear, start with any page context the user supplied. If more context is needed, try a permitted read before asking for clarification. Do not switch tabs or change the page just to identify the subject.
@@ -11,6 +13,8 @@ When a request refers to the current page or leaves its subject unclear, start w
 ## Discovery and reference lifetime
 
 Use `browser_list_elements` to find visible controls and vertical scroll containers. Match `role` and `type` exactly or use a literal substring for `name`. All three filters are case-sensitive. `offset` counts matches, not DOM nodes. Follow `nextOffset` for more results. Filtering and pagination cannot extend a scan marked `scanTruncated`.
+
+Discovery and element details use the native `readOnly` property for inputs and textareas. For other elements, they check `aria-readonly="true"`. Pi does not offer typing on a read-only editor.
 
 Use `snapshotId` and `ref` together from the same result. Each discovery, including another result page, replaces the previous snapshot. References expire after five minutes, navigation, tab or focus changes, or a worker restart. Rediscover after a successful scroll or option selection, even if nothing moved or changed, and after any checked-state activation.
 
@@ -43,7 +47,7 @@ browser_wait_for({"text":"Saved","selector":"main"})
 
 ## `browser_get_select_options`
 
-Use a fresh reference to a visible native single-select control. Multiple selects, listboxes, and catalogs with more than 2,000 options are not supported.
+Use a fresh reference to a visible native single-select control. Discovery omits `selectOption` for disabled controls. Multiple selects, listboxes, and catalogs with more than 2,000 options support neither option reads nor selection.
 
 This is a narrow exception to the form-content read restriction: you can inspect labels, not raw values or the current selection. Follow `nextOffset` rather than counting entries. Hidden options leave gaps in the native indices.
 

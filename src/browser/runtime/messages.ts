@@ -9,6 +9,7 @@ import {
   type ElementTarget,
   type JsonObject,
   type JsonValue,
+  MAX_TAB_URL_LENGTH,
   RuntimeError,
   type TabContext,
 } from "./types.js"
@@ -65,7 +66,7 @@ export const REQUEST_LIMITS = {
   textOffset: 100_000,
   selectOptionsOffset: 2000,
   waitTimeoutMs: 10_000,
-  url: 16_384,
+  url: MAX_TAB_URL_LENGTH,
   bookmarkQuery: 500,
   bookmarkResults: 50,
   requestId: 256,

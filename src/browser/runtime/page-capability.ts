@@ -1,3 +1,5 @@
+import { MAX_TAB_URL_LENGTH } from "./types.js"
+
 export type PageKind = "none" | "web" | "restricted" | "file" | "pdf"
 
 export interface PageCapability {
@@ -19,6 +21,8 @@ export function classifyPage(url?: string, title = ""): PageCapability {
     }
     if (/\.pdf$/i.test(parsed.pathname)) return { kind: "pdf", title: "" }
     if (
+      url.length > MAX_TAB_URL_LENGTH ||
+      parsed.href.length > MAX_TAB_URL_LENGTH ||
       parsed.hostname === "chromewebstore.google.com" ||
       (parsed.hostname === "chrome.google.com" && parsed.pathname.startsWith("/webstore"))
     ) {

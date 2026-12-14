@@ -110,7 +110,7 @@ Only an explicit paste into the composer reads clipboard images. Unsent images r
 
 The element picker requires site access. Unsent selections stay in memory and clear on tab-context or session changes. The selection can include the page URL, visible text, element identifiers, accessibility metadata, selected attributes, geometry, scroll position, and a best-effort selector. It excludes field values, hidden text, full HTML, URL credentials, iframe contents, and shadow trees. **Send** shares the selection with the model provider and saves it in the transcript as untrusted user context.
 
-IndexedDB normally retains the newest 50 sessions. Live sessions and invalid tree records awaiting explicit deletion are protected from automatic removal. Each session has a 5 MB limit.
+IndexedDB normally retains the newest 50 sessions. Live sessions and invalid tree records awaiting explicit deletion are protected from automatic removal. Each session has a 5 MiB limit (5,242,880 bytes of UTF-8 JSON). A running session reserves four bytes for the change from `running` to `interrupted`.
 
 - Legacy linear sessions can lose embedded images and then the oldest turns to fit. The Side Panel reports the loss.
 - With `/tree`, every branch, image, and copy of the active transcript counts toward the limit. Oversized saves fail rather than discard history. The previous saved record remains intact. Do not treat a malformed tree as a legacy session.
@@ -119,5 +119,7 @@ IndexedDB normally retains the newest 50 sessions. Live sessions and invalid tre
 A fork counts as a separate session. Retention protects the source when the fork is created. Deleting a session removes its domain label, branches, and embedded images. It does not delete independent forks or provider-held data.
 
 A session can have only one live owner. Close other conversation Side Panels and extension tabs before clearing all conversations. A refused clear leaves the original conversation intact.
+
+If an older running session has no room for the status change, Pi first tries to omit the optional domain label. If the record still does not fit, Pi reports the limit and restores the session as interrupted in memory without rewriting the saved history.
 
 After interruption, review the completed messages. Partial streams are not saved as complete messages, and mutations are not replayed automatically.

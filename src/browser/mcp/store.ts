@@ -1,7 +1,7 @@
 import { hasApprovedHostPermission } from "../permissions.js"
 import { restrictLocalStorageToTrustedContexts } from "../storage.js"
 import { withExclusiveStorageWrite } from "../storage-lock.js"
-import { MCP_LIMITS, McpConfigurationError, mcpEndpoint } from "./policy.js"
+import { isStoredMcpEndpoint, MCP_LIMITS, McpConfigurationError, mcpEndpoint } from "./policy.js"
 
 export const MCP_SERVERS_KEY = "piBrowserAgentMcpServersV1"
 export const MCP_TOKENS_KEY = "piBrowserAgentMcpTokensV1"
@@ -41,7 +41,7 @@ function serversFrom(value: unknown): McpServer[] {
         typeof server.enabled !== "boolean" ||
         typeof server.approved !== "boolean" ||
         typeof server.hasToken !== "boolean" ||
-        mcpEndpoint(server.endpoint) !== server.endpoint
+        !isStoredMcpEndpoint(server.endpoint, !server.enabled && !server.approved)
       )
         return []
       ids.add(server.id)
@@ -196,8 +196,11 @@ export async function setMcpConnection(
     if (!server) throw new McpConfigurationError("MCP server no longer exists")
     if ((connect || revision !== undefined) && revision !== server.revision)
       throw new McpConfigurationError("MCP server changed before connection approval")
-    if (connect && !(await hasApprovedHostPermission(server.endpoint))) {
-      throw new McpConfigurationError("MCP host access is required")
+    if (connect) {
+      mcpEndpoint(server.endpoint)
+      if (!(await hasApprovedHostPermission(server.endpoint))) {
+        throw new McpConfigurationError("MCP host access is required")
+      }
     }
     server.enabled = connect
     server.approved = connect
@@ -249,6 +252,7 @@ export async function mcpAccess(
   const current = serversFrom(stored[MCP_SERVERS_KEY]).find((s) => s.id === snapshot.id)
   if (
     !current ||
+    current.endpoint.length > MCP_LIMITS.endpoint ||
     (access === "preview"
       ? current.enabled || current.approved
       : !current.enabled || !current.approved) ||

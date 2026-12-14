@@ -88,7 +88,7 @@ A run uses a local snapshot of enabled skills. The catalog discloses metadata; l
 
 ### Service worker
 
-A page label is not proof of access. The worker must validate requests at runtime, regardless of their TypeScript types. A page operation targets the active, readable HTTP(S) document in the focused window. Invalidate the context synchronously on navigation, activation or focus changes. An asynchronous tab lookup can miss a switch away and back, even when the tab ID and URL match. A wait must not succeed in a replacement document.
+A page label is not proof of access. The worker must validate requests at runtime, regardless of their TypeScript types. A page operation targets the active, readable HTTP(S) document in the focused window. Page classification and runtime messages share the same URL limit. If the full URL does not fit, the worker clears the tab context instead of truncating it. Invalidate the context synchronously on navigation, activation or focus changes. An asynchronous tab lookup can miss a switch away and back, even when the tab ID and URL match. A wait must not succeed in a replacement document.
 
 Chrome permission, exact-origin app approval and action confirmation are separate checks. Chrome's temporary `activeTab` access does not follow tab switches, so screenshots require `<all_urls>`. This broad grant can suppress Chrome's prompt but does not authorize ordinary access to a new destination. Request missing permissions from the corresponding user gesture.
 

@@ -493,6 +493,31 @@ test.each([false, true])(
   },
 )
 
+test("binds only complete URLs that fit the worker request contract", async () => {
+  const url = `${location.href}#`.padEnd(16_384, "a")
+  tab.url = url
+  await state()
+  expect(context.url).toBe(url)
+  expect(await send("tabs.getActive")).toMatchObject({ ok: true, result: { url } })
+
+  tab.url += "x"
+  expect(await send("app.getState", {}, { tabContext: undefined })).toMatchObject({
+    ok: true,
+    result: { tabContext: null, page: { kind: "restricted" } },
+  })
+  expect(
+    await send("tabs.getActive", {}, { tabContext: { ...context, url: tab.url } }),
+  ).toMatchObject({
+    ok: false,
+    error: { code: "INVALID_REQUEST" },
+  })
+  tab.url = url
+  expect(await send("tabs.getActive")).toMatchObject({
+    ok: false,
+    error: { code: "STALE_CONTEXT" },
+  })
+})
+
 describe("worker injection failures", () => {
   const paths = [
     ["document probe", "page.getVisibleText", {}],
