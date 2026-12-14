@@ -122,6 +122,34 @@ describe("Sessions opener", () => {
     expect(early.change).toHaveBeenLastCalledWith(undefined)
   })
 
+  test("keeps each owner's refreshes and actions isolated across an unchanged entry URL", async () => {
+    const { owner, activeId, handle, tabs, connect } = setup()
+    const otherHandle = vi.fn(async () => {})
+    const other = createSessionsOpener(otherHandle, () => "other")
+    await owner.open()
+    const secondTab = { ...tab, id: 12 }
+    tabs.create.mockResolvedValueOnce(secondTab)
+    await other.open()
+    const first = connect()
+    const second = connect({ ...sender, tab: secondTab })
+    const fork = { ...resume, action: "fork" } as const
+    await first.run(fork)
+    tabs.onUpdated.emit(tab.id, { url })
+    activeId.mockReturnValue("active-2")
+    owner.refresh()
+    expect(first.change.mock.calls).toEqual([["active-1"], ["active-2"]])
+    expect(second.change.mock.calls).toEqual([["other"]])
+    expect(handle).toHaveBeenCalledTimes(1)
+    expect(otherHandle).not.toHaveBeenCalled()
+    owner.dispose()
+    await expect(first.run(fork)).rejects.toThrow()
+    await second.run(fork)
+    expect(otherHandle).toHaveBeenCalledTimes(1)
+    expect(second.send.mock.calls).toEqual([[{ request: 1, action: fork }]])
+    expect(handle).toHaveBeenCalledTimes(1)
+    other.dispose()
+  })
+
   test("does not bind an early connection after disposal or a wrong-window creation", async () => {
     vi.useFakeTimers()
     const { owner, tabs, connect } = setup()

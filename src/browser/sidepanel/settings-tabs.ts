@@ -1,5 +1,11 @@
+export type View = "sessions" | "settings"
+
 /** Keep panels mounted so tab changes do not discard unsaved settings. */
-export function initializeSettingsTabs(page: HTMLElement): void {
+export function initializeSettingsTabs(
+  page: HTMLElement,
+  entry: View = "settings",
+  select?: (view: View) => boolean,
+): void {
   const tabs = [...page.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
   const panels = page.querySelectorAll<HTMLElement>('[role="tabpanel"]')
   const content = page.querySelector<HTMLElement>(".settings-content")
@@ -16,7 +22,12 @@ export function initializeSettingsTabs(page: HTMLElement): void {
   updateOrientation()
   desktop?.addEventListener("change", updateOrientation)
 
-  function activate(tab: HTMLButtonElement): void {
+  function activate(tab: HTMLButtonElement): boolean {
+    const view = tab.id === "settings-tab-sessions" ? "sessions" : "settings"
+    if (select && !select(view)) {
+      tabs.find((candidate) => candidate.getAttribute("aria-selected") === "true")?.focus()
+      return false
+    }
     for (const candidate of tabs) {
       const selected = candidate === tab
       candidate.setAttribute("aria-selected", String(selected))
@@ -24,7 +35,12 @@ export function initializeSettingsTabs(page: HTMLElement): void {
     }
     for (const panel of panels) panel.hidden = panel.id !== tab.getAttribute("aria-controls")
     if (content) content.scrollTop = 0
+    const name = tab.textContent.trim()
+    const title = page.querySelector("#settings-title")
+    if (title) title.textContent = name
+    page.ownerDocument.title = `${name} · Pi Browser Agent`
     tab.scrollIntoView?.({ block: "nearest", inline: "nearest" })
+    return true
   }
 
   for (const [index, tab] of tabs.entries()) {
@@ -50,10 +66,11 @@ export function initializeSettingsTabs(page: HTMLElement): void {
       }
       if (!next) return
       event.preventDefault()
-      activate(next)
-      next.focus()
+      if (activate(next)) next.focus()
     })
   }
 
-  if (tabs[0]) activate(tabs[0])
+  const initial = entry === "sessions" ? "settings-tab-sessions" : "settings-tab-model"
+  const start = tabs.find((tab) => tab.id === initial)
+  if (start) activate(start)
 }

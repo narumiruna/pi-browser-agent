@@ -7,7 +7,7 @@ const html = readFileSync(
   new URL("../../src/browser/sidepanel/index.html", import.meta.url),
   "utf8",
 )
-const names = ["Model", "Tools", "MCP", "Skills", "Appearance", "Instructions"]
+const names = ["Sessions", "Model", "Tools", "MCP", "Skills", "Appearance", "Instructions"]
 const environments: JSDOM[] = []
 
 afterEach(() => {
@@ -32,15 +32,17 @@ function setup(width = 1280) {
     if (!element) throw new Error(`Missing test element: ${id}`)
     return element as T
   }
-  const page = get<HTMLElement>("settings-page")
+  const page = get<HTMLElement>("full-page")
   page.hidden = false
+  get<HTMLElement>("settings-page").hidden = false
   initializeSettingsTabs(page)
   const tablist = page.querySelector<HTMLElement>('[role="tablist"]')
   if (!tablist) throw new Error("Missing Settings tablist")
   const tabs = [...page.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
   const panels = [...page.querySelectorAll<HTMLElement>('[role="tabpanel"]')]
   const tab = (name: string) => get<HTMLButtonElement>(`settings-tab-${name.toLowerCase()}`)
-  const panel = (name: string) => get<HTMLElement>(`settings-panel-${name.toLowerCase()}`)
+  const panel = (name: string) =>
+    get<HTMLElement>(name === "Sessions" ? "sessions-page" : `settings-panel-${name.toLowerCase()}`)
   return { dom, page, get, tablist, tabs, panels, tab, panel, matchMedia, resize }
 }
 
@@ -53,7 +55,7 @@ function expectActive(env: ReturnType<typeof setup>, name: string): void {
 }
 
 describe("Settings tabs", () => {
-  test("links six tabs to named panels and selects Model by default", () => {
+  test("links seven tabs to named panels and selects Model by default", () => {
     const env = setup()
     expect(env.tabs.map((tab) => tab.textContent)).toEqual(names)
     expect(env.panels).toHaveLength(names.length)
@@ -63,6 +65,18 @@ describe("Settings tabs", () => {
       expect(env.panel(name).tabIndex).toBe(0)
     }
     expectActive(env, "Model")
+  })
+
+  test("Settings is a static label, not a destination or disclosure", () => {
+    const env = setup()
+    const label = env.page.querySelector<HTMLElement>(".settings-group-label")
+    expect(label?.textContent).toBe("Settings")
+    expect(label?.tabIndex).toBe(-1)
+    expect(label?.hasAttribute("aria-expanded")).toBe(false)
+    env.tab("Sessions").click()
+    label?.click()
+    expectActive(env, "Sessions")
+    expect(env.tabs.every((tab) => !tab.hidden)).toBe(true)
   })
 
   test("clicking a tab selects only its panel and keeps both browser sections together", () => {
@@ -95,9 +109,11 @@ describe("Settings tabs", () => {
     test.each([
       ["Model", next, "Tools"],
       ["Tools", previous, "Model"],
-      ["Model", previous, "Instructions"],
-      ["Instructions", next, "Model"],
-      ["Skills", "Home", "Model"],
+      ["Sessions", next, "Model"],
+      ["Model", previous, "Sessions"],
+      ["Sessions", previous, "Instructions"],
+      ["Instructions", next, "Sessions"],
+      ["Skills", "Home", "Sessions"],
       ["Model", "End", "Instructions"],
     ])("%s + %s activates and focuses %s", (initial, key, expected) => {
       const env = setup(width)

@@ -52,7 +52,9 @@ async function setup(initial: SkillRecord[] = []) {
   }
   const settingsPage = get<HTMLElement>("settings-page")
   settingsPage.hidden = false
-  initializeSettingsTabs(settingsPage)
+  const shell = get<HTMLElement>("full-page")
+  shell.hidden = false
+  initializeSettingsTabs(shell)
   get<HTMLButtonElement>("settings-tab-skills").click()
   const data: Record<string, unknown> = {
     [SKILLS_STORAGE_KEY]: { version: 1, records: structuredClone(initial) },

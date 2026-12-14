@@ -63,9 +63,11 @@ async function expectNoOverflow(page: Page): Promise<void> {
 
 for (const colorScheme of ["light", "dark"] as const) {
   for (const { width, fontSize } of [
+    { width: 1680, fontSize: 20 },
     { width: 1280, fontSize: 16 },
     { width: 320, fontSize: 24 },
     { width: 360, fontSize: 12 },
+    { width: 799, fontSize: 16 },
     { width: 768, fontSize: 16 },
     { width: 800, fontSize: 12 },
   ]) {
@@ -79,12 +81,14 @@ for (const colorScheme of ["light", "dark"] as const) {
         await selectTab(page, "Appearance")
         await page.locator("#font-size").fill(String(fontSize))
         await expect(page.locator("html")).toHaveCSS("font-size", `${fontSize}px`)
+        await expect(page.locator(".settings-brand img")).toBeVisible()
         const header = await bounds(page.locator(".settings-page-header"))
         const content = await bounds(page.locator(".settings-content"))
         const footer = await bounds(page.locator(".settings-page-actions"))
-        const nav = await bounds(page.getByRole("tablist"))
         const shell = await bounds(page.locator(".settings-layout"))
-        expect(shell.width).toBeLessThanOrEqual(1080)
+        expect(shell.width).toBeCloseTo(Math.min(70 * fontSize, width * 0.94), 1)
+        expect(shell.x).toBeCloseTo((width - shell.width) / 2, 1)
+        expect(header.x + header.width).toBeCloseTo(shell.x + shell.width, 1)
         expect(Math.abs(header.x - footer.x)).toBeLessThanOrEqual(1)
         expect(Math.abs(header.x + header.width - footer.x - footer.width)).toBeLessThanOrEqual(1)
         // The content scrollport includes a 3px focus-outline allowance on each side.
@@ -97,9 +101,10 @@ for (const colorScheme of ["light", "dark"] as const) {
         const modelTab = await bounds(page.getByRole("tab", { name: "Model", exact: true }))
         const toolsTab = await bounds(page.getByRole("tab", { name: "Tools", exact: true }))
         if (width >= 800) {
-          expect(nav.width).toBe(192)
-          expect(nav.x + nav.width).toBeLessThan(header.x)
-          expect(header.width).toBeLessThanOrEqual(720)
+          expect(modelTab.width).toBe(192)
+          expect(modelTab.x).toBeCloseTo(shell.x, 1)
+          expect(header.x - modelTab.x - modelTab.width).toBeCloseTo(32, 1)
+          if (width === 1680) expect(header.width).toBeGreaterThan(1000)
           expect(toolsTab.y).toBeGreaterThanOrEqual(modelTab.y + modelTab.height)
         } else {
           expect(modelTab.y).toBeGreaterThanOrEqual(header.y + header.height)
@@ -121,8 +126,22 @@ for (const colorScheme of ["light", "dark"] as const) {
           await expectReachable(page.locator("#save-settings"))
           await expectNoOverflow(page)
         }
+        await selectTab(page, "Model")
         await page.screenshot({
           path: test.info().outputPath(`settings-${colorScheme}-${width}-${fontSize}.png`),
+        })
+        await selectTab(page, "Sessions")
+        await expect(page.locator("#sessions-table")).toBeVisible()
+        await expect(page.locator(".settings-brand")).toHaveCount(1)
+        await expect(page.locator(".settings-brand img")).toBeVisible()
+        await expect(page.locator(".settings-page-actions")).toBeHidden()
+        await expectNoOverflow(page)
+        const sessions = await bounds(page.locator(".sessions-shell"))
+        const frame = await bounds(page.locator(".settings-layout"))
+        expect(sessions.x + sessions.width).toBeCloseTo(frame.x + frame.width, 1)
+        expect(sessions.width).toBeCloseTo(frame.width - (width >= 800 ? 224 : 0), 1)
+        await page.screenshot({
+          path: test.info().outputPath(`sessions-${colorScheme}-${width}.png`),
         })
         expect(harness.pageErrors).toEqual([])
       } finally {
@@ -257,6 +276,8 @@ test("keyboard focus and general drafts survive both responsive navigation orien
     await expect(page.getByRole("tab", { name: "Instructions", exact: true })).toBeFocused()
     await expect(page.getByRole("tab", { selected: true })).toBeInViewport({ ratio: 1 })
     await page.keyboard.press("Home")
+    await expect(page.getByRole("tab", { name: "Sessions", exact: true })).toBeFocused()
+    await page.keyboard.press("ArrowRight")
     await expect(page.getByRole("tab", { name: "Model", exact: true })).toBeFocused()
     await page.keyboard.press("ArrowRight")
     await expect(page.getByRole("tab", { name: "Tools", exact: true })).toBeFocused()
@@ -267,7 +288,11 @@ test("keyboard focus and general drafts survive both responsive navigation orien
     await expect(page.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical")
     await expect(page.getByRole("tab", { name: "Instructions", exact: true })).toBeFocused()
     await page.keyboard.press("ArrowDown")
+    await expect(page.getByRole("tab", { name: "Sessions", exact: true })).toBeFocused()
+    await page.keyboard.press("ArrowDown")
     await expect(page.getByRole("tab", { name: "Model", exact: true })).toBeFocused()
+    await page.keyboard.press("ArrowUp")
+    await expect(page.getByRole("tab", { name: "Sessions", exact: true })).toBeFocused()
     await page.keyboard.press("ArrowUp")
     await expect(page.getByRole("tab", { name: "Instructions", exact: true })).toBeFocused()
     await expect(page.locator("#agent-instructions")).toHaveValue("Draft retained after resize")

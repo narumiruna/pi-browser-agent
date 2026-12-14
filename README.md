@@ -51,7 +51,12 @@ See [authentication](docs/authentication.md) for provider requirements and brows
 
 ## Settings
 
-Open **Account and settings → Settings** in the Side Panel. Use Up/Down Arrow for vertical navigation or Left/Right Arrow for horizontal tabs.
+From the Side Panel, choose how to open the full tab:
+
+1. **Account and settings → Settings** opens **Model**. Model and thinking changes can apply to the current session and new sessions. You can browse **Sessions** and preview saved exchanges, but you cannot manage sessions from this tab.
+2. **Session actions → Manage sessions** opens **Sessions**. Only the opening Side Panel can authorize session actions. Model and thinking changes set defaults for new sessions. Saving general settings or leaving Settings with **Back to Sessions**, **Cancel**, or Escape reloads the session list after any required confirmation.
+
+**Settings** is a fixed heading. Switching between **Sessions** and the six settings sections keeps drafts and filters without saving them. Use Up/Down Arrow in the sidebar or Left/Right Arrow in the narrow layout. Home selects **Sessions**. End selects **Instructions**.
 
 Save MCP edits and import reviewed skills separately before you select **Save general settings**. **Cancel** does not undo saved resource changes, credential changes, or **Clear remembered approvals**.
 

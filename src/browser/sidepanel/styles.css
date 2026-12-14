@@ -163,8 +163,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
-summary:focus-visible,
-.settings-panel:focus-visible {
+summary:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
@@ -684,15 +683,15 @@ body[data-busy="true"] .status-dot {
 }
 
 body[data-view="settings"],
+body[data-view="sessions"],
 body[data-view="microphone"] {
   grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
 }
 
 :where(
-  body[data-view="settings"] > .app-header,
-  body[data-view="settings"] > .transcript-shell,
-  body[data-view="settings"] > .composer,
+  body:is([data-view="settings"], [data-view="sessions"])
+    > :is(.app-header, .transcript-shell, .composer),
   body[data-view="microphone"] > .app-header,
   body[data-view="microphone"] > .transcript-shell,
   body[data-view="microphone"] > .composer

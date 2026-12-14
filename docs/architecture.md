@@ -6,8 +6,10 @@ Pi Browser Agent has two trusted roles in Chrome: extension pages manage the age
 flowchart TB
   subgraph Trusted extension pages
     Panel[Side Panel] --> Configuration[BrowserConfiguration]
-    Panel <-->|Session actions and results| Sessions[Sessions tab]
-    Settings[Settings tab] --> Configuration
+    Panel <-->|Authorized session actions and results| Sessions[Sessions]
+    FullPage[Full tab] --> Sessions
+    FullPage --> Settings
+    Settings --> Configuration
   end
   Configuration --> Auth[Provider authentication]
   Configuration <--> Credentials[Trusted credential storage]
@@ -30,6 +32,15 @@ flowchart TB
 The Side Panel owns the live conversation, including the model stream, confirmations, queued instructions and unsent attachments. Page access belongs to the turn. If a turn starts without page context, neither a manual tab change nor a queued instruction enables page tools. The agent can gain page context through an approved tab switch or website opening. Listing tab metadata does not read background pages.
 
 Current-page guidance and tool summaries in the system prompt are separate from tool declarations. They cannot initiate a read or grant access. Slash commands invoke local actions before prompt submission. They never enter model messages or queues.
+
+### Full-page navigation
+
+`src/browser/sidepanel/full-page.ts` keeps the launch URL separate from the selected tab. It initializes Sessions and Settings on first use and keeps both mounted. A late load cannot change the selection. Neither view starts an agent. Changing tabs leaves the URL, including its query and fragment, intact.
+
+- `?view=settings` opens Model. Only this entry uses the opening conversation's Settings context. Sessions can read local summaries and previews but does not connect to the action port.
+- `?view=sessions` opens Sessions. Only this entry can request the existing port authorization. Model and thinking edits change defaults only. A general save or confirmed exit reloads the original URL, drops transient drafts and filters, and requires fresh port authorization.
+
+Ordinary switches keep the session filters and all three Settings drafts. A hidden Settings form retains its unload guard, but its appearance preview and Escape handler do not apply to Sessions. Hidden Sessions dismisses previews and ignores stale reads. It refreshes the list on return.
 
 ### Settings interface
 

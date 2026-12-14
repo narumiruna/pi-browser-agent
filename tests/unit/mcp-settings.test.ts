@@ -64,6 +64,7 @@ async function setup(count = 0, enabled = false) {
     if (!value) throw new Error(`Missing test element: ${id}`)
     return value as T
   }
+  get<HTMLElement>("full-page").hidden = false
   get<HTMLElement>("settings-page").hidden = false
   get<HTMLElement>("settings-panel-model").hidden = true
   get<HTMLElement>("settings-panel-mcp").hidden = false

@@ -300,17 +300,13 @@
       <p id="error" role="alert"></p>
     </footer>
 
-    <main id="sessions-page" hidden>
-      <p id="sessions-error" role="alert"></p>
-    </main>
-
-    <section id="settings-page" class="settings-page" aria-labelledby="settings-title" hidden>
-      <div class="settings-layout">
-      <header class="settings-page-header">
-        <div>
-          <p class="settings-eyebrow">Pi Browser Agent</p>
-          <h1 id="settings-title">Settings</h1>
-        </div>
+    <main id="full-page" class="settings-layout" hidden>
+      <div class="settings-brand">
+        <img id="settings-logo" width="32" height="32" alt="" />
+        <span>Pi Browser Agent</span>
+      </div>
+      <header id="settings-header" class="settings-page-header" hidden>
+        <h1 id="settings-title">Model</h1>
         <button
           type="button"
           id="close-settings"
@@ -323,7 +319,17 @@
           </svg>
         </button>
       </header>
-      <div id="settings-tabs" class="settings-tabs" role="tablist" aria-label="Settings sections">
+      <div id="settings-tabs" class="settings-tabs" role="tablist" aria-label="Sessions and settings">
+        <button
+          id="settings-tab-sessions"
+          class="settings-tab"
+          type="button"
+          role="tab"
+          aria-controls="sessions-page"
+          aria-selected="false"
+          tabindex="-1"
+        ><svg class="radix-icon" viewBox="0 0 15 15" aria-hidden="true"><path d="M2 2.5h11v8H7l-3.5 2v-2H2Zm3 3h5m-5 2h3"/></svg>Sessions</button>
+        <span class="settings-group-label">Settings</span>
         <button
           id="settings-tab-model"
           class="settings-tab"
@@ -379,68 +385,86 @@
           tabindex="-1"
         ><svg class="radix-icon" viewBox="0 0 15 15" aria-hidden="true"><path d="M3 1.5h6l3 3v9H3Zm6 0v3h3M5 7h5m-5 3h5"/></svg>Instructions</button>
       </div>
-      <main class="settings-content">
+      <p id="section-status" role="status" hidden></p>
+      <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: The active panel follows the selected tab in the focus order. -->
+      <div id="sessions-page" role="tabpanel" aria-labelledby="settings-tab-sessions" tabindex="0" hidden>
+        <p id="sessions-error" role="alert"></p>
+      </div>
+      <section id="settings-page" class="settings-page" aria-labelledby="settings-title" hidden>
+      <div class="settings-content">
         <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Tab panels provide keyboard access to their headings and help text. -->
         <div id="settings-panel-model" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-model" tabindex="0">
-          <section class="settings-section" aria-labelledby="model-title">
-            <h2 id="model-title">Model</h2>
-            <p>Choose the provider and model for this session and new sessions.</p>
-            <label for="provider-search">Provider</label>
-            <div id="provider-picker" class="searchable-select">
-              <input
-                id="provider-search"
-                type="search"
-                role="combobox"
-                aria-autocomplete="list"
-                aria-controls="provider-options"
-                aria-expanded="false"
-                autocomplete="off"
-                data-placeholder="Search providers"
-                placeholder="Search providers"
-              />
-              <select id="provider" tabindex="-1" aria-hidden="true"></select>
-              <div
-                id="provider-options"
-                class="searchable-select-options"
-                role="listbox"
-                hidden
-              ></div>
+          <section class="settings-section">
+            <div class="preference-row">
+              <div>
+                <label for="provider-search">Provider</label>
+                <p id="provider-scope" class="field-hint">Choose the provider and model for this session and new sessions.</p>
+              </div>
+              <div id="provider-picker" class="searchable-select">
+                <input
+                  id="provider-search"
+                  type="search"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-controls="provider-options"
+                  aria-describedby="provider-scope"
+                  aria-expanded="false"
+                  autocomplete="off"
+                  data-placeholder="Search providers"
+                  placeholder="Search providers"
+                />
+                <select id="provider" tabindex="-1" aria-hidden="true"></select>
+                <div
+                  id="provider-options"
+                  class="searchable-select-options"
+                  role="listbox"
+                  hidden
+                ></div>
+              </div>
             </div>
-            <label for="model-search">Model</label>
-            <div id="model-picker" class="searchable-select">
-              <input
-                id="model-search"
-                type="search"
-                role="combobox"
-                aria-autocomplete="list"
-                aria-controls="model-options"
-                aria-describedby="model-capabilities model-error"
-                aria-expanded="false"
-                autocomplete="off"
-                data-placeholder="Search models"
-                placeholder="Search models"
-              />
-              <select id="model" tabindex="-1" aria-hidden="true"></select>
-              <div
-                id="model-options"
-                class="searchable-select-options"
-                role="listbox"
-                hidden
-              ></div>
+            <div class="preference-row">
+              <div>
+                <label for="model-search">Model</label>
+                <p id="model-capabilities" class="field-hint"></p>
+              </div>
+              <div id="model-picker" class="searchable-select">
+                <input
+                  id="model-search"
+                  type="search"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-controls="model-options"
+                  aria-describedby="model-capabilities model-error"
+                  aria-expanded="false"
+                  autocomplete="off"
+                  data-placeholder="Search models"
+                  placeholder="Search models"
+                />
+                <select id="model" tabindex="-1" aria-hidden="true"></select>
+                <div
+                  id="model-options"
+                  class="searchable-select-options"
+                  role="listbox"
+                  hidden
+                ></div>
+              </div>
+              <p id="model-error" class="field-error" hidden></p>
             </div>
-            <p id="model-capabilities" class="field-hint"></p>
-            <p id="model-error" class="field-error" hidden></p>
-            <label for="thinking-level">Thinking level</label>
-            <select id="thinking-level" aria-describedby="thinking-level-hint thinking-level-error">
-              <option value="minimal">Minimal</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="xhigh">Extra high</option>
-              <option value="max">Maximum</option>
-            </select>
-            <p id="thinking-level-hint" class="field-hint">Higher levels may use more tokens; model support varies.</p>
-            <p id="thinking-level-error" class="field-error" hidden></p>
+            <div class="preference-row">
+              <div>
+                <label for="thinking-level">Thinking level</label>
+                <p id="thinking-level-hint" class="field-hint">Higher levels may use more tokens; model support varies.</p>
+              </div>
+              <select id="thinking-level" aria-describedby="thinking-level-hint thinking-level-error">
+                <option value="minimal">Minimal</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="xhigh">Extra high</option>
+                <option value="max">Maximum</option>
+              </select>
+              <p id="thinking-level-error" class="field-error" hidden></p>
+            </div>
             <div class="authentication-summary">
               <strong>Authentication</strong>
               <p id="settings-auth-status" role="status" aria-live="polite">Checking credential status…</p>
@@ -520,10 +544,9 @@
         </div>
         <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Tab panels provide keyboard access to their headings and help text. -->
         <div id="settings-panel-skills" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-skills" tabindex="0" hidden>
-          <section class="settings-section" aria-labelledby="skills-title">
-            <h2 id="skills-title">Skills</h2>
+          <section class="settings-section">
             <p>Review before import.</p>
-            <h3 id="skills-installed-title">Installed skills</h3>
+            <h2 id="skills-installed-title">Installed skills</h2>
             <p id="skills-empty" hidden>No skills installed.</p>
             <ul id="skills-list" class="resource-list" aria-label="Installed skills"></ul>
             <div id="skills-installed-controls" class="resource-editor" hidden>
@@ -537,7 +560,7 @@
               </div>
             </div>
             <div id="skills-import-editor" class="resource-editor">
-            <h3 id="skills-import-title">Import or replace</h3>
+            <h2 id="skills-import-title">Import or replace</h2>
             <label for="skills-file-input">SKILL.md file</label>
             <input id="skills-file-input" type="file" accept=".md,text/markdown,text/plain" aria-describedby="skills-review-help" disabled />
             <p id="skills-review-help">UTF-8 text, at most 64 KiB. Review all file content and warnings below. Import adds a new disabled skill. Replace selected skill confirms replacement of the selected installed skill with the reviewed file and disables it.</p>
@@ -581,27 +604,36 @@
         </div>
         <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Tab panels provide keyboard access to their headings and help text. -->
         <div id="settings-panel-appearance" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-appearance" tabindex="0" hidden>
-          <section class="settings-section" aria-labelledby="appearance-title">
-            <h2 id="appearance-title">Appearance</h2>
+          <section class="settings-section">
             <p id="appearance-description">Choose the font and text size used throughout the interface. Preview changes before saving.</p>
-            <label for="language">Language</label>
-            <select id="language" aria-describedby="language-help"></select>
-            <p id="language-help" class="field-hint">Language changes apply after saving. Follow browser uses your preferred browser languages. English is the fallback.</p>
-            <label for="font-family">Font</label>
-            <select id="font-family" aria-describedby="appearance-description">
-              <option value="system">System default</option>
-              <option value="sans">Sans serif</option>
-              <option value="serif">Serif</option>
-              <option value="monospace">Monospace</option>
-            </select>
-            <label for="font-size">Font size</label>
-            <div class="font-size-control">
-              <input id="font-size" aria-describedby="appearance-description" type="range" min="12" max="24" step="1" value="16" />
-              <output id="font-size-value" for="font-size" aria-live="polite">16 px</output>
+            <div class="preference-row">
+              <div>
+                <label for="language">Language</label>
+                <p id="language-help" class="field-hint">Language changes apply after saving. Follow browser uses your preferred browser languages. English is the fallback.</p>
+              </div>
+              <select id="language" aria-describedby="language-help"></select>
             </div>
-            <div class="font-size-limits" aria-hidden="true">
-              <span>12 px</span>
-              <span>24 px</span>
+            <div class="preference-row">
+              <label for="font-family">Font</label>
+              <select id="font-family" aria-describedby="appearance-description">
+                <option value="system">System default</option>
+                <option value="sans">Sans serif</option>
+                <option value="serif">Serif</option>
+                <option value="monospace">Monospace</option>
+              </select>
+            </div>
+            <div class="preference-row">
+              <label for="font-size">Font size</label>
+              <div>
+                <div class="font-size-control">
+                  <input id="font-size" aria-describedby="appearance-description" type="range" min="12" max="24" step="1" value="16" />
+                  <output id="font-size-value" for="font-size" aria-live="polite">16 px</output>
+                </div>
+                <div class="font-size-limits" aria-hidden="true">
+                  <span>12 px</span>
+                  <span>24 px</span>
+                </div>
+              </div>
             </div>
           </section>
           <section class="settings-section" aria-labelledby="appearance-preview-title">
@@ -616,15 +648,14 @@
         </div>
         <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Tab panels provide keyboard access to their headings and help text. -->
         <div id="settings-panel-instructions" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-instructions" tabindex="0" hidden>
-          <section class="settings-section" aria-labelledby="instructions-title">
-            <h2 id="instructions-title">Instructions</h2>
+          <section class="settings-section">
             <p>These instructions apply to the next run.</p>
             <label for="agent-instructions">AGENTS-style instructions</label>
             <p id="agent-instructions-hint" class="field-hint">Add task guidance. These instructions cannot grant browser permissions.</p>
             <textarea id="agent-instructions" name="agentInstructions" rows="6" aria-describedby="agent-instructions-hint"></textarea>
           </section>
         </div>
-      </main>
+      </div>
       <footer class="settings-page-actions">
         <p id="settings-error" role="alert"></p>
         <div class="settings-save-summary" role="status" aria-live="polite" aria-atomic="true">
@@ -636,8 +667,12 @@
           <button type="button" id="save-settings" class="primary">Save general settings</button>
         </div>
       </footer>
-      </div>
-    </section>
+      </section>
+      <button type="button" id="model-shortcut" hidden>
+        <strong id="shortcut-provider"></strong>
+        <span id="shortcut-model"></span>
+      </button>
+    </main>
 
     <section
       id="microphone-access-page"

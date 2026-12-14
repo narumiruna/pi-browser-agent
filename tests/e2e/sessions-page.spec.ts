@@ -226,6 +226,21 @@ async function manage(panel: Page) {
   return page
 }
 
+async function switchSection(page: Page, section: "sessions" | "model") {
+  const sessions = section === "sessions"
+  const entry = page.url()
+  await page
+    .locator(sessions ? "#settings-tab-model" : "#settings-tab-sessions")
+    .press(sessions ? "ArrowUp" : "ArrowDown")
+  await expect(page.locator(sessions ? "#sessions-page" : "#settings-panel-model")).toBeVisible()
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-view",
+    sessions ? "sessions" : "settings",
+  )
+  await expect(page.locator(`#settings-tab-${section}`)).toBeFocused()
+  await expect(page).toHaveURL(entry)
+}
+
 async function expectReturn(panel: Page, id: string) {
   await expect(panel.locator("#sessions")).toHaveValue(id)
   await expect
@@ -381,6 +396,57 @@ test("both owners receive an early manager port but only the creating owner ackn
   ).toHaveLength(1)
 })
 
+test("Settings entry loads local sessions on demand and never opens an action port", async ({
+  harness: { controller, context },
+}) => {
+  const source = record("Read-only work", 2)
+  await records(controller, source)
+  const before = await snapshot(controller)
+  const page = await context.newPage()
+  await page.addInitScript(() => {
+    const activity = { lists: 0, ports: 0 }
+    Object.assign(window, { activity })
+    const { getAll } = IDBObjectStore.prototype
+    IDBObjectStore.prototype.getAll = function (...args) {
+      if (this.name === "sessions") activity.lists++
+      return getAll.apply(this, args)
+    }
+    chrome.runtime.connect = new Proxy(chrome.runtime.connect, {
+      apply(target, context, args) {
+        if (args.some((options) => options?.name === "sessions")) activity.ports++
+        return Reflect.apply(target, context, args)
+      },
+    })
+  })
+  const activity = () => page.evaluate(() => Reflect.get(window, "activity"))
+  await page.goto(`${controller.url()}?view=settings#original`)
+  await expect(page.locator("#settings-panel-model")).toBeVisible()
+  await expect(page.locator("#sessions-table")).toHaveCount(0)
+  expect(await activity()).toEqual({ lists: 0, ports: 0 })
+  await switchSection(page, "sessions")
+  await expect(page.getByText(disconnected)).toBeVisible()
+  await expect(row(page, source.id).locator(".sessions-state")).toHaveText("Saved")
+  await expect(page.locator("#sessions-table [data-action]:enabled")).toHaveCount(0)
+  await title(page, source.id).click()
+  await expect(page.locator("#session-preview-dialog")).toContainText("Reply: Read-only work")
+  await page.locator("#settings-tab-model").dispatchEvent("click")
+  await expect(page.locator("#settings-tab-sessions")).toHaveAttribute("aria-selected", "true")
+  await page.keyboard.press("Escape")
+  await expect(page.locator("#session-preview-dialog")).toBeHidden()
+  await switchSection(page, "model")
+  const hidden = await activity()
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")))
+  expect(await activity()).toEqual(hidden)
+  await switchSection(page, "sessions")
+  await expect.poll(async () => (await activity()).lists).toBeGreaterThan(hidden.lists)
+  expect((await activity()).ports).toBe(0)
+  await expect(action(page, source.id, "resume")).toBeDisabled()
+  expect(await snapshot(controller)).toEqual(before)
+  await page.reload()
+  await expect(page.locator("#settings-panel-model")).toBeVisible()
+  expect(await activity()).toEqual({ lists: 0, ports: 0 })
+})
+
 test("reload retains the exact opener; a duplicate tab or a lost owner permits browsing only", async ({
   harness,
 }) => {
@@ -396,16 +462,30 @@ test("reload retains the exact opener; a duplicate tab or a lost owner permits b
   await copy.goto(page.url())
   await expect(copy.getByText(disconnected)).toBeVisible({ timeout: 10_000 })
   await expect(action(copy, target.id, "resume")).toBeDisabled()
+  await switchSection(copy, "model")
+  await switchSection(copy, "sessions")
+  await expect(action(copy, target.id, "resume")).toBeDisabled()
   await copy.close()
   await page.bringToFront()
+  await switchSection(page, "model")
   await page.reload()
+  await expect(page.locator("#settings-tab-sessions")).toHaveAttribute("aria-selected", "true")
+  await expect(action(page, target.id, "resume")).toBeEnabled()
+  await switchSection(page, "model")
+  await page.locator("#settings-tab-instructions").click()
+  await page.locator("#agent-instructions").fill("New default instructions")
+  await Promise.all([page.waitForEvent("domcontentloaded"), page.locator("#save-settings").click()])
+  await expect(page.locator("#settings-tab-sessions")).toHaveAttribute("aria-selected", "true")
   await action(page, target.id, "resume").click()
   await expectReturn(controller, target.id)
   await expect(controller.locator("#transcript")).toContainText("Reply: Saved work")
   await expect(other.locator("#sessions")).toHaveValue(otherId)
   const next = await manage(controller)
+  await switchSection(next, "model")
   await controller.close()
-  await expect(next.getByText(disconnected)).toBeVisible({ timeout: 10_000 })
+  await expect(next.getByText(disconnected)).toBeAttached({ timeout: 10_000 })
+  await switchSection(next, "sessions")
+  await expect(next.getByText(disconnected)).toBeVisible()
   await next.getByRole("searchbox").fill("Saved work")
   await title(next, target.id).click()
   await expect(next.locator("#session-preview-dialog")).toContainText("Reply: Saved work")
@@ -523,10 +603,19 @@ test("sorts flat and grouped matches, preserves filters and counts collapsed row
   await expect(count).toHaveText("2")
   await status.selectOption("interrupted")
   await expect(count).toHaveText("1")
+  await switchSection(page, "model")
+  const revised = { ...old, updatedAt: old.updatedAt + 1, title: "Revised guide" }
+  await records(controller, revised)
+  await switchSection(page, "sessions")
+  await expect(row(page, old.id)).toContainText(revised.title)
+  await expect(row(page, old.id)).toBeHidden()
+  await expect(headers.first()).toHaveAttribute("aria-expanded", "false")
+  await expect(group).toHaveAttribute("aria-pressed", "true")
+  await expect(sort).toHaveAttribute("aria-sort", "ascending")
   await group.click()
   await expect(search).toHaveValue("DOCS.EXAMPLE")
   await expect(status).toHaveValue("interrupted")
-  await expect(titles).toHaveText([old.title])
+  await expect(titles).toHaveText([revised.title])
   await search.fill("Compare plans")
   await expect(page.getByText("No matching sessions")).toBeVisible()
   await status.selectOption("saved")
@@ -714,6 +803,8 @@ test("fork copies only the active history; confirmed deletion protects the compo
   await expect(page.locator("#sessions-error")).toHaveText(refused)
   await expect(controller.locator("#sessions")).toHaveValue(active)
   await expect(prompt).toHaveValue("Keep my draft")
+  await switchSection(page, "model")
+  await switchSection(page, "sessions")
   await action(page, source.id, "fork").dblclick()
   await expect(page.getByText("Session forked")).toBeVisible()
   const copies = (await records(controller)).filter(
