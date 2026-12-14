@@ -112,15 +112,15 @@ The agent can read visible text and selection, discover visible controls and scr
 
 ## Sessions and settings
 
-Assistant answers support Markdown headings, lists, tables, and links. For richer output, ask Pi to use these formats:
+After you send a message, the Side Panel displays Markdown headings, lists, tables, and links in both your message and Pi's answer. Both support these formats:
 
-1. **Mermaid:** Use a fenced `mermaid` block. The diagram appears when the reply finishes.
+1. **Mermaid:** Use a fenced `mermaid` block. Diagrams appear after you send your message or Pi finishes the reply.
 2. **LaTeX:** Use `$...$` or `\(...\)` for inline math, and `$$...$$` or `\[...\]` for display math.
 3. **Code:** Label fenced code blocks with a language such as `ts`, `python`, or `bash` for syntax highlighting.
 
-If a diagram cannot render or a language is not recognized, the source stays visible. If the Markdown sanitizer cannot return content, the answer appears as plain text. All rendering runs locally without extra permissions. Raw HTML and Markdown images are not rendered; only explicit HTTP(S) links are clickable.
+If a diagram cannot render or a language is not recognized, the source stays visible. If the Markdown sanitizer cannot return content, the message appears as plain text. All rendering runs locally without extra permissions. Raw HTML and Markdown images are not rendered; only explicit HTTP(S) links are clickable.
 
-Each answer places a labeled **Copy all** action in its bottom action row, while each copyable code block places **Copy code** inside the block's top-right corner. Box-drawing visual examples omit the local copy action. Copy labels temporarily change to **Copying…**, **Copied**, or **Copy failed**, with matching icons, tooltips, and screen-reader status updates. User messages, tool data, and thinking remain plain text.
+Select **Copy code** in the top-right corner of a code block to copy its contents. Only Pi's answers have a **Copy all** action at the bottom. Box-drawing visual examples omit the local copy action. Copy labels temporarily change to **Copying…**, **Copied**, or **Copy failed**, with matching icons, tooltips, and screen-reader status updates. Browser selections, attached element data, tool data, and thinking remain plain text.
 
 Each Pi turn groups its activity and final answer in one response card. Production builds replace internal tool names and result payloads with quiet, human-readable activity labels; development builds retain expandable tool diagnostics. Thinking remains expandable, while errors and image results open by default. Manual expansion/collapse and keyboard focus survive streaming updates. The transcript follows new output only while you are near the bottom; when you read older content, one floating button returns to the latest message. Reopening a session restores default disclosure states; it does not change saved messages.
 

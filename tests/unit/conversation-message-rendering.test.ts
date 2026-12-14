@@ -576,7 +576,7 @@ describe("conversation message rendering", () => {
     const image = { type: "image" as const, data: "cG5n", mimeType: "image/png" }
     const message: AgentMessage = {
       role: "user",
-      content: [{ type: "text", text: "Inspect" }, image],
+      content: [{ type: "text", text: "**Inspect**" }, image],
       timestamp: 1,
     }
     const renderedImages = new WeakMap()
@@ -590,12 +590,13 @@ describe("conversation message rendering", () => {
     expect(first).toEqual({
       hasImage: true,
       roleLabel: "You",
-      text: "Inspect\n[image: image/png]",
+      text: "**Inspect**\n[image: image/png]",
       toolCall: false,
     })
     expect(second).toEqual(first)
     expect(firstImage).not.toBeNull()
-    expect(secondContainer.querySelector("img")).toBe(firstImage)
+    expect(secondContainer.querySelector(".markdown strong")?.textContent).toBe("Inspect")
+    expect(secondContainer.querySelector(".markdown + img")).toBe(firstImage)
     expect(firstImage).toMatchObject({
       alt: "Pasted image",
       className: "message-image",

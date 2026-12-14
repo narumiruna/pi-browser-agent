@@ -866,6 +866,10 @@ body[data-view="microphone"] {
   background: var(--accent-soft);
 }
 
+.message.user:has(.code-block) {
+  width: 100%;
+}
+
 .message.assistant:not(.toolCall) {
   width: 100%;
   max-width: 100%;
@@ -1185,6 +1189,10 @@ body[data-view="microphone"] {
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface-subtle);
+}
+
+:where(.message.user) .code-block:not(:last-child) {
+  margin-block-end: 1em;
 }
 
 .markdown pre {

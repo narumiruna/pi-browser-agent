@@ -34,15 +34,15 @@ const parser = new Marked({
 
 const purifiers = new WeakMap<Document, DOMPurify>()
 
-/** The only HTML parsing boundary for untrusted assistant prose. */
-export function renderMarkdown(text: string): DocumentFragment {
+/** The only HTML parsing boundary for untrusted message prose. */
+export function renderMarkdown(text: string, { breaks = false } = {}): DocumentFragment {
   let purifier = purifiers.get(document)
   if (!purifier) {
     if (!document.defaultView) throw new Error("Markdown requires a browser document")
     purifier = createDOMPurify(document.defaultView)
     purifiers.set(document, purifier)
   }
-  const fragment = purifier.sanitize(parser.parse(text, { async: false }), {
+  const fragment = purifier.sanitize(parser.parse(text, { async: false, breaks }), {
     ALLOWED_TAGS: [
       "p",
       "br",
