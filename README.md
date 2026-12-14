@@ -144,6 +144,10 @@ npm run ci
 npm audit --omit=dev
 ```
 
+GitHub Actions runs Biome and Vitest alongside four Playwright jobs. Each job builds the extension and runs one half of the `standard` or `slow` project. Playwright splits `standard` by file and `slow` by test. The `ci` check requires all jobs to pass.
+
+To reproduce a job after a successful build, use its project and shard number, for example `npm run test:e2e -- --project=slow --shard=1/2 --workers=2`. Use `npm run ci` for the full local sequence.
+
 ## Release management
 
 Create and commit a changeset for every releaseable change:
