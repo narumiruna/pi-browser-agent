@@ -1,5 +1,19 @@
 # pi-browser-agent
 
+## 0.14.0
+
+### Minor Changes
+
+- f3833a9: Switch between Sessions and the six Settings sections without losing drafts or filters. Open Manage sessions from the Side Panel to resume, fork, or delete sessions.
+- 848eb26: Add a Sessions tab to find saved conversations by title or domain, preview the last exchange, and resume, fork, inspect branches, or delete a session.
+- 9f4db12: Render Markdown, syntax-highlighted code, LaTeX math, and Mermaid diagrams in sent user messages and restored conversations.
+
+### Patch Changes
+
+- cfe64dc: Keep saved MCP servers accessible when a URL expands during encoding, reserve space for session recovery, and treat overlong tab URLs as unavailable for page tools. Report read-only controls consistently and offer option selection only on supported controls.
+- e036175: Group session actions beside the Side Panel title and use consistent session labels across the interface. Select **Session actions → Manage sessions** to open the Sessions tab.
+- f3833a9: Match the width of Settings to Sessions so the form has more room on wide screens.
+
 ## 0.13.2
 
 ### Patch Changes
