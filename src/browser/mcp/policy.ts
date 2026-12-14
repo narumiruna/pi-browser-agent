@@ -1,5 +1,6 @@
 export const MCP_LIMITS = {
   servers: 8,
+  endpoint: 2048,
   tools: 32,
   pages: 4,
   schemaBytes: 16 * 1024,
@@ -22,7 +23,22 @@ export function byteLength(value: unknown): number {
 }
 
 export function mcpEndpoint(value: string): string {
-  if (value.length > 2048) throw new McpConfigurationError("MCP endpoint is too long")
+  if (value.length > MCP_LIMITS.endpoint)
+    throw new McpConfigurationError("MCP endpoint is too long")
+  const endpoint = normalizeEndpoint(value)
+  if (endpoint.length > MCP_LIMITS.endpoint)
+    throw new McpConfigurationError("MCP endpoint is too long")
+  return endpoint
+}
+
+export function isStoredMcpEndpoint(value: string, disconnected: boolean): boolean {
+  // Older saves could percent-encode one UTF-16 unit as three escaped UTF-8 bytes.
+  // Keep those disconnected records editable and removable, never usable for a connection.
+  const limit = disconnected ? MCP_LIMITS.endpoint * 9 : MCP_LIMITS.endpoint
+  return typeof value === "string" && value.length <= limit && normalizeEndpoint(value) === value
+}
+
+function normalizeEndpoint(value: string): string {
   let url: URL
   try {
     url = new URL(value)

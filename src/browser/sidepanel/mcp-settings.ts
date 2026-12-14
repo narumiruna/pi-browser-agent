@@ -82,8 +82,9 @@ export async function initializeMcpSettings(
     const server = servers.find((s) => s.id === activeId)
     const draft = hasDraft()
     const limitReached = !server && servers.length >= MCP_LIMITS.servers
-    connect.hidden = !server || draft
-    connect.disabled = busy || !server || draft
+    const tooLong = endpoint.value.length > MCP_LIMITS.endpoint
+    connect.hidden = !server || draft || tooLong
+    connect.disabled = busy || connect.hidden
     connect.classList.toggle("primary", Boolean(server) && !draft)
     save.classList.toggle("primary", !server || draft)
     save.disabled = busy || (Boolean(server) && !draft) || limitReached
@@ -100,17 +101,21 @@ export async function initializeMcpSettings(
     for (const input of [name, endpoint, token, clearToken]) input.disabled = busy
     hint.textContent = busy
       ? t("Wait for the current server action to finish.")
-      : limitReached
-        ? t("The eight-server limit is reached. Select a saved server to edit or remove it.")
-        : !server || draft
-          ? t("Save server edits disconnected before testing. Saving does not request host access.")
-          : server.enabled
+      : tooLong
+        ? t("MCP endpoint is too long")
+        : limitReached
+          ? t("The eight-server limit is reached. Select a saved server to edit or remove it.")
+          : !server || draft
             ? t(
-                "Enabled for new runs, not a live connection. Test again only to check the saved endpoint.",
+                "Save server edits disconnected before testing. Saving does not request host access.",
               )
-            : t(
-                "Test and enable requests host access and checks the saved endpoint. No tool is called.",
-              )
+            : server.enabled
+              ? t(
+                  "Enabled for new runs, not a live connection. Test again only to check the saved endpoint.",
+                )
+              : t(
+                  "Test and enable requests host access and checks the saved endpoint. No tool is called.",
+                )
     onStateChange()
   }
   function renderList(): void {

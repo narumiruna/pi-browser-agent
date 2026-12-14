@@ -820,7 +820,14 @@ export class BrowserAgentRuntime {
 
   private async normalizeClaimedSession(record: SessionRecord): Promise<SessionRecord> {
     if (record.status !== "running") return record
-    await this.sessions.markSessionInterrupted(record.id)
+    try {
+      await this.sessions.markSessionInterrupted(record.id)
+    } catch (error) {
+      if (!(error instanceof SessionSizeLimitError)) throw error
+      this.callbacks.onPersistenceError?.(
+        `Restored as interrupted without updating the saved status: ${error.message}`,
+      )
+    }
     return { ...record, status: "interrupted" }
   }
 

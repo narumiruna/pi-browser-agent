@@ -20,6 +20,12 @@ describe("page capability classification", () => {
     expect(classifyPage(url, "Title").kind).toBe(kind)
   })
 
+  test("does not offer a web tab whose encoded URL would exceed the request limit", () => {
+    const url = `https://example.com/${"é".repeat(3_000)}`
+    expect(classifyPage(url).kind).toBe("restricted")
+    expect(classifyPage(new URL(url).href).kind).toBe("restricted")
+  })
+
   test("accepts only a bounded capability from the worker", () => {
     expect(pageCapabilityFrom({ kind: "file", title: "Local file" })).toEqual({
       kind: "file",

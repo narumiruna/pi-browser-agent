@@ -117,6 +117,17 @@ describe("Unicode input contracts", () => {
 })
 
 describe("filtered discovery", () => {
+  test.each([
+    ['<div role="textbox" aria-readonly="true">A</div>', true],
+    ['<div role="textbox" aria-readonly="false">B</div>', false],
+    ['<input aria-readonly="true">', false],
+    ['<textarea readonly aria-readonly="false"></textarea>', true],
+  ] as const)("reports consistent read-only state for %s", async (html, readOnly) => {
+    document.body.innerHTML = html
+    expect((await discover()).elements).toMatchObject([{ ref: "e1", readOnly }])
+    expect(await result("getElementDetails", target())).toMatchObject({ state: { readOnly } })
+  })
+
   test("keeps empty arguments and uses effective native roles and literal exact filters", async () => {
     document.body.innerHTML =
       '<button type="button" aria-label="Save A"></button><button type="submit" aria-label="Save B"></button><input type="checkbox" aria-label="Save C"><select aria-label="Choice"><option>X</option></select>'
@@ -132,6 +143,23 @@ describe("filtered discovery", () => {
     expect((await discover({ name: "save" })).elements).toEqual([])
     expect((await discover({ role: "but" })).elements).toEqual([])
   })
+  test("withholds typing on a read-only editor and expires the reference on change", async () => {
+    document.body.innerHTML = '<div contenteditable role="textbox" aria-readonly="true">A</div>'
+    const editor = document.body.firstElementChild as HTMLElement
+    Object.defineProperty(editor, "isContentEditable", { value: true })
+    expect((await discover()).elements).toMatchObject([{ actions: ["click"], readOnly: true }])
+    expect(await run("type", { ...target(), text: "B" })).toMatchObject({ ok: false })
+    expect(editor.textContent).toBe("A")
+    editor.setAttribute("aria-readonly", "false")
+    expect(await run("getElementDetails", target())).toMatchObject({
+      ok: false,
+      error: { code: "STALE_CONTEXT" },
+    })
+    expect((await discover()).elements).toMatchObject([
+      { actions: ["click", "type"], readOnly: false },
+    ])
+  })
+
   test("paginates match ordinals inside the same first 2000 candidates and replaces refs", async () => {
     document.body.innerHTML = '<button type="button" aria-label="Match"></button>'.repeat(52)
     const first = await discover()
@@ -432,6 +460,21 @@ describe("synchronous read-only condition probes", () => {
 })
 
 describe("label-only native option catalog", () => {
+  test.each([
+    [2000, 1, true],
+    [2001, 1, false],
+    [2, 2, false],
+  ] as const)("aligns selection with %i options and size %i", async (count, size, supported) => {
+    document.body.innerHTML = `<select size="${size}" aria-label="Catalog"><option>A</option><option>B</option>${"<option>C</option>".repeat(count - 2)}</select>`
+    const [item] = (await discover()).elements as JsonObject[]
+    expect(item?.actions).toEqual(supported ? ["click", "selectOption"] : ["click"])
+    expect((await run("getSelectOptions", target())).ok).toBe(supported)
+    expect(await run("selectOption", { ...target(), label: "B" })).toMatchObject({
+      ok: false,
+      error: { code: supported ? "CONFIRMATION_REQUIRED" : "NOT_SUPPORTED" },
+    })
+  })
+
   test("preserves exact labels/indices, duplicate labels and effective disabled state without private state", async () => {
     document.body.innerHTML =
       '<select aria-label="Catalog"><option value="private-a" label="  Exact  label  ">Other</option><option value="private-b">Duplicate</option><optgroup disabled><option value="private-c" selected>Duplicate</option></optgroup><option disabled>Last</option></select>'

@@ -1,4 +1,4 @@
-import { RuntimeError, type TabContext } from "./types.js"
+import { MAX_TAB_URL_LENGTH, RuntimeError, type TabContext } from "./types.js"
 
 export const PAGE_ANNOTATION_COLORS = {
   red: "#ef4444",
@@ -184,7 +184,7 @@ export function parsePageAnnotationNotification(value: unknown): PageAnnotationN
     !integer(context.epoch, 0, Number.MAX_SAFE_INTEGER) ||
     typeof context.url !== "string" ||
     context.url.length === 0 ||
-    context.url.length > 16_384
+    context.url.length > MAX_TAB_URL_LENGTH
   )
     return malformed()
   const state = parsePageAnnotationState(value.state)

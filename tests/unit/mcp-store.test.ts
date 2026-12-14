@@ -47,6 +47,34 @@ describe("MCP endpoint policy", () => {
 })
 
 describe("MCP configuration and token storage", () => {
+  test("checks the serialized endpoint before changing either store", async () => {
+    const env = mcpEnvironment()
+    const existing = await env.server("private-token-value")
+    const input = `https://example.com/${"é".repeat(338)}`
+    expect(new URL(input).href).toHaveLength(2048)
+    const saved = await saveMcpServer({ name: "Boundary", endpoint: input })
+    expect(await listMcpServers()).toEqual([existing, saved])
+    const before = structuredClone(env.data)
+    await expect(saveMcpServer({ ...existing, endpoint: `${input}x` })).rejects.toThrow("too long")
+    expect(env.data).toEqual(before)
+    await removeMcpServer(saved.id, saved.revision)
+    expect(await listMcpServers()).toEqual([existing])
+  })
+
+  test("allows removal but not use of an oversized legacy disconnected endpoint", async () => {
+    const env = mcpEnvironment()
+    const existing = await env.server("private-token-value")
+    const old = await saveMcpServer({ name: "Old", endpoint })
+    const legacy = { ...old, endpoint: new URL(`${endpoint}/${"é".repeat(338)}`).href }
+    env.data[MCP_SERVERS_KEY] = { version: 1, servers: [existing, legacy] }
+    expect(await listMcpServers()).toEqual([existing, legacy])
+    await expect(mcpAccess(legacy, "preview")).rejects.toThrow()
+    await expect(setMcpConnection(old.id, true, old.revision)).rejects.toThrow()
+    await removeMcpServer(old.id, old.revision)
+    expect(await listMcpServers()).toEqual([existing])
+    expect(await mcpAccess(existing)).toBe("private-token-value")
+  })
+
   test("starts disconnected, separates secrets, and requires exact snapshot consent", async () => {
     const env = mcpEnvironment()
     const saved = await saveMcpServer({ name: "Fixture", endpoint, token: "private-token-value" })
@@ -57,6 +85,15 @@ describe("MCP configuration and token storage", () => {
     const connected = await setMcpConnection(saved.id, true, saved.revision)
     expect(await mcpAccess(connected)).toBe("private-token-value")
     expect(env.local.setAccessLevel).toHaveBeenCalledWith({ accessLevel: "TRUSTED_CONTEXTS" })
+  })
+
+  test("does not accept an oversized endpoint as an approved configuration", async () => {
+    const env = mcpEnvironment()
+    const server = await env.server()
+    const oversized = { ...server, endpoint: `${endpoint}/${"x".repeat(2048)}` }
+    env.data[MCP_SERVERS_KEY] = { version: 1, servers: [oversized] }
+    expect(await listMcpServers()).toEqual([])
+    await expect(mcpAccess(oversized)).rejects.toThrow()
   })
 
   test("rejects broad permission without recorded approval and revoked grants", async () => {

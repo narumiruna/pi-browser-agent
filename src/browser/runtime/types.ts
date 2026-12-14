@@ -2,6 +2,8 @@ export type JsonPrimitive = boolean | null | number | string
 export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue }
 export type JsonObject = { [key: string]: JsonValue }
 
+export const MAX_TAB_URL_LENGTH = 16_384
+
 export interface TabContext {
   [key: string]: JsonValue
   tabId: number

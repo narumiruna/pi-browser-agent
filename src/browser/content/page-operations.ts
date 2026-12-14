@@ -287,17 +287,26 @@ export async function executePageOperation(
       return control.form
     return element.closest("form")
   }
+  const maxOptions = 2000
+  const supportedSelect = (element: Element): element is HTMLSelectElement =>
+    element instanceof HTMLSelectElement &&
+    !element.multiple &&
+    element.size <= 1 &&
+    element.options.length <= maxOptions
+  const isReadOnly = (element: HTMLElement): boolean =>
+    element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+      ? element.readOnly
+      : element.getAttribute("aria-readonly") === "true"
   const canType = (element: HTMLElement): boolean => {
-    if (element.matches(":disabled") || element.getAttribute("aria-disabled") === "true")
+    if (
+      element.matches(":disabled") ||
+      element.getAttribute("aria-disabled") === "true" ||
+      isReadOnly(element)
+    )
       return false
     if (element instanceof HTMLInputElement)
-      return (
-        ["email", "number", "search", "tel", "text", "url"].includes(element.type) &&
-        !element.disabled &&
-        !element.readOnly
-      )
-    if (element instanceof HTMLTextAreaElement) return !element.disabled && !element.readOnly
-    return element.isContentEditable
+      return ["email", "number", "search", "tel", "text", "url"].includes(element.type)
+    return element instanceof HTMLTextAreaElement || element.isContentEditable
   }
   const visibleText = (element: Element): string => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
@@ -384,6 +393,7 @@ export async function executePageOperation(
       element.getAttribute("disabled"),
       element.matches(":disabled"),
       element.getAttribute("readonly"),
+      element.getAttribute("aria-readonly"),
       element.getAttribute("aria-disabled"),
       element.isContentEditable,
       element instanceof HTMLSelectElement
@@ -391,7 +401,7 @@ export async function executePageOperation(
             element.multiple,
             element.size,
             element.options.length,
-            ...Array.from({ length: Math.min(element.options.length, 2000) }, (_, index) => {
+            ...Array.from({ length: Math.min(element.options.length, maxOptions) }, (_, index) => {
               const option = element.options.item(index)
               if (!option) return null
               return [
@@ -960,10 +970,7 @@ export async function executePageOperation(
             role: role.slice(0, snapshot.limits.role),
             type,
             disabled,
-            readOnly:
-              node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement
-                ? node.readOnly
-                : false,
+            readOnly: isReadOnly(node),
             actions: disabled
               ? []
               : [
@@ -972,7 +979,7 @@ export async function executePageOperation(
                       ? ["click", "type"]
                       : ["click"]
                     : []),
-                  ...(node instanceof HTMLSelectElement && !node.multiple ? ["selectOption"] : []),
+                  ...(supportedSelect(node) ? ["selectOption"] : []),
                   ...(scrolling.vertical ? ["scroll"] : []),
                 ],
             scrollability: scrolling,
@@ -1062,17 +1069,12 @@ export async function executePageOperation(
           !("snapshotId" in params) ||
           !("ref" in params) ||
           "selector" in params ||
-          !validOffset(2000)
+          !validOffset(maxOptions)
         )
           return failure("INVALID_REQUEST", "Use snapshotId/ref and a valid option offset")
         const found = findElement()
         if (isFailure(found)) return found
-        if (
-          !(found instanceof HTMLSelectElement) ||
-          found.multiple ||
-          found.size > 1 ||
-          found.options.length > 2000
-        )
+        if (!supportedSelect(found))
           return failure(
             "NOT_SUPPORTED",
             "Target must be a native single select with at most 2000 options",
@@ -1303,10 +1305,7 @@ export async function executePageOperation(
           },
           state: {
             disabled: found.matches(":disabled") || found.getAttribute("aria-disabled") === "true",
-            readOnly:
-              found instanceof HTMLInputElement || found instanceof HTMLTextAreaElement
-                ? found.readOnly
-                : found.getAttribute("aria-readonly") === "true",
+            readOnly: isReadOnly(found),
             checked:
               found instanceof HTMLInputElement && ["checkbox", "radio"].includes(found.type)
                 ? found.checked
@@ -1333,7 +1332,7 @@ export async function executePageOperation(
           )
         const found = findElement()
         if (isFailure(found)) return found
-        if (!(found instanceof HTMLSelectElement) || found.multiple || found.options.length > 2000)
+        if (!supportedSelect(found))
           return failure(
             "NOT_SUPPORTED",
             "Target must be a native single select with at most 2000 options",
@@ -1576,7 +1575,7 @@ export async function executePageOperation(
           if (found.disabled || found.readOnly) {
             return failure("PERMISSION_DENIED", "The text area is disabled or read-only")
           }
-        } else if (!found.isContentEditable) {
+        } else if (!found.isContentEditable || isReadOnly(found)) {
           return failure("INVALID_REQUEST", "Selector must target an editable text element")
         }
         found.focus()

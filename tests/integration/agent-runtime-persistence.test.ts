@@ -9,6 +9,7 @@ import {
   MAX_SESSION_BYTES,
   MAX_SESSIONS,
   type SessionRecord,
+  SessionSizeLimitError,
 } from "../../src/browser/sessions/session-store.js"
 
 class FakeLockManager {
@@ -701,6 +702,23 @@ describe("browser agent session persistence", () => {
 
     expect(runtime.activeSession.status).toBe("interrupted")
     await expect(runtime.sessions.get(stale.id)).resolves.toMatchObject({ status: "interrupted" })
+    await runtime.shutdown()
+  })
+
+  test("restores a full legacy session as interrupted without overwriting history", async () => {
+    const warnings: string[] = []
+    const runtime = createRuntime(new FakeLockManager() as unknown as LockManager, warnings)
+    await runtime.initialize()
+    const stale = createSession("gpt-5.6-terra", "openai-codex")
+    stale.status = "running"
+    await runtime.sessions.put(stale)
+    vi.spyOn(runtime.sessions, "markSessionInterrupted").mockRejectedValueOnce(
+      new SessionSizeLimitError(),
+    )
+    await runtime.resumeSession(stale.id)
+    expect(runtime.activeSession.status).toBe("interrupted")
+    expect(warnings[0]).toContain("storage limit")
+    expect(await runtime.sessions.get(stale.id)).toEqual(stale)
     await runtime.shutdown()
   })
 

@@ -35,6 +35,7 @@ import {
   ELEMENT_LIMITS,
   type ElementSnapshot,
   type JsonValue,
+  MAX_TAB_URL_LENGTH,
   RuntimeError,
   type TabContext,
   truncateUtf8,
@@ -1435,7 +1436,7 @@ function isElementPickerResultMessage(message: unknown): message is {
     (context.epoch as number) < 0 ||
     typeof context.url !== "string" ||
     context.url.length === 0 ||
-    context.url.length > 16_384
+    context.url.length > MAX_TAB_URL_LENGTH
   ) {
     return false
   }
