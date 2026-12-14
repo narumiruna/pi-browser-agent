@@ -1394,9 +1394,12 @@ test("loads the Side Panel without uncaught errors", async () => {
   await expect(controller.locator("#send")).toBeVisible()
   await expect(controller.locator("#abort")).toBeHidden()
   await expect(controller.locator("#steer, #follow-up")).toHaveCount(0)
-  await expect(controller.locator("#rename-session")).toBeHidden()
+  const actionsTrigger = controller.locator("#session-actions-trigger")
+  await expect(actionsTrigger).toHaveAccessibleName("Session actions")
+  await expect(actionsTrigger).toHaveAttribute("title", "Session actions")
+  await expect(controller.locator("#session-actions-menu")).toBeHidden()
   await controller.locator("#account-menu-trigger").click()
-  await expect(controller.locator("#rename-session")).toBeVisible()
+  await expect(controller.locator("#rename-session")).toBeHidden()
   await expect(controller.locator("#grant-site")).toBeVisible()
   const addCredential = controller.locator("#login")
   await expect(addCredential).toHaveText("Add credential")
@@ -2047,6 +2050,11 @@ test("stores API keys through the method-first account flow without changing mod
   }
 })
 
+async function startNewSession(): Promise<void> {
+  await controller.locator("#session-actions-trigger").click()
+  await controller.locator("#new-session").click()
+}
+
 test("synchronizes provider controls when a new session restores the latest model", async () => {
   async function openSettingsTab(): Promise<Page> {
     await controller.locator("#account-menu-trigger").click()
@@ -2057,7 +2065,7 @@ test("synchronizes provider controls when a new session restores the latest mode
 
   const sessionSelect = controller.locator("#sessions")
   const initialSessionId = await sessionSelect.inputValue()
-  await controller.locator("#new-session").click()
+  await startNewSession()
   await expect.poll(() => sessionSelect.inputValue()).not.toBe(initialSessionId)
 
   const settingsTab = await openSettingsTab()
@@ -2091,7 +2099,7 @@ test("synchronizes provider controls when a new session restores the latest mode
   await expect(restoredSessionSettingsTab.locator("#provider")).toHaveValue("openai-codex")
   await expect(restoredSessionSettingsTab.locator("#model")).toHaveValue("gpt-5.6-terra")
   const restoredSessionId = await sessionSelect.inputValue()
-  await controller.locator("#new-session").click()
+  await startNewSession()
   await expect.poll(() => sessionSelect.inputValue()).not.toBe(restoredSessionId)
 
   await restoredSessionSettingsTab.getByRole("tab", { name: "Appearance", exact: true }).click()
@@ -2148,7 +2156,7 @@ test("keeps header and composer controls usable at normal and narrow widths", as
     await expect(controller.locator(".composer-shell #page-status")).toHaveCount(0)
 
     const sharesRow = await controller.locator(".header-row").evaluate((header) => {
-      const selectors = [".session-picker", "#new-session", ".account-disclosure"]
+      const selectors = [".session-picker", "#session-actions-trigger", ".account-disclosure"]
       const rectangles = selectors.map((selector) => {
         const element = header.querySelector(selector)
         if (!(element instanceof HTMLElement)) throw new Error(`Missing ${selector}`)
@@ -2178,6 +2186,8 @@ test("keeps header and composer controls usable at normal and narrow widths", as
 
     const sessionTrigger = controller.locator("#session-trigger")
     const sessionMenu = controller.locator("#session-menu")
+    const actionsTrigger = controller.locator("#session-actions-trigger")
+    const actionsMenu = controller.locator("#session-actions-menu")
     const accountTrigger = controller.locator("#account-menu-trigger")
     const accountDisclosure = controller.locator(".account-disclosure")
     await sessionTrigger.click()
@@ -2281,7 +2291,7 @@ test("keeps header and composer controls usable at normal and narrow widths", as
                 document.documentElement.clientWidth <= 360
               const selectors = [
                 "#session-trigger",
-                "#new-session",
+                "#session-actions-trigger",
                 "#account-menu-trigger",
                 "#prompt",
                 ...(narrowRunning ? [] : ["#voice-input"]),
@@ -2326,6 +2336,18 @@ test("keeps header and composer controls usable at normal and narrow widths", as
               expect(control.right).toBeLessThanOrEqual(layout.viewportWidth)
               expect(control.bottom).toBeLessThanOrEqual(layout.viewportHeight)
             }
+            if (!running && width === 320) {
+              expect(await actionsTrigger.boundingBox()).toMatchObject({ width: 40, height: 40 })
+              await actionsTrigger.click()
+              await expect(actionsMenu).toBeInViewport({ ratio: 1 })
+              await expect(actionsMenu.locator("#rename-session")).toBeVisible()
+              const overflow = await actionsMenu.evaluate(
+                (menu) => menu.scrollWidth - menu.clientWidth,
+              )
+              expect(overflow).toBe(0)
+              await actionsTrigger.click()
+              await expect(actionsMenu).toBeHidden()
+            }
             if (
               (!running && fontSize === 16 && (width === 320 || width === 654)) ||
               (running && fontSize === 24 && width === 320)
@@ -2345,7 +2367,11 @@ test("keeps header and composer controls usable at normal and narrow widths", as
     expect(headerColors[0]).not.toBe(headerColors[1])
 
     await controller.setViewportSize({ width: 320, height: 720 })
-    await controller.locator("#new-session").focus()
+    await sessionTrigger.focus()
+    await controller.keyboard.press("Tab")
+    await expect(actionsTrigger).toBeFocused()
+    await expect(actionsTrigger).toHaveAttribute("aria-expanded", "false")
+    await expect(actionsMenu).toBeHidden()
     await controller.keyboard.press("Tab")
     await expect(accountTrigger).toBeFocused()
     const focusOutline = await accountTrigger.evaluate((element) => {
@@ -2364,7 +2390,11 @@ test("keeps header and composer controls usable at normal and narrow widths", as
     })
     expect(menuBounds.left).toBeGreaterThanOrEqual(0)
     expect(menuBounds.right).toBeLessThanOrEqual(320)
-    await expect(accountMenu.locator("#rename-session")).toBeVisible()
+    await expect(
+      accountMenu.locator(
+        "#new-session, #manage-sessions, #rename-session, #delete-session, #clear-sessions",
+      ),
+    ).toHaveCount(0)
     await expect(accountMenu.locator("#open-settings")).toBeVisible()
     await accountTrigger.click()
   } finally {
@@ -2708,7 +2738,7 @@ async function prepareFeatureSession(modelId = "gpt-5.6-terra"): Promise<void> {
   await expect(controller.locator("#auth-status")).toHaveText(
     "OpenAI Codex configured with an account",
   )
-  await controller.locator("#new-session").click()
+  await startNewSession()
   await page.bringToFront()
   tabContext = await waitForCurrentTab(page.url())
 }
@@ -5177,7 +5207,7 @@ test("enforces confirmation, stale context, navigation, and WebMCP fallback", as
 test("restores IndexedDB sessions after the Side Panel closes and reopens", async () => {
   await controller.bringToFront()
   const previousSessionId = await controller.locator("#sessions").inputValue()
-  await controller.locator("#new-session").click()
+  await startNewSession()
   await expect.poll(() => controller.locator("#sessions").inputValue()).not.toBe(previousSessionId)
   const savedSessionId = await controller.locator("#sessions").inputValue()
   expect(savedSessionId).not.toBe("")

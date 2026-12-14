@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "Thao tác trên phiên",
   "Manage sessions": "Quản lý phiên",
+  Session: "Phiên",
   Sessions: "Phiên",
+  "Session branches": "Các nhánh của phiên",
+  "Session name": "Tên phiên",
+  "Session preview": "Xem trước phiên",
+  "Session tree": "Cây phân nhánh của phiên",
   "Search title or domain": "Tìm theo tiêu đề hoặc tên miền",
   "All statuses": "Tất cả trạng thái",
   Current: "Hiện tại",
@@ -17,16 +23,16 @@ export default {
   Resume: "Tiếp tục",
   Fork: "Nhân bản",
   "Delete “{title}” with all its branches and stored images?":
-    "Xóa “{title}” cùng tất cả các nhánh và hình ảnh đã lưu của cuộc trò chuyện này?",
+    "Xóa “{title}” cùng tất cả các nhánh và hình ảnh đã lưu của phiên này?",
   "No messages yet": "Chưa có tin nhắn",
   "No text": "Không có văn bản",
   "No reply yet": "Chưa có phản hồi",
   "Preview unavailable": "Không thể xem trước",
   "No matching sessions": "Không có phiên phù hợp",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "Mở mục “Phiên” từ bảng điều khiển bên để quản lý các cuộc trò chuyện.",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "Thao tác trên phiên không thành công. Hãy kiểm tra cuộc trò chuyện, bản nháp và các bảng điều khiển khác đang mở.",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "Chỉ đọc. Trong bảng điều khiển bên, chọn {menu} → {action}.",
+  "Session action failed. Check the session, draft and other open panels.":
+    "Thao tác trên phiên không thành công. Hãy kiểm tra phiên, bản nháp và các bảng điều khiển khác đang mở.",
   "Fork of {title}": "Bản sao của {title}",
   Close: "Đóng",
   "Session forked": "Đã nhân bản phiên",
@@ -153,7 +159,7 @@ export default {
   "Authentication is unavailable. Try again.": "Không thể xác thực. Hãy thử lại.",
   "Available tools": "Công cụ có sẵn",
   Back: "Quay lại",
-  "Back to conversation": "Quay lại cuộc trò chuyện",
+  "Back to session": "Quay lại phiên",
   Balanced: "Cân bằng",
   "Bearer token (optional)": "Mã thông báo Bearer (không bắt buộc)",
   "Bookmark access is required for this read": "Cần quyền truy cập dấu trang cho lần đọc này",
@@ -204,8 +210,8 @@ export default {
     "Chọn thời gian ghi nhớ phê duyệt cho cùng thao tác và mục tiêu.",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "Chọn phông chữ và cỡ chữ cho toàn bộ giao diện. Xem trước thay đổi trước khi lưu.",
-  "Choose the provider and model for this session and new conversations.":
-    "Chọn nhà cung cấp và mô hình cho phiên này và các cuộc trò chuyện mới.",
+  "Choose the provider and model for this session and new sessions.":
+    "Chọn nhà cung cấp và mô hình cho phiên này và các phiên mới.",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome đã chặn truy cập micrô. Mở cài đặt micrô của Chrome, xóa Pi Browser Agent khỏi danh sách Không được phép, rồi quay lại đây và thử lại.",
   "Chrome could not export the annotated screenshot":
@@ -214,7 +220,7 @@ export default {
     "Chrome không tìm thấy micrô. Hãy kết nối hoặc bật micrô, rồi thử lại.",
   "Chrome did not export a PNG annotation": "Chrome không xuất chú thích PNG",
   Clear: "Xóa",
-  "Clear all conversation data": "Xóa toàn bộ dữ liệu trò chuyện",
+  "Clear all session data": "Xóa toàn bộ dữ liệu phiên",
   "Clear headings": "Tiêu đề rõ ràng",
   "Clear remembered approvals": "Xóa các phê duyệt đã ghi nhớ",
   "Clear the unsent draft before changing branches": "Xóa bản nháp chưa gửi trước khi đổi nhánh",
@@ -229,8 +235,8 @@ export default {
     other: "Danh sách lệnh đã mở. Có {count} lệnh.",
   },
   Commands: "Lệnh",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "Không thể xếp lệnh vào hàng đợi. Dùng Gửi khi cuộc trò chuyện không hoạt động.",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "Không thể xếp lệnh vào hàng đợi. Dùng Gửi khi phiên không hoạt động.",
   "Composer image limits changed while attachments were loading":
     "Giới hạn ảnh trong ô soạn tin đã thay đổi khi đang tải tệp đính kèm",
   "Configure provider": "Cấu hình nhà cung cấp",
@@ -248,12 +254,6 @@ export default {
     "Kết nối các công cụ từ xa tương thích với trình duyệt.",
   Continue: "Tiếp tục",
   Convenient: "Thuận tiện",
-  Conversation: "Cuộc trò chuyện",
-  "Conversation branches": "Các nhánh trò chuyện",
-  "Conversation name": "Tên cuộc trò chuyện",
-  "Conversation preview": "Xem trước cuộc trò chuyện",
-  "Conversation tree": "Cây trò chuyện",
-  Conversations: "Cuộc trò chuyện",
   Copied: "Đã sao chép",
   "Copy all": "Sao chép tất cả",
   "Copy code": "Sao chép mã",
@@ -283,13 +283,12 @@ export default {
     "Trang hiện tại: {page} — không thể đọc hoặc thao tác",
   "Current page: {page} — not used": "Trang hiện tại: {page} — không được sử dụng",
   "Current position": "Vị trí hiện tại",
-  "Delete conversation": "Xóa cuộc trò chuyện",
-  "Delete every saved conversation and image?": "Xóa mọi cuộc trò chuyện và ảnh đã lưu?",
+  "Delete session": "Xóa phiên",
+  "Delete every saved session and image?": "Xóa mọi phiên và ảnh đã lưu?",
   "Delete selected skill": "Xóa kỹ năng đã chọn",
   "Delete selected skill?": "Xóa kỹ năng đã chọn?",
   "Delete skill": "Xóa kỹ năng",
-  "Delete this conversation and its stored images?":
-    "Xóa cuộc trò chuyện này và các ảnh đã lưu của nó?",
+  "Delete this session and its stored images?": "Xóa phiên này và các ảnh đã lưu trong phiên?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "Cảnh báo phụ thuộc dùng phương pháp heuristic và không thể phát hiện mọi yêu cầu về tập lệnh hoặc tệp hỗ trợ. Hãy xem xét kỹ năng trước khi bật.",
   Disable: "Tắt",
@@ -422,11 +421,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "Tên: {name}\n\nMô tả: {description}\n\nNội dung:\n{body}",
   Navigate: "Điều hướng",
-  "Navigate conversation branches": "Điều hướng các nhánh trò chuyện",
+  "Navigate session branches": "Điều hướng các nhánh của phiên",
   "Navigate from {source} to {destination}?": "Điều hướng từ {source} đến {destination}?",
   "Navigate the current page.": "Điều hướng trang hiện tại.",
   "Never reuse approvals.": "Không bao giờ dùng lại phê duyệt.",
-  "New conversation": "Cuộc trò chuyện mới",
   "New server": "Máy chủ mới",
   "New session": "Phiên mới",
   "No active page": "Không có trang đang hoạt động",
@@ -546,7 +544,7 @@ export default {
     "Xóa “{name}”? Mã thông báo đã lưu của máy chủ sẽ bị xóa.",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "Xóa “{name}”? Mã thông báo đã lưu của máy chủ sẽ bị xóa. Các thay đổi chưa lưu sẽ bị bỏ.",
-  "Rename conversation": "Đổi tên cuộc trò chuyện",
+  "Rename session": "Đổi tên phiên",
   "Rename the current session": "Đổi tên phiên hiện tại",
   "Replace or remove the invalid MCP token explicitly":
     "Thay thế hoặc xóa mã thông báo MCP không hợp lệ bằng thao tác rõ ràng",
@@ -561,7 +559,7 @@ export default {
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md phải có dung lượng tối đa {bytes} byte.",
   "Sample content only. Nothing is sent or saved.":
     "Chỉ là nội dung mẫu. Không có gì được gửi hoặc lưu.",
-  "Sample conversation": "Cuộc trò chuyện mẫu",
+  "Sample session": "Phiên mẫu",
   "Sans serif": "Không chân",
   "Save disconnected": "Lưu khi ngắt kết nối",
   "Save general settings": "Lưu cài đặt chung",
@@ -576,7 +574,7 @@ export default {
   "Saved MCP servers": "Máy chủ MCP đã lưu",
   "Saved MCP token storage is invalid; no records were changed":
     "Kho lưu mã thông báo MCP không hợp lệ; không bản ghi nào bị thay đổi",
-  "Saved conversations:": "Cuộc trò chuyện đã lưu:",
+  "Saved sessions:": "Phiên đã lưu:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "Đã lưu ở trạng thái ngắt kết nối. Chọn Kiểm tra và bật để cung cấp công cụ cho các lần chạy mới.",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -671,7 +669,7 @@ export default {
   "Slash commands": "Lệnh dấu gạch chéo",
   "Slash commands must use a single line.": "Lệnh dấu gạch chéo phải nằm trên một dòng.",
   "Start a new session": "Bắt đầu phiên mới",
-  "Start of conversation": "Đầu cuộc trò chuyện",
+  "Start of session": "Đầu phiên",
   "Start voice input": "Bắt đầu nhập bằng giọng nói",
   Stop: "Dừng",
   "Stop voice input": "Dừng nhập bằng giọng nói",
@@ -694,11 +692,10 @@ export default {
   "Text input": "Đầu vào văn bản",
   "The annotated screenshot must use 3 MB or less":
     "Ảnh chụp màn hình có chú thích phải có dung lượng từ 3 MB trở xuống",
-  "The conversation changed. Enter the command again.":
-    "Cuộc trò chuyện đã thay đổi. Nhập lại lệnh.",
-  "The conversation changed. Open /tree again.": "Cuộc trò chuyện đã thay đổi. Mở lại /tree.",
-  "The conversation or draft changed. Open /tree again.":
-    "Cuộc trò chuyện hoặc bản nháp đã thay đổi. Mở lại /tree.",
+  "The session changed. Enter the command again.": "Phiên đã thay đổi. Nhập lại lệnh.",
+  "The session changed. Open /tree again.": "Phiên đã thay đổi. Mở lại /tree.",
+  "The session or draft changed. Open /tree again.":
+    "Phiên hoặc bản nháp đã thay đổi. Mở lại /tree.",
   "The current task finished before the instruction could be queued. Send it again.":
     "Tác vụ hiện tại đã kết thúc trước khi có thể xếp chỉ dẫn vào hàng đợi. Hãy gửi lại.",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -781,7 +778,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "Chrome chặn nhận dạng giọng nói.",
   "Voice recognition stopped unexpectedly.": "Nhận dạng giọng nói đã dừng ngoài dự kiến.",
   "Wait for a page condition.": "Chờ điều kiện của trang.",
-  "Wait for conversation initialization": "Chờ khởi tạo cuộc trò chuyện",
+  "Wait for session initialization": "Chờ khởi tạo phiên",
   "Wait for page condition": "Chờ điều kiện của trang",
   "Wait for the current operation to finish before sending":
     "Chờ thao tác hiện tại hoàn tất trước khi gửi",

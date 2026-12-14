@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "工作階段操作",
   "Manage sessions": "管理工作階段",
+  Session: "工作階段",
   Sessions: "工作階段",
+  "Session branches": "工作階段分支",
+  "Session name": "工作階段名稱",
+  "Session preview": "工作階段預覽",
+  "Session tree": "工作階段樹狀圖",
   "Search title or domain": "搜尋標題或網域",
   "All statuses": "所有狀態",
   Current: "目前",
@@ -23,10 +29,10 @@ export default {
   "No reply yet": "尚未回覆",
   "Preview unavailable": "無法預覽",
   "No matching sessions": "沒有符合條件的工作階段",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "請從側邊面板開啟「工作階段」來管理對話。",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "工作階段操作失敗。請檢查對話、草稿和其他開啟的面板。",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "目前為唯讀模式。請在側邊面板選取「{menu}」→「{action}」。",
+  "Session action failed. Check the session, draft and other open panels.":
+    "工作階段操作失敗。請檢查工作階段、草稿和其他開啟的面板。",
   "Fork of {title}": "{title} 的副本",
   Close: "關閉",
   "Session forked": "已建立工作階段副本",
@@ -139,7 +145,7 @@ export default {
   "Authentication is unavailable. Try again.": "無法進行驗證。請再試一次。",
   "Available tools": "可用工具",
   Back: "返回",
-  "Back to conversation": "返回對話",
+  "Back to session": "返回工作階段",
   Balanced: "平衡",
   "Bearer token (optional)": "Bearer 權杖（選填）",
   "Bookmark access is required for this read": "此次讀取需要書籤存取權",
@@ -190,8 +196,8 @@ export default {
     "選擇要記住相同動作與目標之核准的時間長度。",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "選擇整個介面使用的字型與文字大小。可在儲存前預覽變更。",
-  "Choose the provider and model for this session and new conversations.":
-    "選擇此工作階段與新對話使用的供應商和模型。",
+  "Choose the provider and model for this session and new sessions.":
+    "選擇此工作階段與新工作階段使用的供應商和模型。",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome 已封鎖麥克風存取權。請開啟 Chrome 麥克風設定，從「不允許」中移除 Pi Browser Agent，再返回此處重試。",
   "Chrome could not export the annotated screenshot": "Chrome 無法匯出已標註的螢幕截圖",
@@ -199,7 +205,7 @@ export default {
     "Chrome 找不到麥克風。請連接或啟用麥克風後再試一次。",
   "Chrome did not export a PNG annotation": "Chrome 未匯出 PNG 註記圖片",
   Clear: "清除",
-  "Clear all conversation data": "清除所有對話資料",
+  "Clear all session data": "清除所有工作階段資料",
   "Clear headings": "清楚的標題",
   "Clear remembered approvals": "清除已記住的核准",
   "Clear the unsent draft before changing branches": "請先清除尚未傳送的草稿，再切換分支",
@@ -214,8 +220,8 @@ export default {
     other: "命令清單已開啟。有 {count} 個可用命令。",
   },
   Commands: "命令",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "命令無法加入佇列。請在對話閒置時使用「傳送」。",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "命令無法加入佇列。請在工作階段閒置時使用「傳送」。",
   "Composer image limits changed while attachments were loading":
     "載入附件時，編輯區的圖片限制已變更",
   "Configure provider": "設定供應商",
@@ -231,12 +237,6 @@ export default {
   "Connect browser-compatible remote tools.": "連線至相容於瀏覽器的遠端工具。",
   Continue: "繼續",
   Convenient: "便利",
-  Conversation: "對話",
-  "Conversation branches": "對話分支",
-  "Conversation name": "對話名稱",
-  "Conversation preview": "對話預覽",
-  "Conversation tree": "對話樹狀圖",
-  Conversations: "對話",
   Copied: "已複製",
   "Copy all": "全部複製",
   "Copy code": "複製程式碼",
@@ -264,12 +264,12 @@ export default {
   "Current page: {page} — cannot read or operate": "目前網頁：{page} — 無法讀取或操作",
   "Current page: {page} — not used": "目前網頁：{page} — 未使用",
   "Current position": "目前位置",
-  "Delete conversation": "刪除對話",
-  "Delete every saved conversation and image?": "要刪除所有已儲存的對話和圖片嗎？",
+  "Delete session": "刪除工作階段",
+  "Delete every saved session and image?": "要刪除所有已儲存的工作階段和圖片嗎？",
   "Delete selected skill": "刪除所選技能",
   "Delete selected skill?": "要刪除所選技能嗎？",
   "Delete skill": "刪除技能",
-  "Delete this conversation and its stored images?": "要刪除此對話及其儲存的圖片嗎？",
+  "Delete this session and its stored images?": "要刪除此工作階段及其儲存的圖片嗎？",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "相依性警告使用啟發式方法，無法偵測所有指令碼或輔助檔案需求。請在啟用前檢閱技能。",
   Disable: "停用",
@@ -393,11 +393,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "名稱：{name}\n\n說明：{description}\n\n內文：\n{body}",
   Navigate: "導覽",
-  "Navigate conversation branches": "瀏覽對話分支",
+  "Navigate session branches": "瀏覽工作階段分支",
   "Navigate from {source} to {destination}?": "要從 {source} 前往 {destination} 嗎？",
   "Navigate the current page.": "在目前網頁中導覽。",
   "Never reuse approvals.": "絕不重複使用核准。",
-  "New conversation": "新增對話",
   "New server": "新增伺服器",
   "New session": "新工作階段",
   "No active page": "沒有目前網頁",
@@ -508,7 +507,7 @@ export default {
     "要移除「{name}」嗎？其儲存的權杖將遭刪除。",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "要移除「{name}」嗎？其儲存的權杖將遭刪除。尚未儲存的變更將被捨棄。",
-  "Rename conversation": "重新命名對話",
+  "Rename session": "重新命名工作階段",
   "Rename the current session": "重新命名目前工作階段",
   "Replace or remove the invalid MCP token explicitly": "請明確取代或移除無效的 MCP 權杖",
   "Replace selected skill": "取代所選技能",
@@ -521,7 +520,7 @@ export default {
   "SKILL.md file": "SKILL.md 檔案",
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md 不得超過 {bytes} 位元組。",
   "Sample content only. Nothing is sent or saved.": "僅為範例內容。不會傳送或儲存任何資料。",
-  "Sample conversation": "範例對話",
+  "Sample session": "範例工作階段",
   "Sans serif": "無襯線字型",
   "Save disconnected": "儲存為未連線",
   "Save general settings": "儲存一般設定",
@@ -535,7 +534,7 @@ export default {
   "Saved MCP servers": "已儲存的 MCP 伺服器",
   "Saved MCP token storage is invalid; no records were changed":
     "已儲存的 MCP 權杖儲存資料無效；未變更任何記錄",
-  "Saved conversations:": "已儲存的對話：",
+  "Saved sessions:": "已儲存的工作階段：",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "已儲存為未連線。選取「測試並啟用」，讓工具可用於新的執行。",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -629,7 +628,7 @@ export default {
   "Slash commands": "斜線命令",
   "Slash commands must use a single line.": "斜線命令必須使用單行。",
   "Start a new session": "開始新工作階段",
-  "Start of conversation": "對話起點",
+  "Start of session": "工作階段起點",
   "Start voice input": "開始語音輸入",
   Stop: "停止",
   "Stop voice input": "停止語音輸入",
@@ -651,9 +650,9 @@ export default {
   "Testing saved endpoint…": "正在測試已儲存的端點…",
   "Text input": "文字輸入",
   "The annotated screenshot must use 3 MB or less": "標註後的螢幕截圖不得超過 3 MB",
-  "The conversation changed. Enter the command again.": "對話已變更。請重新輸入命令。",
-  "The conversation changed. Open /tree again.": "對話已變更。請重新開啟 /tree。",
-  "The conversation or draft changed. Open /tree again.": "對話或草稿已變更。請重新開啟 /tree。",
+  "The session changed. Enter the command again.": "工作階段已變更。請重新輸入命令。",
+  "The session changed. Open /tree again.": "工作階段已變更。請重新開啟 /tree。",
+  "The session or draft changed. Open /tree again.": "工作階段或草稿已變更。請重新開啟 /tree。",
   "The current task finished before the instruction could be queued. Send it again.":
     "指示加入佇列前，目前工作已完成。請重新傳送。",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -732,7 +731,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "Chrome 已封鎖語音辨識。",
   "Voice recognition stopped unexpectedly.": "語音辨識意外停止。",
   "Wait for a page condition.": "等待網頁條件。",
-  "Wait for conversation initialization": "請等待對話初始化完成",
+  "Wait for session initialization": "請等待工作階段初始化完成",
   "Wait for page condition": "等待網頁條件",
   "Wait for the current operation to finish before sending": "請等待目前操作完成後再傳送",
   "Wait for the current operation to finish before using a command":

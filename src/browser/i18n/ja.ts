@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "セッションの操作",
   "Manage sessions": "セッションを管理",
+  Session: "セッション",
   Sessions: "セッション",
+  "Session branches": "セッションの分岐",
+  "Session name": "セッションの名前",
+  "Session preview": "セッションのプレビュー",
+  "Session tree": "セッションツリー",
   "Search title or domain": "タイトルまたはドメインで検索",
   "All statuses": "すべてのステータス",
   Current: "現在のセッション",
@@ -23,10 +29,10 @@ export default {
   "No reply yet": "まだ返信はありません",
   "Preview unavailable": "プレビューを表示できません",
   "No matching sessions": "一致するセッションはありません",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "会話を管理するには、サイドパネルから「セッション」を開いてください。",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "セッションの操作に失敗しました。会話、下書き、開いている他のパネルを確認してください。",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "読み取り専用です。サイドパネルで「{menu}」→「{action}」を選択してください。",
+  "Session action failed. Check the session, draft and other open panels.":
+    "セッションの操作に失敗しました。セッション、下書き、開いている他のパネルを確認してください。",
   "Fork of {title}": "{title} のコピー",
   Close: "閉じる",
   "Session forked": "セッションを複製しました",
@@ -150,7 +156,7 @@ export default {
   "Authentication is unavailable. Try again.": "認証を利用できません。もう一度お試しください。",
   "Available tools": "利用可能なツール",
   Back: "戻る",
-  "Back to conversation": "会話に戻る",
+  "Back to session": "セッションに戻る",
   Balanced: "バランス",
   "Bearer token (optional)": "Bearer トークン（任意）",
   "Bookmark access is required for this read":
@@ -203,8 +209,8 @@ export default {
     "同じ操作と対象に対する承認を記憶する期間を選択します。",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "画面全体で使うフォントと文字サイズを選択します。保存前に変更をプレビューできます。",
-  "Choose the provider and model for this session and new conversations.":
-    "このセッションと新しい会話で使うプロバイダーとモデルを選択します。",
+  "Choose the provider and model for this session and new sessions.":
+    "このセッションと新しいセッションで使うプロバイダーとモデルを選択します。",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome がマイクへのアクセスをブロックしました。Chrome のマイク設定を開き、Pi Browser Agent を「許可しない」から削除してから、ここに戻って再度お試しください。",
   "Chrome could not export the annotated screenshot":
@@ -213,7 +219,7 @@ export default {
     "Chrome でマイクが見つかりませんでした。マイクを接続または有効にしてから、もう一度お試しください。",
   "Chrome did not export a PNG annotation": "Chrome で注釈を PNG として書き出せませんでした",
   Clear: "クリア",
-  "Clear all conversation data": "すべての会話データを消去",
+  "Clear all session data": "すべてのセッションデータを消去",
   "Clear headings": "明確な見出し",
   "Clear remembered approvals": "記憶した承認を消去",
   "Clear the unsent draft before changing branches":
@@ -229,8 +235,8 @@ export default {
     other: "コマンド一覧を開きました。{count} 個のコマンドが利用可能です。",
   },
   Commands: "コマンド",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "コマンドはキューに追加できません。会話の処理が行われていないときに「送信」を使ってください。",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "コマンドはキューに追加できません。セッションの処理が行われていないときに「送信」を使ってください。",
   "Composer image limits changed while attachments were loading":
     "添付ファイルの読み込み中に入力欄の画像制限が変更されました",
   "Configure provider": "プロバイダーを設定",
@@ -248,12 +254,6 @@ export default {
   "Connect browser-compatible remote tools.": "ブラウザー対応のリモートツールに接続します。",
   Continue: "続行",
   Convenient: "便利",
-  Conversation: "会話",
-  "Conversation branches": "会話の分岐",
-  "Conversation name": "会話の名前",
-  "Conversation preview": "会話のプレビュー",
-  "Conversation tree": "会話ツリー",
-  Conversations: "会話",
   Copied: "コピーしました",
   "Copy all": "すべてコピー",
   "Copy code": "コードをコピー",
@@ -282,12 +282,12 @@ export default {
   "Current page: {page} — cannot read or operate": "現在のページ：{page} — 読み取りや操作は不可",
   "Current page: {page} — not used": "現在のページ：{page} — 未使用",
   "Current position": "現在の位置",
-  "Delete conversation": "会話を削除",
-  "Delete every saved conversation and image?": "保存したすべての会話と画像を削除しますか？",
+  "Delete session": "セッションを削除",
+  "Delete every saved session and image?": "保存したすべてのセッションと画像を削除しますか？",
   "Delete selected skill": "選択したスキルを削除",
   "Delete selected skill?": "選択したスキルを削除しますか？",
   "Delete skill": "スキルを削除",
-  "Delete this conversation and its stored images?": "この会話と保存された画像を削除しますか？",
+  "Delete this session and its stored images?": "このセッションと保存された画像を削除しますか？",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "依存関係の警告はヒューリスティックに基づくため、必要なスクリプトや補助ファイルをすべて検出できるわけではありません。有効にする前にスキルを確認してください。",
   Disable: "無効にする",
@@ -420,11 +420,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "名前：{name}\n\n説明：{description}\n\n本文：\n{body}",
   Navigate: "移動",
-  "Navigate conversation branches": "会話の分岐を移動",
+  "Navigate session branches": "セッションの分岐を移動",
   "Navigate from {source} to {destination}?": "{source} から {destination} に移動しますか？",
   "Navigate the current page.": "現在のページ内を移動します。",
   "Never reuse approvals.": "承認を再利用しません。",
-  "New conversation": "新しい会話",
   "New server": "新しいサーバー",
   "New session": "新しいセッション",
   "No active page": "アクティブなページがありません",
@@ -540,7 +539,7 @@ export default {
     "「{name}」を削除しますか？保存されたトークンも削除されます。",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "「{name}」を削除しますか？保存されたトークンも削除されます。未保存の変更は破棄されます。",
-  "Rename conversation": "会話の名前を変更",
+  "Rename session": "セッションの名前を変更",
   "Rename the current session": "現在のセッションの名前を変更",
   "Replace or remove the invalid MCP token explicitly":
     "無効な MCP トークンを明示的に置き換えるか削除してください",
@@ -554,7 +553,7 @@ export default {
   "SKILL.md file": "SKILL.md ファイル",
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md は {bytes} バイト以内にしてください。",
   "Sample content only. Nothing is sent or saved.": "サンプルの内容です。送信も保存も行いません。",
-  "Sample conversation": "サンプルの会話",
+  "Sample session": "サンプルのセッション",
   "Sans serif": "サンセリフ",
   "Save disconnected": "未接続で保存",
   "Save general settings": "一般設定を保存",
@@ -569,7 +568,7 @@ export default {
   "Saved MCP servers": "保存済みの MCP サーバー",
   "Saved MCP token storage is invalid; no records were changed":
     "保存済みの MCP トークンのストレージが無効です。レコードは変更されていません",
-  "Saved conversations:": "保存済みの会話：",
+  "Saved sessions:": "保存済みのセッション：",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "未接続で保存しました。「テストして有効にする」を選択すると、次回以降の実行でツールを利用できます。",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -666,7 +665,7 @@ export default {
   "Slash commands": "スラッシュコマンド",
   "Slash commands must use a single line.": "スラッシュコマンドは 1 行で入力してください。",
   "Start a new session": "新しいセッションを開始",
-  "Start of conversation": "会話の先頭",
+  "Start of session": "セッションの先頭",
   "Start voice input": "音声入力を開始",
   Stop: "停止",
   "Stop voice input": "音声入力を停止",
@@ -689,12 +688,12 @@ export default {
   "Text input": "テキスト入力",
   "The annotated screenshot must use 3 MB or less":
     "注釈付きスクリーンショットは 3 MB 以下にしてください",
-  "The conversation changed. Enter the command again.":
-    "会話が変更されました。コマンドを再度入力してください。",
-  "The conversation changed. Open /tree again.":
-    "会話が変更されました。/tree を再度開いてください。",
-  "The conversation or draft changed. Open /tree again.":
-    "会話または下書きが変更されました。/tree を再度開いてください。",
+  "The session changed. Enter the command again.":
+    "セッションが変更されました。コマンドを再度入力してください。",
+  "The session changed. Open /tree again.":
+    "セッションが変更されました。/tree を再度開いてください。",
+  "The session or draft changed. Open /tree again.":
+    "セッションまたは下書きが変更されました。/tree を再度開いてください。",
   "The current task finished before the instruction could be queued. Send it again.":
     "指示をキューに追加する前に現在のタスクが完了しました。もう一度送信してください。",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -777,7 +776,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "音声認識が Chrome によってブロックされています。",
   "Voice recognition stopped unexpectedly.": "音声認識が予期せず停止しました。",
   "Wait for a page condition.": "ページの条件を待機します。",
-  "Wait for conversation initialization": "会話の初期化が完了するまでお待ちください",
+  "Wait for session initialization": "セッションの初期化が完了するまでお待ちください",
   "Wait for page condition": "ページの条件を待機",
   "Wait for the current operation to finish before sending":
     "現在の操作が完了してから送信してください",

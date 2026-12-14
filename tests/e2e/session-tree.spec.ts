@@ -635,12 +635,14 @@ test("rechecks newer drafts, attachments, and session changes before accepting a
     await page.locator("#pasted-images button").click()
 
     await openTree(page)
-    // A session change can arrive from another UI event while this modal is open.
+    // Simulate a concurrent session change: the modal blocks real header clicks.
     await page.locator("#new-session").evaluate((button) => (button as HTMLButtonElement).click())
     await expect(page.locator("#sessions")).not.toHaveValue(before.record.id)
     const replacement = await saved(page)
     await row(page, "assistant", "Original answer").click()
-    await expect(page.locator("#session-tree-error")).toContainText("conversation changed")
+    await expect(page.locator("#session-tree-error")).toHaveText(
+      "The session changed. Open /tree again.",
+    )
     expect(await saved(page)).toEqual(replacement)
     await expect(page.locator("#transcript .message")).toHaveCount(0)
     await dialog(page).press("Escape")
@@ -754,6 +756,7 @@ test("pending navigation blocks duplicate selection and cancellation and retains
       .toBe(true)
     await expect(dialog(page)).toHaveAttribute("aria-busy", "true")
     await expect(page.locator("#session-tree-cancel")).toBeDisabled()
+    await expect(page.locator("#session-actions-trigger")).toBeDisabled()
     await expect(page.locator("#new-session")).toBeDisabled()
     await expect(page.locator("#send")).toBeDisabled()
     await expect(page.locator("#transcript")).toContainText("Original answer")
@@ -766,6 +769,7 @@ test("pending navigation blocks duplicate selection and cancellation and retains
     await setModalDraft(page, "Typed while the tree write was pending")
     await page.evaluate(() => (window as unknown as ProbeWindow).treePutGate?.release())
     await expect(dialog(page)).not.toBeVisible()
+    await expect(page.locator("#session-actions-trigger")).toBeEnabled()
     await expect(page.locator("#send")).toBeEnabled()
     await expect(page.locator("#prompt")).toHaveValue("Typed while the tree write was pending")
     await expect(page.locator("#error")).toContainText("newer draft and attachments were retained")
@@ -803,6 +807,9 @@ test("tree keyboard navigation and hostile plain-text labels fit 320px at font 2
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" })
       await openTree(page)
+      await expect(dialog(page)).toHaveAccessibleName("Session tree")
+      await expect(dialog(page).getByRole("tree")).toHaveAccessibleName("Session branches")
+      await expect(root(page)).toContainText("Start of session")
       const current = row(page, "assistant", "Deep answer 11")
       await expect(current).toBeFocused()
       await expect(current).toHaveAttribute("aria-current", "location")

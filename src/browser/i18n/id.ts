@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "Tindakan sesi",
   "Manage sessions": "Kelola sesi",
+  Session: "Sesi",
   Sessions: "Sesi",
+  "Session branches": "Cabang sesi",
+  "Session name": "Nama sesi",
+  "Session preview": "Pratinjau sesi",
+  "Session tree": "Pohon sesi",
   "Search title or domain": "Cari berdasarkan judul atau domain",
   "All statuses": "Semua status",
   Current: "Sesi saat ini",
@@ -17,16 +23,16 @@ export default {
   Resume: "Lanjutkan",
   Fork: "Buat salinan",
   "Delete “{title}” with all its branches and stored images?":
-    "Hapus “{title}” beserta semua cabang dan gambar yang tersimpan dalam percakapan ini?",
+    "Hapus “{title}” beserta semua cabang dan gambar yang tersimpan dalam sesi ini?",
   "No messages yet": "Belum ada pesan",
   "No text": "Tidak ada teks",
   "No reply yet": "Belum ada balasan",
   "Preview unavailable": "Pratinjau tidak tersedia",
   "No matching sessions": "Tidak ada sesi yang cocok",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "Buka “Sesi” dari panel samping untuk mengelola percakapan.",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "Tindakan pada sesi gagal. Periksa percakapan, draf, dan panel lain yang terbuka.",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "Hanya baca. Di panel samping, pilih {menu} → {action}.",
+  "Session action failed. Check the session, draft and other open panels.":
+    "Tindakan pada sesi gagal. Periksa sesi, draf, dan panel lain yang terbuka.",
   "Fork of {title}": "Salinan {title}",
   Close: "Tutup",
   "Session forked": "Salinan sesi dibuat",
@@ -155,7 +161,7 @@ export default {
   "Authentication is unavailable. Try again.": "Autentikasi tidak tersedia. Coba lagi.",
   "Available tools": "Alat yang tersedia",
   Back: "Kembali",
-  "Back to conversation": "Kembali ke percakapan",
+  "Back to session": "Kembali ke sesi",
   Balanced: "Seimbang",
   "Bearer token (optional)": "Token Bearer (opsional)",
   "Bookmark access is required for this read": "Akses bookmark diperlukan untuk pembacaan ini",
@@ -207,8 +213,8 @@ export default {
     "Pilih lama persetujuan untuk tindakan dan target yang sama akan diingat.",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "Pilih font dan ukuran teks untuk seluruh antarmuka. Pratinjau perubahan sebelum menyimpan.",
-  "Choose the provider and model for this session and new conversations.":
-    "Pilih penyedia dan model untuk sesi ini dan percakapan baru.",
+  "Choose the provider and model for this session and new sessions.":
+    "Pilih penyedia dan model untuk sesi ini dan sesi baru.",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome memblokir akses mikrofon. Buka pengaturan mikrofon Chrome, hapus Pi Browser Agent dari daftar Tidak diizinkan, lalu kembali ke sini dan coba lagi.",
   "Chrome could not export the annotated screenshot":
@@ -217,7 +223,7 @@ export default {
     "Chrome tidak menemukan mikrofon. Hubungkan atau aktifkan mikrofon, lalu coba lagi.",
   "Chrome did not export a PNG annotation": "Chrome tidak mengekspor anotasi PNG",
   Clear: "Hapus",
-  "Clear all conversation data": "Hapus semua data percakapan",
+  "Clear all session data": "Hapus semua data sesi",
   "Clear headings": "Judul yang jelas",
   "Clear remembered approvals": "Hapus persetujuan yang diingat",
   "Clear the unsent draft before changing branches":
@@ -233,8 +239,8 @@ export default {
     other: "Daftar perintah terbuka. {count} perintah tersedia.",
   },
   Commands: "Perintah",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "Perintah tidak dapat diantrekan. Gunakan Kirim saat percakapan tidak aktif.",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "Perintah tidak dapat diantrekan. Gunakan Kirim saat sesi tidak aktif.",
   "Composer image limits changed while attachments were loading":
     "Batas gambar kotak pesan berubah saat lampiran dimuat",
   "Configure provider": "Konfigurasi penyedia",
@@ -252,12 +258,6 @@ export default {
     "Hubungkan alat jarak jauh yang kompatibel dengan browser.",
   Continue: "Lanjutkan",
   Convenient: "Praktis",
-  Conversation: "Percakapan",
-  "Conversation branches": "Cabang percakapan",
-  "Conversation name": "Nama percakapan",
-  "Conversation preview": "Pratinjau percakapan",
-  "Conversation tree": "Pohon percakapan",
-  Conversations: "Percakapan",
   Copied: "Disalin",
   "Copy all": "Salin semua",
   "Copy code": "Salin kode",
@@ -286,13 +286,12 @@ export default {
     "Halaman saat ini: {page} — tidak dapat dibaca atau dioperasikan",
   "Current page: {page} — not used": "Halaman saat ini: {page} — tidak digunakan",
   "Current position": "Posisi saat ini",
-  "Delete conversation": "Hapus percakapan",
-  "Delete every saved conversation and image?": "Hapus semua percakapan dan gambar tersimpan?",
+  "Delete session": "Hapus sesi",
+  "Delete every saved session and image?": "Hapus semua sesi dan gambar tersimpan?",
   "Delete selected skill": "Hapus keterampilan yang dipilih",
   "Delete selected skill?": "Hapus keterampilan yang dipilih?",
   "Delete skill": "Hapus keterampilan",
-  "Delete this conversation and its stored images?":
-    "Hapus percakapan ini beserta gambar tersimpannya?",
+  "Delete this session and its stored images?": "Hapus sesi ini beserta gambar tersimpannya?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "Peringatan dependensi menggunakan heuristik dan tidak dapat mendeteksi semua kebutuhan skrip atau berkas pendukung. Tinjau keterampilan sebelum mengaktifkannya.",
   Disable: "Nonaktifkan",
@@ -425,11 +424,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "Nama: {name}\n\nDeskripsi: {description}\n\nIsi:\n{body}",
   Navigate: "Navigasi",
-  "Navigate conversation branches": "Jelajahi cabang percakapan",
+  "Navigate session branches": "Jelajahi cabang sesi",
   "Navigate from {source} to {destination}?": "Beralih dari {source} ke {destination}?",
   "Navigate the current page.": "Navigasikan halaman saat ini.",
   "Never reuse approvals.": "Jangan pernah gunakan kembali persetujuan.",
-  "New conversation": "Percakapan baru",
   "New server": "Server baru",
   "New session": "Sesi baru",
   "No active page": "Tidak ada halaman aktif",
@@ -548,7 +546,7 @@ export default {
     "Hapus “{name}”? Token tersimpannya akan dihapus.",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "Hapus “{name}”? Token tersimpannya akan dihapus. Perubahan yang belum disimpan akan dibuang.",
-  "Rename conversation": "Ganti nama percakapan",
+  "Rename session": "Ganti nama sesi",
   "Rename the current session": "Ganti nama sesi saat ini",
   "Replace or remove the invalid MCP token explicitly":
     "Ganti atau hapus token MCP yang tidak valid secara eksplisit",
@@ -563,7 +561,7 @@ export default {
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md harus berukuran paling banyak {bytes} byte.",
   "Sample content only. Nothing is sent or saved.":
     "Hanya konten contoh. Tidak ada yang dikirim atau disimpan.",
-  "Sample conversation": "Contoh percakapan",
+  "Sample session": "Contoh sesi",
   "Sans serif": "Sans serif",
   "Save disconnected": "Simpan tanpa koneksi",
   "Save general settings": "Simpan pengaturan umum",
@@ -577,7 +575,7 @@ export default {
   "Saved MCP servers": "Server MCP tersimpan",
   "Saved MCP token storage is invalid; no records were changed":
     "Penyimpanan token MCP tersimpan tidak valid; tidak ada rekaman yang diubah",
-  "Saved conversations:": "Percakapan tersimpan:",
+  "Saved sessions:": "Sesi tersimpan:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "Disimpan tanpa koneksi. Pilih Uji dan aktifkan agar alat tersedia untuk proses baru.",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -674,7 +672,7 @@ export default {
   "Slash commands": "Perintah garis miring",
   "Slash commands must use a single line.": "Perintah garis miring harus menggunakan satu baris.",
   "Start a new session": "Mulai sesi baru",
-  "Start of conversation": "Awal percakapan",
+  "Start of session": "Awal sesi",
   "Start voice input": "Mulai masukan suara",
   Stop: "Hentikan",
   "Stop voice input": "Hentikan masukan suara",
@@ -697,11 +695,9 @@ export default {
   "Text input": "Masukan teks",
   "The annotated screenshot must use 3 MB or less":
     "Tangkapan layar beranotasi harus berukuran 3 MB atau kurang",
-  "The conversation changed. Enter the command again.":
-    "Percakapan berubah. Masukkan perintah lagi.",
-  "The conversation changed. Open /tree again.": "Percakapan berubah. Buka /tree lagi.",
-  "The conversation or draft changed. Open /tree again.":
-    "Percakapan atau draf berubah. Buka /tree lagi.",
+  "The session changed. Enter the command again.": "Sesi berubah. Masukkan perintah lagi.",
+  "The session changed. Open /tree again.": "Sesi berubah. Buka /tree lagi.",
+  "The session or draft changed. Open /tree again.": "Sesi atau draf berubah. Buka /tree lagi.",
   "The current task finished before the instruction could be queued. Send it again.":
     "Tugas saat ini selesai sebelum instruksi dapat diantrekan. Kirim kembali.",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -784,7 +780,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "Pengenalan suara diblokir oleh Chrome.",
   "Voice recognition stopped unexpectedly.": "Pengenalan suara berhenti secara tak terduga.",
   "Wait for a page condition.": "Tunggu kondisi halaman.",
-  "Wait for conversation initialization": "Tunggu inisialisasi percakapan",
+  "Wait for session initialization": "Tunggu inisialisasi sesi",
   "Wait for page condition": "Tunggu kondisi halaman",
   "Wait for the current operation to finish before sending":
     "Tunggu operasi saat ini selesai sebelum mengirim",

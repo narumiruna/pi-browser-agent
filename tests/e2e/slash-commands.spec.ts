@@ -185,8 +185,13 @@ test("retains canceled and empty rename drafts and uses the existing name dialog
   try {
     const network = await probeLocalDispatch(harness)
     const original = await harness.controller.locator("#session-trigger-label").textContent()
-    harness.controller.once("dialog", (dialog) => dialog.dismiss())
+    let prompt = ""
+    harness.controller.once("dialog", (dialog) => {
+      prompt = dialog.message()
+      return dialog.dismiss()
+    })
     await send(harness.controller, "/name")
+    await expect.poll(() => prompt).toBe("Session name")
     await expect(harness.controller.locator("#send")).toBeEnabled()
     await expect(harness.controller.locator("#prompt")).toHaveValue("/name")
     await expect(harness.controller.locator("#session-trigger-label")).toHaveText(original ?? "")
@@ -659,6 +664,7 @@ test("serializes duplicate commands and preserves edits while Settings awaits ta
         harness.controller.evaluate(() => (window as unknown as ProbeWindow).commandGate?.entered),
       )
       .toBe(true)
+    await expect(harness.controller.locator("#session-actions-trigger")).toBeDisabled()
     await expect(harness.controller.locator("#new-session")).toBeDisabled()
     await expect(harness.controller.locator("#session-trigger")).toBeDisabled()
     // The normal Send control is disabled. A second keyboard submission must also be guarded.
@@ -670,6 +676,7 @@ test("serializes duplicate commands and preserves edits while Settings awaits ta
     await releaseCommandGate(harness.controller)
     const settings = await opened
     await expect(settings).toHaveTitle("Settings · Pi Browser Agent")
+    await expect(harness.controller.locator("#session-actions-trigger")).toBeEnabled()
     await expect(harness.controller.locator("#send")).toBeEnabled()
     await expect(harness.controller.locator("#prompt")).toHaveValue(
       "New draft typed while the command waits",

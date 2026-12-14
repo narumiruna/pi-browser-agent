@@ -71,7 +71,7 @@ Review each call before confirming. Arguments go to the configured server; tool 
 
 Open **Settings → Skills**. Choose a UTF-8 file named `SKILL.md`, or enter a public GitHub repository and select **Find GitHub skills**. Review the source before importing. Enable the skill, then ask for it by name in chat.
 
-Skills provide untrusted task guidance, not permission to act. Enabled metadata and requested skill text can reach the model. Disabling or deleting a skill does not erase earlier conversations. See [browser skills](docs/skills.md).
+Skills provide untrusted task guidance, not permission to act. Enabled metadata and requested skill text can reach the model. Disabling or deleting a skill does not erase earlier sessions. See [browser skills](docs/skills.md).
 
 ## Browser safety
 
@@ -101,11 +101,13 @@ During a run, use **Add instruction** to steer the response or the clock control
 
 ### Manage saved sessions
 
-Open the session picker in the Side Panel and select **Manage sessions**. A full tab opens with the most recently updated sessions first. Search by title or recorded hostname, filter by status, or group by domain. [Domain labels](docs/permissions-and-storage.md#session-domain-labels) can be missing, especially for older sessions.
+Select the session title in the Side Panel to switch between **Recent sessions**. Open **Session actions** beside the title to start, rename, or delete a session. You can also start a session with `/new`. **Delete session** and **Clear all session data** require confirmation. Before clearing all session data, close any other Side Panels or extension tabs that own sessions.
 
-Hover over a row or focus its title for about 300 ms to preview the last exchange as plain text. Click the title or press Enter on it to open the preview in a dialog. Press Escape to dismiss the preview. Previewing does not switch conversations or contact a provider.
+Select **Session actions → Manage sessions** to open a full tab with the most recently updated sessions first. Search by title or recorded hostname, filter by status, or group by domain. [Domain labels](docs/permissions-and-storage.md#session-domain-labels) can be missing, especially for older sessions.
 
-1. **Resume** opens the saved conversation in the Side Panel without sending a message.
+Hover over a row or focus its title for about 300 ms to preview the last exchange as plain text. Click the title or press Enter on it to open the preview in a dialog. Press Escape to dismiss the preview. Previewing does not switch sessions or contact a provider.
+
+1. **Resume** opens the saved session in the Side Panel without sending a message.
 2. **Fork** saves a separate copy of the active branch without switching sessions. Incomplete tool calls prevent a fork.
 3. **Tree** lets you inspect branches before choosing where to continue. Selecting a user message restores it as an unsent draft.
 4. **Delete** asks for confirmation, then removes all local branches and images in that session. Delete independent forks separately.
@@ -116,13 +118,11 @@ Finish or clear unsent drafts before switching sessions. Keep the original Side 
 
 Type `/` at the start of the composer to show commands. Use Arrow keys to select, then Tab or Enter to insert the command. Pointer selection also inserts it. Select **Send**, or press Enter again, to execute. Escape closes the command list before it stops a running response. Shift+Enter still inserts a line break.
 
-Use a single line with no attachments while the conversation is idle. For `/login`, enter credentials in the dialogs, never in the command. To send literal slash-prefixed text to the model, start with `//`. Paths such as `/tmp/file` remain ordinary prompts.
+Use a single line with no attachments while the session is idle. For `/login`, enter credentials in the dialogs, never in the command. To send literal slash-prefixed text to the model, start with `//`. Paths such as `/tmp/file` remain ordinary prompts.
 
-**Conversation branches:** Use `/tree` to edit a previous user message or continue after a completed response. Select **Start of conversation** for an empty path. Review the draft before sending. Switching branches does not undo browser actions. Saved element descriptions are not live references.
+**Session branches:** Use `/tree` to edit a previous user message or continue after a completed response. Select **Start of session** for an empty path. Review the draft before sending. Switching branches does not undo browser actions. Saved element descriptions are not live references.
 
 Large sessions can exceed the storage limit when branch metadata is added. Keep a copy of complete session records before downgrading.
-
-Close other conversation Side Panels or extension tabs before clearing all conversations. An open conversation blocks the clear so it cannot restore deleted data.
 
 ## Development
 

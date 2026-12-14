@@ -38,7 +38,7 @@ export class SessionTreeDialog {
     this.cancel = dialog.querySelector<HTMLButtonElement>("[data-tree-cancel]")
     list.setAttribute("role", "tree")
     this.labelsList = !list.hasAttribute("aria-label") && !list.hasAttribute("aria-labelledby")
-    if (this.labelsList) list.setAttribute("aria-label", t("Conversation tree"))
+    if (this.labelsList) list.setAttribute("aria-label", t("Session tree"))
     this.cancel?.addEventListener("click", () => this.close())
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault()
@@ -62,7 +62,7 @@ export class SessionTreeDialog {
   open(items: readonly SessionTreeItem[], activeLeafId: string | null): void {
     if (this.pending || this.isOpen) return
     const { dialog, list } = this.options
-    if (this.labelsList) list.setAttribute("aria-label", t("Conversation tree"))
+    if (this.labelsList) list.setAttribute("aria-label", t("Session tree"))
     const activeElement = dialog.ownerDocument.activeElement
     this.invokingElement =
       activeElement instanceof (dialog.ownerDocument.defaultView?.HTMLElement ?? HTMLElement) &&
@@ -79,7 +79,7 @@ export class SessionTreeDialog {
         parentId: null,
         depth: -1,
         role: "root",
-        label: t("Start of conversation"),
+        label: t("Start of session"),
         selectable: true,
         active: activeLeafId === null,
         onActivePath: true,

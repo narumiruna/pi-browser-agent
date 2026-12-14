@@ -170,6 +170,9 @@ test("English overrides a Chinese browser; language drafts save, discard, reopen
     await reopened.locator("#language").selectOption("ja")
     await saveAndClose(reopened)
     await expectLocale(harness.controller, "ja")
+    await expect(harness.controller.locator("#session-actions-trigger")).toHaveAccessibleName(
+      "セッションの操作",
+    )
     await expectLocale(microphone, "ja")
     await expect(harness.controller.locator("#prompt")).toBeFocused()
     await expect(harness.controller.locator("#prompt")).toHaveValue(
@@ -602,6 +605,16 @@ for (const locale of locales) {
       await expect(harness.controller.locator("#voice-input")).toHaveAccessibleName(/\S/)
       await expectNoPageOverflow(harness.controller)
       await capture(harness.controller, info, `${locale}-conversation`)
+      const actions = harness.controller.locator("#session-actions-trigger")
+      await expect(actions).toHaveAccessibleName(/\S/)
+      if (locale !== "en") await expect(actions).not.toHaveAccessibleName("Session actions")
+      if (locale === "ja") {
+        await actions.click()
+        const menu = harness.controller.locator("#session-actions-menu")
+        await expect(menu.locator("#new-session")).toHaveAccessibleName("新しいセッション")
+        await expect(menu.locator("#rename-session")).toHaveAccessibleName("セッションの名前を変更")
+        await actions.click()
+      }
       const settings = await openView(harness, "settings")
       await appearance(settings)
       await expectLocale(settings, locale)
@@ -660,6 +673,14 @@ for (const locale of ["de", "ru", "zh-TW", "th", "hi"] as const) {
           await expectControlsReachable(page.locator(".composer"))
           await expectNoPageOverflow(page)
           await capture(page, info, "conversation")
+          const actions = page.locator("#session-actions-trigger")
+          await actions.click()
+          const menu = page.locator("#session-actions-menu")
+          await expect(menu).toBeInViewport({ ratio: 1 })
+          await expectControlsReachable(menu)
+          await expectNoPageOverflow(page)
+          await capture(page, info, "session-actions")
+          await actions.click()
           await page.locator("#account-menu-trigger").click()
           await page.locator("#login").click()
           const methodDialog = page.locator("#auth-method-dialog")

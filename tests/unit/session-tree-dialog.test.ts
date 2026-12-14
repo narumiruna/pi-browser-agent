@@ -59,7 +59,7 @@ function setup(
     <textarea id="composer"></textarea>
     <button id="trigger" type="button">Tree</button>
     <dialog id="session-tree-dialog" aria-labelledby="heading">
-      <h2 id="heading">Conversation tree</h2>
+      <h2 id="heading">Session tree</h2>
       <p>Previously performed browser actions are not undone.</p>
       <div id="session-tree-list"></div>
       <p id="session-tree-error" role="alert"></p>
@@ -138,20 +138,18 @@ describe("SessionTreeDialog", () => {
   test("localizes fixed wrappers without translating historical excerpts or node identities", () => {
     setLanguagePreference("ja")
     const { controller, row, list } = setup()
-    const historical = items.map((item) => ({ ...item, label: "Start of conversation" }))
+    const historical = items.map((item) => ({ ...item, label: "Start of session" }))
     controller.open(historical, "result")
-    expect(list.getAttribute("aria-label")).toBe(t("Conversation tree"))
-    expect(row(0).querySelector(".session-tree-label")?.textContent).toBe(
-      t("Start of conversation"),
-    )
-    expect(row(1).querySelector(".session-tree-label")?.textContent).toBe("Start of conversation")
+    expect(list.getAttribute("aria-label")).toBe(t("Session tree"))
+    expect(row(0).querySelector(".session-tree-label")?.textContent).toBe(t("Start of session"))
+    expect(row(1).querySelector(".session-tree-label")?.textContent).toBe("Start of session")
     expect(row(1).querySelector(".session-tree-role")?.textContent).toBe(t("User"))
     expect(row(1).querySelector(".session-tree-role")?.textContent).not.toBe("User")
     expect(row(2).textContent).toContain(t("Unavailable boundary"))
     expect(row(3).textContent).toContain(t("Current position"))
     expect(row(3).dataset.role).toBe("toolResult")
     expect(row(3).dataset.nodeId).toBe("result")
-    expect(historical.every((item) => item.label === "Start of conversation")).toBe(true)
+    expect(historical.every((item) => item.label === "Start of session")).toBe(true)
     controller.setError(new Error("Browser diagnostic Bearer secret"))
     expect(list.ownerDocument.querySelector("#session-tree-error")?.textContent).toBe(
       "Browser diagnostic Bearer [REDACTED]",
@@ -163,7 +161,7 @@ describe("SessionTreeDialog", () => {
     controller.open(items, "result")
     expect(controller.isOpen).toBe(true)
     expect(list.getAttribute("role")).toBe("tree")
-    expect(list.getAttribute("aria-label")).toBe("Conversation tree")
+    expect(list.getAttribute("aria-label")).toBe("Session tree")
     expect(rows()).toHaveLength(5)
     expect(rows().map((element) => element.getAttribute("aria-level"))).toEqual([
       "1",
@@ -179,7 +177,7 @@ describe("SessionTreeDialog", () => {
       null,
       null,
     ])
-    expect(row(0).textContent).toContain("Start of conversation")
+    expect(row(0).textContent).toContain("Start of session")
     expect(row(1).textContent).toContain("User")
     expect(row(2).textContent).toContain("Assistant")
     expect(row(2).textContent).toContain("Unavailable boundary")

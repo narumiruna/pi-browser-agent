@@ -3,7 +3,7 @@ import { t } from "../i18n/index.js"
 export const SLASH_COMMANDS = [
   { name: "new", description: "Start a new session", acceptsArgument: false },
   { name: "resume", description: "Choose a saved session", acceptsArgument: false },
-  { name: "tree", description: "Navigate conversation branches", acceptsArgument: false },
+  { name: "tree", description: "Navigate session branches", acceptsArgument: false },
   { name: "name", description: "Rename the current session", acceptsArgument: true },
   { name: "settings", description: "Open settings", acceptsArgument: false },
   { name: "login", description: "Sign in to a model provider", acceptsArgument: false },

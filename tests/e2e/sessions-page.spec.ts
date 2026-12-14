@@ -48,8 +48,8 @@ const image = {
   data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nL8AAAAASUVORK5CYII=",
 }
 const model = { provider: "openai-codex", id: "gpt-5.6-terra", thinkingLevel: "medium" as const }
-const disconnected = "Open Sessions from the Side Panel to manage conversations."
-const refused = "Session action failed. Check the conversation, draft and other open panels."
+const disconnected = "Read-only. In the Side Panel, select Session actions → Manage sessions."
+const refused = "Session action failed. Check the session, draft and other open panels."
 
 function user(content: string): AgentMessage {
   return { role: "user", content, timestamp: 1 }
@@ -210,10 +210,9 @@ function action(page: Page, id: string, name: "resume" | "fork" | "tree" | "dele
 
 async function launch(panel: Page) {
   await panel.bringToFront()
-  await panel.locator("#session-trigger").click()
-  await expect(panel.locator("#session-options #manage-sessions")).toHaveCount(0)
+  await panel.getByRole("button", { name: "Session actions" }).click()
   const tab = panel.context().waitForEvent("page")
-  await panel.getByRole("button", { name: "Manage sessions" }).click()
+  await panel.locator("#manage-sessions").click()
   const page = await tab
   await expect(page).toHaveURL(`${panel.url()}?view=sessions`)
   return page
@@ -233,6 +232,93 @@ async function expectReturn(panel: Page, id: string) {
     .poll(() => panel.evaluate(async () => (await chrome.tabs.getCurrent())?.active))
     .toBe(true)
 }
+
+test("Session actions is separate from recent sessions and closes without changing the draft", async ({
+  harness: { controller: panel },
+}) => {
+  const trigger = panel.getByRole("button", { name: "Session actions" })
+  const menu = panel.locator("#session-actions-menu")
+  const recent = panel.locator("#session-trigger")
+  const account = panel.locator("#account-menu-trigger")
+  const prompt = panel.locator("#prompt")
+  await prompt.fill("Unsent draft")
+  const before = await snapshot(panel)
+  await recent.click()
+  await expect(panel.locator("#session-menu #manage-sessions")).toHaveCount(0)
+  await trigger.click()
+  await expect(panel.locator("#session-menu")).toBeHidden()
+  await expect(trigger).toHaveAttribute("aria-expanded", "true")
+  await expect(menu.locator("button")).toHaveText([
+    "New session",
+    "Manage sessions",
+    "Rename session",
+    "Delete session",
+    "Clear all session data",
+  ])
+  await panel.keyboard.press("Shift+Tab")
+  await expect(menu).toBeHidden()
+  await expect(recent).toBeFocused()
+  await trigger.click()
+  await account.click()
+  await expect(menu).toBeHidden()
+  await trigger.press("Enter")
+  await expect(panel.locator(".account-menu")).toBeHidden()
+  await expect(menu.locator("#new-session")).toBeFocused()
+  await panel.keyboard.press("End")
+  await expect(menu.locator("#clear-sessions")).toBeFocused()
+  await panel.keyboard.press("Home")
+  await expect(menu.locator("#new-session")).toBeFocused()
+  await panel.keyboard.press("Tab")
+  await expect(menu).toBeHidden()
+  await expect(account).toBeFocused()
+  await trigger.press("ArrowUp")
+  await expect(menu.locator("#clear-sessions")).toBeFocused()
+  await panel.keyboard.press("Escape")
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  await expect(prompt).toHaveValue("Unsent draft")
+  expect(await snapshot(panel)).toEqual(before)
+})
+
+test("Session actions keeps rename, delete and clear confirmations separate", async ({
+  harness: { controller: panel },
+}) => {
+  const trigger = panel.locator("#session-actions-trigger")
+  const selected = panel.locator("#sessions")
+  const initial = await selected.inputValue()
+  const respond = async (id: string, message: string, response?: string) => {
+    await trigger.click()
+    const pending = panel.waitForEvent("dialog")
+    const click = panel.locator(`#session-actions-menu #${id}`).click()
+    const dialog = await pending
+    if (response === undefined) await dialog.dismiss()
+    else await dialog.accept(response)
+    await click
+    expect(dialog.message()).toBe(message)
+    await expect(trigger).toBeFocused()
+    await expect(panel.locator("#session-actions-menu")).toBeHidden()
+  }
+  await respond("rename-session", "Session name", "Keep me")
+  await expect(panel.locator("#session-trigger-label")).toHaveText("Keep me")
+  await trigger.click()
+  await panel.locator("#new-session").click()
+  await expect(selected).not.toHaveValue(initial)
+  const active = await selected.inputValue()
+  const remove = "Delete this session and its stored images?"
+  const clear = "Delete every saved session and image?"
+  const before = await snapshot(panel)
+  await respond("delete-session", remove)
+  await respond("clear-sessions", clear)
+  expect(await snapshot(panel)).toEqual(before)
+  await respond("delete-session", remove, "")
+  await expect(selected).not.toHaveValue(active)
+  await expect(selected.locator(`option[value="${initial}"]`)).toHaveText("Keep me")
+  const replacement = await selected.inputValue()
+  await respond("clear-sessions", clear, "")
+  await expect(selected).not.toHaveValue(replacement)
+  await expect(selected.locator("option")).toHaveCount(1)
+  expect((await records(panel)).map(({ id }) => id)).toEqual([await selected.inputValue()])
+})
 
 test("both owners receive an early manager port but only the creating owner acknowledges it", async ({
   harness,
@@ -343,14 +429,19 @@ test("keyboard launch and a touch preview respect the saved Traditional Chinese 
   const source = record("專案筆記", 2)
   await records(controller, source)
   const before = await snapshot(controller)
-  await controller.locator("#session-trigger").press("ArrowDown")
-  await controller.keyboard.press("Tab")
-  const button = controller.getByRole("button", { name: "管理工作階段" })
+  const actions = controller.getByRole("button", { name: "工作階段操作" })
+  await actions.press("ArrowDown")
+  await expect(controller.locator("#new-session")).toBeFocused()
+  await controller.keyboard.press("ArrowDown")
+  const button = controller.locator("#manage-sessions")
+  await expect(button).toHaveAccessibleName("管理工作階段")
   await expect(button).toBeFocused()
   await button.press("Escape")
-  await expect(controller.locator("#session-trigger")).toBeFocused()
+  await expect(actions).toBeFocused()
+  await actions.press("Space")
+  await expect(controller.locator("#new-session")).toBeFocused()
   await controller.keyboard.press("ArrowDown")
-  await controller.keyboard.press("Tab")
+  await expect(button).toBeFocused()
   const tab = context.waitForEvent("page")
   await controller.keyboard.press("Enter")
   const page = await tab
@@ -369,7 +460,7 @@ test("keyboard launch and a touch preview respect the saved Traditional Chinese 
     touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
   })
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
-  const preview = page.getByRole("dialog", { name: "對話預覽" })
+  const preview = page.getByRole("dialog", { name: "工作階段預覽" })
   await expect(preview).toContainText("Reply: 專案筆記")
   await preview.getByRole("button", { name: "關閉" }).click()
   await expect(preview).toBeHidden()
@@ -566,7 +657,7 @@ test("keyboard previews and click dialogs stay within 320px at large text in bot
   await page.evaluate(() => document.documentElement.style.setProperty("--app-font-size", "24px"))
   const trigger = title(page, hostile.id)
   const card = page.locator("#session-preview")
-  const dialog = page.getByRole("dialog", { name: "Conversation preview" })
+  const dialog = page.getByRole("dialog", { name: "Session preview" })
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" })
     await row(page, hostile.id).evaluate((element) => element.scrollIntoView({ block: "end" }))
@@ -588,7 +679,7 @@ test("keyboard previews and click dialogs stay within 320px at large text in bot
     await page.keyboard.press("Escape")
     await expect(dialog).toBeHidden()
     await expect(trigger).toBeFocused()
-    for (const name of ["Resume", "Fork", "Conversation tree", "Delete conversation"]) {
+    for (const name of ["Resume", "Fork", "Session tree", "Delete session"]) {
       await page.keyboard.press("Tab")
       const control = row(page, hostile.id).getByRole("button", { name, exact: true })
       await expect(control).toBeFocused()

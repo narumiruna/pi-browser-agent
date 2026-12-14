@@ -392,7 +392,7 @@ describe("initializeConversationPage slash-command routing", () => {
       ?.click()
     await vi.waitFor(() =>
       expect(ui.element<HTMLElement>("session-tree-error").textContent).toContain(
-        "conversation changed",
+        "session changed",
       ),
     )
     expect(ui.runtime.navigateTree).not.toHaveBeenCalled()
@@ -440,7 +440,7 @@ describe("initializeConversationPage slash-command routing", () => {
     ]) {
       submit()
       expect(ui.error.textContent).toBe(
-        "Commands cannot be queued. Use Send when the conversation is idle.",
+        "Commands cannot be queued. Use Send when the session is idle.",
       )
       expect(ui.input.value).toBe("/new")
     }
@@ -568,7 +568,7 @@ describe("initializeConversationPage slash-command routing", () => {
     vi.stubGlobal("prompt", prompt)
     ui.send("/name")
     await ui.idle()
-    expect(prompt).toHaveBeenCalledWith("Conversation name", "Current session")
+    expect(prompt).toHaveBeenCalledWith("Session name", "Current session")
     expect(ui.input.value).toBe("/name")
     expect(ui.runtime.renameSession).not.toHaveBeenCalled()
     ui.expectNoRun()

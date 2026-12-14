@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "सत्र की कार्रवाइयाँ",
   "Manage sessions": "सत्र प्रबंधित करें",
+  Session: "सत्र",
   Sessions: "सत्र",
+  "Session branches": "सत्र की शाखाएँ",
+  "Session name": "सत्र का नाम",
+  "Session preview": "सत्र का पूर्वावलोकन",
+  "Session tree": "सत्र का वृक्ष",
   "Search title or domain": "शीर्षक या डोमेन से खोजें",
   "All statuses": "सभी स्थितियाँ",
   Current: "वर्तमान",
@@ -23,10 +29,10 @@ export default {
   "No reply yet": "अभी कोई जवाब नहीं मिला",
   "Preview unavailable": "पूर्वावलोकन उपलब्ध नहीं है",
   "No matching sessions": "कोई मेल खाता सत्र नहीं मिला",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "बातचीत प्रबंधित करने के लिए साइड पैनल से “सत्र” खोलें।",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "सत्र पर कार्रवाई नहीं हो सकी। बातचीत, ड्राफ़्ट और अन्य खुले पैनल जाँचें।",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "केवल पढ़ने के लिए। साइड पैनल में {menu} → {action} चुनें।",
+  "Session action failed. Check the session, draft and other open panels.":
+    "सत्र पर कार्रवाई नहीं हो सकी। सत्र, ड्राफ़्ट और अन्य खुले पैनल जाँचें।",
   "Fork of {title}": "{title} की कॉपी",
   Close: "बंद करें",
   "Session forked": "सत्र की कॉपी बनाई गई",
@@ -153,7 +159,7 @@ export default {
   "Authentication is unavailable. Try again.": "प्रमाणीकरण उपलब्ध नहीं है। फिर कोशिश करें।",
   "Available tools": "उपलब्ध टूल",
   Back: "वापस",
-  "Back to conversation": "बातचीत पर वापस जाएँ",
+  "Back to session": "सत्र में वापस जाएँ",
   Balanced: "संतुलित",
   "Bearer token (optional)": "Bearer टोकन (वैकल्पिक)",
   "Bookmark access is required for this read": "इसे पढ़ने के लिए बुकमार्क की पहुँच चाहिए",
@@ -204,8 +210,8 @@ export default {
     "चुनें कि उसी कार्रवाई और लक्ष्य की स्वीकृति कितने समय तक याद रखनी है।",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "पूरे इंटरफ़ेस का फ़ॉन्ट और टेक्स्ट का आकार चुनें। सहेजने से पहले बदलावों का पूर्वावलोकन देखें।",
-  "Choose the provider and model for this session and new conversations.":
-    "इस सत्र और नई बातचीत के लिए प्रदाता और मॉडल चुनें।",
+  "Choose the provider and model for this session and new sessions.":
+    "इस सत्र और नए सत्रों के लिए प्रदाता और मॉडल चुनें।",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome ने माइक्रोफ़ोन की पहुँच रोक दी। Chrome की माइक्रोफ़ोन सेटिंग खोलें, अनुमति नहीं है सूची से Pi Browser Agent हटाएँ, फिर यहाँ लौटकर दोबारा कोशिश करें।",
   "Chrome could not export the annotated screenshot":
@@ -214,7 +220,7 @@ export default {
     "Chrome को माइक्रोफ़ोन नहीं मिला। माइक्रोफ़ोन जोड़ें या चालू करें, फिर कोशिश करें।",
   "Chrome did not export a PNG annotation": "Chrome ने टिप्पणी को PNG में निर्यात नहीं किया",
   Clear: "साफ़ करें",
-  "Clear all conversation data": "बातचीत का सारा डेटा मिटाएँ",
+  "Clear all session data": "सभी सत्रों का डेटा मिटाएँ",
   "Clear headings": "स्पष्ट शीर्षक",
   "Clear remembered approvals": "याद रखी गई स्वीकृतियाँ मिटाएँ",
   "Clear the unsent draft before changing branches": "शाखा बदलने से पहले न भेजा गया ड्राफ़्ट साफ़ करें",
@@ -230,8 +236,8 @@ export default {
     other: "कमांड सूची खुली है। {count} कमांड उपलब्ध हैं।",
   },
   Commands: "कमांड",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "कमांड कतार में नहीं रखी जा सकतीं। बातचीत निष्क्रिय होने पर भेजें का उपयोग करें।",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "कमांड कतार में नहीं रखी जा सकतीं। सत्र निष्क्रिय होने पर भेजें का उपयोग करें।",
   "Composer image limits changed while attachments were loading":
     "संलग्नक लोड होते समय संदेश संपादक की चित्र सीमाएँ बदल गईं",
   "Configure provider": "प्रदाता कॉन्फ़िगर करें",
@@ -247,12 +253,6 @@ export default {
   "Connect browser-compatible remote tools.": "ब्राउज़र के साथ संगत रिमोट टूल जोड़ें।",
   Continue: "जारी रखें",
   Convenient: "सुविधाजनक",
-  Conversation: "बातचीत",
-  "Conversation branches": "बातचीत की शाखाएँ",
-  "Conversation name": "बातचीत का नाम",
-  "Conversation preview": "बातचीत का पूर्वावलोकन",
-  "Conversation tree": "बातचीत का वृक्ष",
-  Conversations: "बातचीत",
   Copied: "कॉपी किया गया",
   "Copy all": "सब कॉपी करें",
   "Copy code": "कोड कॉपी करें",
@@ -281,12 +281,12 @@ export default {
     "मौजूदा पेज: {page} — पढ़ना या कार्रवाई करना संभव नहीं",
   "Current page: {page} — not used": "मौजूदा पेज: {page} — उपयोग नहीं किया गया",
   "Current position": "मौजूदा स्थान",
-  "Delete conversation": "बातचीत मिटाएँ",
-  "Delete every saved conversation and image?": "हर सहेजी गई बातचीत और चित्र मिटाएँ?",
+  "Delete session": "सत्र मिटाएँ",
+  "Delete every saved session and image?": "सहेजे गए सभी सत्र और चित्र मिटाएँ?",
   "Delete selected skill": "चुना हुआ कौशल मिटाएँ",
   "Delete selected skill?": "चुना हुआ कौशल मिटाएँ?",
   "Delete skill": "कौशल मिटाएँ",
-  "Delete this conversation and its stored images?": "यह बातचीत और इसके सहेजे गए चित्र मिटाएँ?",
+  "Delete this session and its stored images?": "यह सत्र और इसके सहेजे गए चित्र मिटाएँ?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "निर्भरता की चेतावनियाँ अनुमान आधारित जाँच का उपयोग करती हैं और हर स्क्रिप्ट या सहायक फ़ाइल की आवश्यकता नहीं पहचान सकतीं। कौशल चालू करने से पहले उसकी समीक्षा करें।",
   Disable: "बंद करें",
@@ -414,11 +414,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "नाम: {name}\n\nविवरण: {description}\n\nमुख्य सामग्री:\n{body}",
   Navigate: "नेविगेट करें",
-  "Navigate conversation branches": "बातचीत की शाखाओं में जाएँ",
+  "Navigate session branches": "सत्र की शाखाओं में जाएँ",
   "Navigate from {source} to {destination}?": "{source} से {destination} पर जाएँ?",
   "Navigate the current page.": "मौजूदा पेज पर नेविगेट करें।",
   "Never reuse approvals.": "स्वीकृतियों का कभी दोबारा उपयोग न करें।",
-  "New conversation": "नई बातचीत",
   "New server": "नया सर्वर",
   "New session": "नया सत्र",
   "No active page": "कोई सक्रिय पेज नहीं है",
@@ -533,7 +532,7 @@ export default {
     "“{name}” हटाएँ? इसका सहेजा गया टोकन मिट जाएगा।",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "“{name}” हटाएँ? इसका सहेजा गया टोकन मिट जाएगा। बिना सहेजे बदलाव छोड़ दिए जाएँगे।",
-  "Rename conversation": "बातचीत का नाम बदलें",
+  "Rename session": "सत्र का नाम बदलें",
   "Rename the current session": "मौजूदा सत्र का नाम बदलें",
   "Replace or remove the invalid MCP token explicitly": "अमान्य MCP टोकन को स्पष्ट रूप से बदलें या हटाएँ",
   "Replace selected skill": "चुना हुआ कौशल बदलें",
@@ -546,7 +545,7 @@ export default {
   "SKILL.md file": "SKILL.md फ़ाइल",
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md अधिकतम {bytes} बाइट की होनी चाहिए।",
   "Sample content only. Nothing is sent or saved.": "केवल नमूना सामग्री। कुछ भी भेजा या सहेजा नहीं जाता।",
-  "Sample conversation": "नमूना बातचीत",
+  "Sample session": "नमूना सत्र",
   "Sans serif": "बिना सेरिफ़ वाला फ़ॉन्ट",
   "Save disconnected": "बिना कनेक्शन सहेजें",
   "Save general settings": "सामान्य सेटिंग सहेजें",
@@ -560,7 +559,7 @@ export default {
   "Saved MCP servers": "सहेजे गए MCP सर्वर",
   "Saved MCP token storage is invalid; no records were changed":
     "सहेजे गए MCP टोकन का भंडारण अमान्य है; कोई रिकॉर्ड नहीं बदला गया",
-  "Saved conversations:": "सहेजी गई बातचीत:",
+  "Saved sessions:": "सहेजे गए सत्र:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "बिना कनेक्शन सहेजा गया। नए रन के लिए टूल उपलब्ध करने के लिए जाँचें और चालू करें चुनें।",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -655,7 +654,7 @@ export default {
   "Slash commands": "स्लैश कमांड",
   "Slash commands must use a single line.": "स्लैश कमांड एक ही पंक्ति में होनी चाहिए।",
   "Start a new session": "नया सत्र शुरू करें",
-  "Start of conversation": "बातचीत की शुरुआत",
+  "Start of session": "सत्र की शुरुआत",
   "Start voice input": "वॉइस इनपुट शुरू करें",
   Stop: "रोकें",
   "Stop voice input": "वॉइस इनपुट रोकें",
@@ -677,9 +676,9 @@ export default {
   "Testing saved endpoint…": "सहेजा गया एंडपॉइंट जाँचा जा रहा है…",
   "Text input": "टेक्स्ट इनपुट",
   "The annotated screenshot must use 3 MB or less": "टिप्पणी वाला स्क्रीनशॉट 3 MB या कम होना चाहिए",
-  "The conversation changed. Enter the command again.": "बातचीत बदल गई। कमांड फिर दर्ज करें।",
-  "The conversation changed. Open /tree again.": "बातचीत बदल गई। /tree फिर खोलें।",
-  "The conversation or draft changed. Open /tree again.": "बातचीत या ड्राफ़्ट बदल गया। /tree फिर खोलें।",
+  "The session changed. Enter the command again.": "सत्र बदल गया। कमांड फिर दर्ज करें।",
+  "The session changed. Open /tree again.": "सत्र बदल गया। /tree फिर खोलें।",
+  "The session or draft changed. Open /tree again.": "सत्र या ड्राफ़्ट बदल गया। /tree फिर खोलें।",
   "The current task finished before the instruction could be queued. Send it again.":
     "निर्देश कतार में रखे जाने से पहले मौजूदा कार्य पूरा हो गया। इसे फिर भेजें।",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -760,7 +759,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "Chrome ने वॉइस पहचान रोक रखी है।",
   "Voice recognition stopped unexpectedly.": "वॉइस पहचान अचानक रुक गई।",
   "Wait for a page condition.": "पेज की किसी शर्त का इंतज़ार करें।",
-  "Wait for conversation initialization": "बातचीत शुरू होने का इंतज़ार करें",
+  "Wait for session initialization": "सत्र शुरू होने का इंतज़ार करें",
   "Wait for page condition": "पेज की शर्त का इंतज़ार करें",
   "Wait for the current operation to finish before sending":
     "भेजने से पहले मौजूदा कार्रवाई पूरी होने का इंतज़ार करें",

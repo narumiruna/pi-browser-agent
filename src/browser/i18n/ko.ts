@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "세션 작업",
   "Manage sessions": "세션 관리",
+  Session: "세션",
   Sessions: "세션",
+  "Session branches": "세션 분기",
+  "Session name": "세션 이름",
+  "Session preview": "세션 미리보기",
+  "Session tree": "세션 트리",
   "Search title or domain": "제목 또는 도메인으로 검색",
   "All statuses": "모든 상태",
   Current: "현재 세션",
@@ -14,19 +20,19 @@ export default {
   Created: "생성일",
   "Last updated": "마지막 업데이트",
   Actions: "작업",
-  Resume: "이어서 대화하기",
+  Resume: "세션 재개",
   Fork: "사본 만들기",
   "Delete “{title}” with all its branches and stored images?":
-    "‘{title}’ 대화와 해당 대화의 모든 분기 및 저장된 이미지를 삭제할까요?",
+    "‘{title}’ 세션과 해당 세션의 모든 분기 및 저장된 이미지를 삭제할까요?",
   "No messages yet": "아직 메시지가 없습니다",
   "No text": "텍스트 없음",
   "No reply yet": "아직 답변이 없습니다",
   "Preview unavailable": "미리보기를 사용할 수 없습니다",
   "No matching sessions": "일치하는 세션이 없습니다",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "대화를 관리하려면 측면 패널에서 ‘세션’을 여세요.",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "세션 작업에 실패했습니다. 대화와 초안, 열려 있는 다른 패널을 확인하세요.",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "읽기 전용입니다. 측면 패널에서 {menu} → {action} 순으로 선택하세요.",
+  "Session action failed. Check the session, draft and other open panels.":
+    "세션 작업에 실패했습니다. 세션과 초안, 열려 있는 다른 패널을 확인하세요.",
   "Fork of {title}": "{title} 사본",
   Close: "닫기",
   "Session forked": "세션 사본을 만들었습니다",
@@ -154,7 +160,7 @@ export default {
   "Authentication is unavailable. Try again.": "인증을 사용할 수 없습니다. 다시 시도하세요.",
   "Available tools": "사용 가능한 도구",
   Back: "뒤로",
-  "Back to conversation": "대화로 돌아가기",
+  "Back to session": "세션으로 돌아가기",
   Balanced: "균형",
   "Bearer token (optional)": "Bearer 토큰(선택 사항)",
   "Bookmark access is required for this read": "이 읽기 작업에는 북마크 액세스 권한이 필요합니다",
@@ -205,8 +211,8 @@ export default {
     "동일한 동작과 대상에 대한 승인을 기억할 기간을 선택하세요.",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "인터페이스 전체에 사용할 글꼴과 글자 크기를 선택하세요. 저장하기 전에 변경 사항을 미리 볼 수 있습니다.",
-  "Choose the provider and model for this session and new conversations.":
-    "이 세션과 새 대화에서 사용할 제공업체와 모델을 선택하세요.",
+  "Choose the provider and model for this session and new sessions.":
+    "이 세션과 새 세션에서 사용할 제공업체와 모델을 선택하세요.",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome이 마이크 액세스를 차단했습니다. Chrome 마이크 설정을 열고 '허용되지 않음'에서 Pi Browser Agent를 삭제한 다음 여기로 돌아와 다시 시도하세요.",
   "Chrome could not export the annotated screenshot":
@@ -215,7 +221,7 @@ export default {
     "Chrome이 마이크를 찾지 못했습니다. 마이크를 연결하거나 활성화한 후 다시 시도하세요.",
   "Chrome did not export a PNG annotation": "Chrome이 주석을 PNG로 내보내지 못했습니다",
   Clear: "지우기",
-  "Clear all conversation data": "모든 대화 데이터 지우기",
+  "Clear all session data": "모든 세션 데이터 지우기",
   "Clear headings": "명확한 제목",
   "Clear remembered approvals": "기억된 승인 지우기",
   "Clear the unsent draft before changing branches":
@@ -231,8 +237,8 @@ export default {
     other: "명령 목록이 열렸습니다. 명령 {count}개를 사용할 수 있습니다.",
   },
   Commands: "명령",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "명령은 대기열에 추가할 수 없습니다. 대화가 유휴 상태일 때 '보내기'를 사용하세요.",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "명령은 대기열에 추가할 수 없습니다. 세션이 유휴 상태일 때 '보내기'를 사용하세요.",
   "Composer image limits changed while attachments were loading":
     "첨부 파일을 불러오는 동안 입력창의 이미지 제한이 변경되었습니다",
   "Configure provider": "제공업체 설정",
@@ -249,12 +255,6 @@ export default {
   "Connect browser-compatible remote tools.": "브라우저와 호환되는 원격 도구에 연결합니다.",
   Continue: "계속",
   Convenient: "편의",
-  Conversation: "대화",
-  "Conversation branches": "대화 분기",
-  "Conversation name": "대화 이름",
-  "Conversation preview": "대화 미리보기",
-  "Conversation tree": "대화 트리",
-  Conversations: "대화",
   Copied: "복사됨",
   "Copy all": "모두 복사",
   "Copy code": "코드 복사",
@@ -283,12 +283,12 @@ export default {
   "Current page: {page} — cannot read or operate": "현재 페이지: {page} — 읽기 또는 조작 불가",
   "Current page: {page} — not used": "현재 페이지: {page} — 사용 안 함",
   "Current position": "현재 위치",
-  "Delete conversation": "대화 삭제",
-  "Delete every saved conversation and image?": "저장된 모든 대화와 이미지를 삭제할까요?",
+  "Delete session": "세션 삭제",
+  "Delete every saved session and image?": "저장된 모든 세션과 이미지를 삭제할까요?",
   "Delete selected skill": "선택한 스킬 삭제",
   "Delete selected skill?": "선택한 스킬을 삭제할까요?",
   "Delete skill": "스킬 삭제",
-  "Delete this conversation and its stored images?": "이 대화와 저장된 이미지를 삭제할까요?",
+  "Delete this session and its stored images?": "이 세션과 저장된 이미지를 삭제할까요?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "종속성 경고는 휴리스틱을 사용하므로 필요한 스크립트나 보조 파일을 모두 감지할 수는 없습니다. 활성화하기 전에 스킬을 검토하세요.",
   Disable: "비활성화",
@@ -418,11 +418,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "이름: {name}\n\n설명: {description}\n\n본문:\n{body}",
   Navigate: "이동",
-  "Navigate conversation branches": "대화 분기 탐색",
+  "Navigate session branches": "세션 분기 탐색",
   "Navigate from {source} to {destination}?": "{source}에서 {destination}(으)로 이동할까요?",
   "Navigate the current page.": "현재 페이지에서 이동합니다.",
   "Never reuse approvals.": "승인을 재사용하지 않습니다.",
-  "New conversation": "새 대화",
   "New server": "새 서버",
   "New session": "새 세션",
   "No active page": "활성 페이지 없음",
@@ -536,7 +535,7 @@ export default {
     "'{name}'을(를) 삭제할까요? 저장된 토큰도 삭제됩니다.",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "'{name}'을(를) 삭제할까요? 저장된 토큰도 삭제됩니다. 저장되지 않은 변경 사항은 버립니다.",
-  "Rename conversation": "대화 이름 변경",
+  "Rename session": "세션 이름 변경",
   "Rename the current session": "현재 세션 이름 변경",
   "Replace or remove the invalid MCP token explicitly":
     "유효하지 않은 MCP 토큰을 명시적으로 교체하거나 삭제하세요",
@@ -551,7 +550,7 @@ export default {
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md는 {bytes}바이트 이하여야 합니다.",
   "Sample content only. Nothing is sent or saved.":
     "예제 내용입니다. 아무것도 전송하거나 저장하지 않습니다.",
-  "Sample conversation": "예제 대화",
+  "Sample session": "예제 세션",
   "Sans serif": "산세리프",
   "Save disconnected": "연결 해제 상태로 저장",
   "Save general settings": "일반 설정 저장",
@@ -566,7 +565,7 @@ export default {
   "Saved MCP servers": "저장된 MCP 서버",
   "Saved MCP token storage is invalid; no records were changed":
     "저장된 MCP 토큰 저장소가 유효하지 않습니다. 어떤 레코드도 변경하지 않았습니다",
-  "Saved conversations:": "저장된 대화:",
+  "Saved sessions:": "저장된 세션:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "연결 해제 상태로 저장되었습니다. 새 실행에서 도구를 사용하려면 '테스트 및 활성화'를 선택하세요.",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -664,7 +663,7 @@ export default {
   "Slash commands": "슬래시 명령",
   "Slash commands must use a single line.": "슬래시 명령은 한 줄로 입력해야 합니다.",
   "Start a new session": "새 세션 시작",
-  "Start of conversation": "대화 시작 지점",
+  "Start of session": "세션 시작 지점",
   "Start voice input": "음성 입력 시작",
   Stop: "중지",
   "Stop voice input": "음성 입력 중지",
@@ -686,11 +685,10 @@ export default {
   "Testing saved endpoint…": "저장된 엔드포인트 테스트 중…",
   "Text input": "텍스트 입력",
   "The annotated screenshot must use 3 MB or less": "주석이 달린 스크린샷은 3 MB 이하여야 합니다",
-  "The conversation changed. Enter the command again.":
-    "대화가 변경되었습니다. 명령을 다시 입력하세요.",
-  "The conversation changed. Open /tree again.": "대화가 변경되었습니다. /tree를 다시 여세요.",
-  "The conversation or draft changed. Open /tree again.":
-    "대화 또는 초안이 변경되었습니다. /tree를 다시 여세요.",
+  "The session changed. Enter the command again.": "세션이 변경되었습니다. 명령을 다시 입력하세요.",
+  "The session changed. Open /tree again.": "세션이 변경되었습니다. /tree를 다시 여세요.",
+  "The session or draft changed. Open /tree again.":
+    "세션 또는 초안이 변경되었습니다. /tree를 다시 여세요.",
   "The current task finished before the instruction could be queued. Send it again.":
     "지침을 대기열에 추가하기 전에 현재 작업이 끝났습니다. 다시 보내 주세요.",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -772,7 +770,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "Chrome이 음성 인식을 차단했습니다.",
   "Voice recognition stopped unexpectedly.": "음성 인식이 예기치 않게 중지되었습니다.",
   "Wait for a page condition.": "페이지 조건을 기다립니다.",
-  "Wait for conversation initialization": "대화 초기화가 완료될 때까지 기다리세요",
+  "Wait for session initialization": "세션 초기화가 완료될 때까지 기다리세요",
   "Wait for page condition": "페이지 조건 기다리기",
   "Wait for the current operation to finish before sending": "현재 작업이 끝난 후 보내세요",
   "Wait for the current operation to finish before using a command":

@@ -1,8 +1,14 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Session actions": "Sitzungsaktionen",
   "Manage sessions": "Sitzungen verwalten",
+  Session: "Sitzung",
   Sessions: "Sitzungen",
+  "Session branches": "Sitzungszweige",
+  "Session name": "Name der Sitzung",
+  "Session preview": "Sitzungsvorschau",
+  "Session tree": "Sitzungsbaum",
   "Search title or domain": "Nach Titel oder Domain suchen",
   "All statuses": "Alle Status",
   Current: "Aktuell",
@@ -23,10 +29,10 @@ export default {
   "No reply yet": "Noch keine Antwort",
   "Preview unavailable": "Vorschau nicht verfügbar",
   "No matching sessions": "Keine passenden Sitzungen",
-  "Open Sessions from the Side Panel to manage conversations.":
-    "Öffnen Sie „Sitzungen“ über die Seitenleiste, um Unterhaltungen zu verwalten.",
-  "Session action failed. Check the conversation, draft and other open panels.":
-    "Die Sitzungsaktion ist fehlgeschlagen. Prüfen Sie die Unterhaltung, den Entwurf und die anderen geöffneten Seitenleisten.",
+  "Read-only. In the Side Panel, select {menu} → {action}.":
+    "Schreibgeschützt. Wählen Sie in der Seitenleiste „{menu}“ → „{action}“.",
+  "Session action failed. Check the session, draft and other open panels.":
+    "Die Sitzungsaktion ist fehlgeschlagen. Prüfen Sie die Sitzung, den Entwurf und die anderen geöffneten Seitenleisten.",
   "Fork of {title}": "Kopie von {title}",
   Close: "Schließen",
   "Session forked": "Sitzung dupliziert",
@@ -164,7 +170,7 @@ export default {
     "Die Authentifizierung ist nicht verfügbar. Versuchen Sie es erneut.",
   "Available tools": "Verfügbare Werkzeuge",
   Back: "Zurück",
-  "Back to conversation": "Zurück zur Unterhaltung",
+  "Back to session": "Zurück zur Sitzung",
   Balanced: "Ausgewogen",
   "Bearer token (optional)": "Bearer-Token (optional)",
   "Bookmark access is required for this read":
@@ -218,8 +224,8 @@ export default {
     "Wählen Sie, wie lange eine Genehmigung für dieselbe Aktion und dasselbe Ziel gespeichert wird.",
   "Choose the font and text size used throughout the interface. Preview changes before saving.":
     "Wählen Sie Schriftart und Textgröße für die gesamte Oberfläche. Prüfen Sie die Vorschau vor dem Speichern.",
-  "Choose the provider and model for this session and new conversations.":
-    "Wählen Sie Anbieter und Modell für diese Sitzung und neue Unterhaltungen.",
+  "Choose the provider and model for this session and new sessions.":
+    "Wählen Sie Anbieter und Modell für diese Sitzung und neue Sitzungen.",
   "Chrome blocked microphone access. Open Chrome microphone settings, remove Pi Browser Agent from Not allowed, then return here and try again.":
     "Chrome hat den Mikrofonzugriff blockiert. Öffnen Sie die Mikrofoneinstellungen von Chrome und entfernen Sie Pi Browser Agent aus der Liste der nicht zugelassenen Websites. Kehren Sie dann hierher zurück und versuchen Sie es erneut.",
   "Chrome could not export the annotated screenshot":
@@ -228,7 +234,7 @@ export default {
     "Chrome konnte kein Mikrofon finden. Schließen Sie eines an oder aktivieren Sie es und versuchen Sie es erneut.",
   "Chrome did not export a PNG annotation": "Chrome hat keine PNG-Anmerkung exportiert",
   Clear: "Löschen",
-  "Clear all conversation data": "Alle Unterhaltungsdaten löschen",
+  "Clear all session data": "Alle Sitzungsdaten löschen",
   "Clear headings": "Klare Überschriften",
   "Clear remembered approvals": "Gespeicherte Genehmigungen löschen",
   "Clear the unsent draft before changing branches":
@@ -245,8 +251,8 @@ export default {
     other: "Befehlsliste geöffnet. {count} Befehle verfügbar.",
   },
   Commands: "Befehle",
-  "Commands cannot be queued. Use Send when the conversation is idle.":
-    "Befehle können nicht eingereiht werden. Verwenden Sie Senden, wenn die Unterhaltung inaktiv ist.",
+  "Commands cannot be queued. Use Send when the session is idle.":
+    "Befehle können nicht eingereiht werden. Verwenden Sie Senden, wenn die Sitzung inaktiv ist.",
   "Composer image limits changed while attachments were loading":
     "Die Bildlimits des Eingabefelds wurden während des Ladens der Anhänge geändert",
   "Configure provider": "Anbieter einrichten",
@@ -264,12 +270,6 @@ export default {
   "Connect browser-compatible remote tools.": "Browserkompatible entfernte Werkzeuge verbinden.",
   Continue: "Weiter",
   Convenient: "Komfortabel",
-  Conversation: "Unterhaltung",
-  "Conversation branches": "Unterhaltungszweige",
-  "Conversation name": "Name der Unterhaltung",
-  "Conversation preview": "Unterhaltungsvorschau",
-  "Conversation tree": "Unterhaltungsbaum",
-  Conversations: "Unterhaltungen",
   Copied: "Kopiert",
   "Copy all": "Alles kopieren",
   "Copy code": "Code kopieren",
@@ -299,14 +299,13 @@ export default {
     "Aktuelle Seite: {page} — Lesen und Bedienen nicht möglich",
   "Current page: {page} — not used": "Aktuelle Seite: {page} — nicht verwendet",
   "Current position": "Aktuelle Position",
-  "Delete conversation": "Unterhaltung löschen",
-  "Delete every saved conversation and image?":
-    "Alle gespeicherten Unterhaltungen und Bilder löschen?",
+  "Delete session": "Sitzung löschen",
+  "Delete every saved session and image?": "Alle gespeicherten Sitzungen und Bilder löschen?",
   "Delete selected skill": "Ausgewählte Fähigkeit löschen",
   "Delete selected skill?": "Ausgewählte Fähigkeit löschen?",
   "Delete skill": "Fähigkeit löschen",
-  "Delete this conversation and its stored images?":
-    "Diese Unterhaltung und ihre gespeicherten Bilder löschen?",
+  "Delete this session and its stored images?":
+    "Diese Sitzung und ihre gespeicherten Bilder löschen?",
   "Dependency warnings use heuristics and cannot detect every script or supporting-file requirement. Review the skill before enabling it.":
     "Abhängigkeitswarnungen verwenden Heuristiken und erkennen nicht alle erforderlichen Skripte oder Zusatzdateien. Prüfen Sie die Fähigkeit vor dem Aktivieren.",
   Disable: "Deaktivieren",
@@ -443,11 +442,10 @@ export default {
   "Name: {name}\n\nDescription: {description}\n\nBody:\n{body}":
     "Name: {name}\n\nBeschreibung: {description}\n\nInhalt:\n{body}",
   Navigate: "Navigieren",
-  "Navigate conversation branches": "Unterhaltungszweige durchlaufen",
+  "Navigate session branches": "Sitzungszweige durchlaufen",
   "Navigate from {source} to {destination}?": "Von {source} zu {destination} navigieren?",
   "Navigate the current page.": "Auf der aktuellen Seite navigieren.",
   "Never reuse approvals.": "Genehmigungen nie wiederverwenden.",
-  "New conversation": "Neue Unterhaltung",
   "New server": "Neuer Server",
   "New session": "Neue Sitzung",
   "No active page": "Keine aktive Seite",
@@ -568,7 +566,7 @@ export default {
     "„{name}“ entfernen? Das gespeicherte Token wird gelöscht.",
   "Remove “{name}”? Its stored token will be deleted. Unsaved changes will be discarded.":
     "„{name}“ entfernen? Das gespeicherte Token wird gelöscht. Ungespeicherte Änderungen werden verworfen.",
-  "Rename conversation": "Unterhaltung umbenennen",
+  "Rename session": "Sitzung umbenennen",
   "Rename the current session": "Aktuelle Sitzung umbenennen",
   "Replace or remove the invalid MCP token explicitly":
     "Ersetzen oder entfernen Sie das ungültige MCP-Token ausdrücklich",
@@ -583,7 +581,7 @@ export default {
   "SKILL.md must be at most {bytes} bytes.": "SKILL.md darf höchstens {bytes} Byte groß sein.",
   "Sample content only. Nothing is sent or saved.":
     "Nur Beispielinhalt. Es wird nichts gesendet oder gespeichert.",
-  "Sample conversation": "Beispielunterhaltung",
+  "Sample session": "Beispielsitzung",
   "Sans serif": "Serifenlos",
   "Save disconnected": "Ohne Verbindung speichern",
   "Save general settings": "Allgemeine Einstellungen speichern",
@@ -598,7 +596,7 @@ export default {
   "Saved MCP servers": "Gespeicherte MCP-Server",
   "Saved MCP token storage is invalid; no records were changed":
     "Der Speicher für MCP-Tokens ist ungültig; es wurden keine Datensätze geändert",
-  "Saved conversations:": "Gespeicherte Unterhaltungen:",
+  "Saved sessions:": "Gespeicherte Sitzungen:",
   "Saved disconnected. Select Test and enable to make tools available for new runs.":
     "Ohne Verbindung gespeichert. Wählen Sie Testen und aktivieren, um Werkzeuge für neue Durchläufe bereitzustellen.",
   "Saved skill storage is invalid or exceeds limits; no records were changed":
@@ -700,7 +698,7 @@ export default {
   "Slash commands must use a single line.":
     "Schrägstrichbefehle müssen in einer einzigen Zeile stehen.",
   "Start a new session": "Neue Sitzung starten",
-  "Start of conversation": "Beginn der Unterhaltung",
+  "Start of session": "Beginn der Sitzung",
   "Start voice input": "Spracheingabe starten",
   Stop: "Anhalten",
   "Stop voice input": "Spracheingabe beenden",
@@ -723,12 +721,11 @@ export default {
   "Text input": "Texteingabe",
   "The annotated screenshot must use 3 MB or less":
     "Die annotierte Bildschirmaufnahme darf höchstens 3 MB groß sein",
-  "The conversation changed. Enter the command again.":
-    "Die Unterhaltung wurde geändert. Geben Sie den Befehl erneut ein.",
-  "The conversation changed. Open /tree again.":
-    "Die Unterhaltung wurde geändert. Öffnen Sie /tree erneut.",
-  "The conversation or draft changed. Open /tree again.":
-    "Die Unterhaltung oder der Entwurf wurde geändert. Öffnen Sie /tree erneut.",
+  "The session changed. Enter the command again.":
+    "Die Sitzung wurde geändert. Geben Sie den Befehl erneut ein.",
+  "The session changed. Open /tree again.": "Die Sitzung wurde geändert. Öffnen Sie /tree erneut.",
+  "The session or draft changed. Open /tree again.":
+    "Die Sitzung oder der Entwurf wurde geändert. Öffnen Sie /tree erneut.",
   "The current task finished before the instruction could be queued. Send it again.":
     "Die aktuelle Aufgabe wurde beendet, bevor die Anweisung eingereiht werden konnte. Senden Sie sie erneut.",
   "The eight-server limit is reached. Select a saved server to edit or remove it.":
@@ -815,7 +812,7 @@ export default {
   "Voice recognition is blocked by Chrome.": "Die Spracherkennung wird von Chrome blockiert.",
   "Voice recognition stopped unexpectedly.": "Die Spracherkennung wurde unerwartet beendet.",
   "Wait for a page condition.": "Auf eine Seitenbedingung warten.",
-  "Wait for conversation initialization": "Warten Sie auf die Initialisierung der Unterhaltung",
+  "Wait for session initialization": "Warten Sie auf die Initialisierung der Sitzung",
   "Wait for page condition": "Auf Seitenbedingung warten",
   "Wait for the current operation to finish before sending":
     "Warten Sie vor dem Senden, bis der aktuelle Vorgang abgeschlossen ist",
