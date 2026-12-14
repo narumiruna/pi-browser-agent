@@ -138,6 +138,18 @@ Automated acceptance: [GitHub CI run 39792122881](https://github.com/narumiruna/
 
 Status: manual checks pending. Record Chrome/OS and assistive-technology versions with observed results. Do not infer manual acceptance from headless tests.
 
+## Sessions tab acceptance
+
+Status: pending. Use a separate test profile in stable Chrome and harmless test conversations. Record Chrome and OS versions, input method, and observed results. Check native Side Panel focus and preview timing directly.
+
+1. Leave a draft in the Side Panel. Open the session picker and select **Manage sessions**. Expect a full tab, ungrouped and most recently updated first. Close it and check that the same conversation and draft remain.
+2. Reopen **Manage sessions** and group by domain. Compare an older unlabeled session with sessions that used approved page reads on one and two distinct hosts. Check **No recorded domain**, the hostname, and **Multiple domains**. Search by title and hostname, filter by status, reverse the sort, and collapse a group. Check that the match count includes collapsed rows and the filters remain set when you turn grouping off.
+3. Move quickly across titles, then pause for about 300 ms. Check that only the intended preview appears, rows do not move, and the pointer can enter the preview. Repeat by click and keyboard. Press Escape. Check visible focus, viewport edges, light and dark themes, and 320 px width with large text.
+4. Preview a branched conversation and an unanswered turn. Expect plain text from the active path only, no earlier answer for the unanswered turn, and no images or tool data. Check that browsing makes no network requests, permission prompts, or session writes.
+5. Try **Resume** with the draft present. Verify that no unsent work is lost. Clear the test draft and resume another session. Check that the original panel shows the selected conversation without sending anything. Return to the Sessions tab. Open **Tree**, cancel, then reopen it and select a user message. Only the explicit selection should restore a draft.
+6. **Fork** a branched session. Check that the current conversation does not switch and the new copy has only the active history. Cancel **Delete**, then confirm it for the copy. Check the session picker and reopen the original to verify that its branches and images remain. Delete the current test session and verify that the panel remains usable.
+7. Keep a session open in a second window. Verify that the first panel cannot delete it. Close the opening panel while its Sessions tab remains open. Expect read-only browsing and instructions to reopen from the panel. No action should repeat automatically.
+
 ## Browser-skills acceptance
 
 Stable-Chrome manual acceptance is pending. Automated extension-page coverage in `tests/e2e/skills.spec.ts` uses a temporary production-build copy, mocked Codex responses, and in-memory local file buffers. The focused production-build run passed both cases on headless Google Chrome for Testing 156.0.8078.4. It verifies no provider request before submission, metadata-only initial discovery, model-requested body loading, disabled/deleted loader removal, retained history, explicit stable-ID replacement, validation failures, and session-clear isolation. Native keyboard checks cover Enter import, Space enablement, default Cancel focus, and Enter cancel/confirm. The first run exposed a checkbox-state reset during asynchronous saving; the production fix passed both pointer and keyboard checks. Codex declaration assertions include message-anchored `additional_tools` as well as top-level tools.
@@ -410,6 +422,7 @@ Complete integration-diff review found no remaining material defect. Main's draw
 
 - Select **Remove credential**, then attempt a request.
 - Expected: the request is blocked until login.
+- Complete the [Sessions tab checks](#sessions-tab-acceptance) before clearing test data.
 - Delete one session and then clear all conversations; verify associated image content is no longer listed.
 
 13. **Artifact inspection**

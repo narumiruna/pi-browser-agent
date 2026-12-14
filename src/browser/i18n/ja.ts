@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "セッションを管理",
+  Sessions: "セッション",
+  "Search title or domain": "タイトルまたはドメインで検索",
+  "All statuses": "すべてのステータス",
+  Current: "現在のセッション",
+  Saved: "保存済み",
+  "In use": "使用中",
+  "Group by domain": "ドメイン別にグループ化",
+  "Multiple domains": "複数のドメイン",
+  "No recorded domain": "ドメインの記録なし",
+  Created: "作成日時",
+  "Last updated": "最終更新日時",
+  Actions: "操作",
+  Resume: "再開",
+  Fork: "複製",
+  "Delete “{title}” with all its branches and stored images?":
+    "「{title}」とそのすべての分岐および保存済みの画像を削除しますか？",
+  "No messages yet": "まだメッセージはありません",
+  "No text": "テキストなし",
+  "No reply yet": "まだ返信はありません",
+  "Preview unavailable": "プレビューを表示できません",
+  "No matching sessions": "一致するセッションはありません",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "会話を管理するには、サイドパネルから「セッション」を開いてください。",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "セッションの操作に失敗しました。会話、下書き、開いている他のパネルを確認してください。",
+  "Fork of {title}": "{title} のコピー",
+  Close: "閉じる",
+  "Session forked": "セッションを複製しました",
+  "Session deleted": "セッションを削除しました",
+
   "Reset page pinch zoom before capturing a region":
     "範囲をキャプチャする前にページのピンチズームをリセットしてください",
   "Capture region": "範囲をキャプチャ",

@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "Quản lý phiên",
+  Sessions: "Phiên",
+  "Search title or domain": "Tìm theo tiêu đề hoặc tên miền",
+  "All statuses": "Tất cả trạng thái",
+  Current: "Hiện tại",
+  Saved: "Đã lưu",
+  "In use": "Đang sử dụng",
+  "Group by domain": "Nhóm theo tên miền",
+  "Multiple domains": "Nhiều tên miền",
+  "No recorded domain": "Chưa ghi nhận tên miền",
+  Created: "Ngày tạo",
+  "Last updated": "Cập nhật lần cuối",
+  Actions: "Thao tác",
+  Resume: "Tiếp tục",
+  Fork: "Nhân bản",
+  "Delete “{title}” with all its branches and stored images?":
+    "Xóa “{title}” cùng tất cả các nhánh và hình ảnh đã lưu của cuộc trò chuyện này?",
+  "No messages yet": "Chưa có tin nhắn",
+  "No text": "Không có văn bản",
+  "No reply yet": "Chưa có phản hồi",
+  "Preview unavailable": "Không thể xem trước",
+  "No matching sessions": "Không có phiên phù hợp",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "Mở mục “Phiên” từ bảng điều khiển bên để quản lý các cuộc trò chuyện.",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "Thao tác trên phiên không thành công. Hãy kiểm tra cuộc trò chuyện, bản nháp và các bảng điều khiển khác đang mở.",
+  "Fork of {title}": "Bản sao của {title}",
+  Close: "Đóng",
+  "Session forked": "Đã nhân bản phiên",
+  "Session deleted": "Đã xóa phiên",
+
   "Reset page pinch zoom before capturing a region":
     "Đặt lại mức thu phóng bằng cử chỉ chụm của trang trước khi chụp vùng",
   "Capture region": "Chụp vùng",

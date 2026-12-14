@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "Sessies beheren",
+  Sessions: "Sessies",
+  "Search title or domain": "Zoeken op titel of domein",
+  "All statuses": "Alle statussen",
+  Current: "Huidige sessie",
+  Saved: "Opgeslagen",
+  "In use": "In gebruik",
+  "Group by domain": "Groeperen op domein",
+  "Multiple domains": "Meerdere domeinen",
+  "No recorded domain": "Geen domein vastgelegd",
+  Created: "Gemaakt",
+  "Last updated": "Laatst bijgewerkt",
+  Actions: "Acties",
+  Resume: "Hervatten",
+  Fork: "Dupliceren",
+  "Delete “{title}” with all its branches and stored images?":
+    "‘{title}’ met alle gesprekstakken en opgeslagen afbeeldingen verwijderen?",
+  "No messages yet": "Nog geen berichten",
+  "No text": "Geen tekst",
+  "No reply yet": "Nog geen antwoord",
+  "Preview unavailable": "Voorbeeld niet beschikbaar",
+  "No matching sessions": "Geen overeenkomende sessies",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "Open ‘Sessies’ vanuit het zijpaneel om gesprekken te beheren.",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "De sessieactie is mislukt. Controleer het gesprek, het concept en de andere geopende panelen.",
+  "Fork of {title}": "Kopie van {title}",
+  Close: "Sluiten",
+  "Session forked": "Sessie gedupliceerd",
+  "Session deleted": "Sessie verwijderd",
+
   "Reset page pinch zoom before capturing a region":
     "Stel de knijpzoom van de pagina opnieuw in voordat u een gebied vastlegt",
   "Capture region": "Gebied vastleggen",

@@ -6,6 +6,7 @@ Pi Browser Agent has two trusted roles in Chrome: extension pages manage the age
 flowchart TB
   subgraph Trusted extension pages
     Panel[Side Panel] --> Configuration[BrowserConfiguration]
+    Panel <-->|Session actions and results| Sessions[Sessions tab]
     Settings[Settings tab] --> Configuration
   end
   Configuration --> Auth[Provider authentication]
@@ -14,6 +15,7 @@ flowchart TB
   Settings -->|reviewed import| Skills[Local skills]
   Skills -->|enabled snapshot| Panel
   Panel <--> Store[IndexedDB sessions]
+  Store -->|Read only| Sessions
   Panel --> Models[Selected model provider]
   Panel -->|validated browser requests| Worker[Service worker]
   Worker -->|bounded reads| Bookmarks[Chrome bookmarks]
@@ -38,6 +40,14 @@ General settings, MCP servers and skills have separate drafts and save actions. 
 ### Interface localization
 
 Translate the interface, not action identities, model or worker payloads, provider prompts or arbitrary diagnostics. Relabeling must preserve drafts, focus and transcript state. The worker needs only the context-menu titles, not the full interface catalogs or executable tool declarations. Chrome localizes manifest labels independently. See [locale rules and catalog boundaries](i18n.md).
+
+### Sessions tab
+
+**Manage sessions** opens `?view=sessions` in a full tab. This view does not start an agent, discover providers, claim a session, change the active ID, or consume pending selections. It reads summaries from IndexedDB and loads the selected record for preview or tree inspection without migrating or saving it.
+
+The preview uses the last user turn on the saved active path and the final assistant text after that turn. It never pairs an unanswered prompt with an earlier answer. Discard late reads when the target changes or the preview closes.
+
+Only the conversation that opened the tab handles actions through a [dedicated extension port](security.md#session-management-controls). It coordinates access with the session lease and checks the saved revision before a change. A fork saves the active transcript, including images and paired tool calls and results, with the model settings under a new ID. It copies neither inactive branches nor pending work.
 
 ### Persistent conversation tree
 

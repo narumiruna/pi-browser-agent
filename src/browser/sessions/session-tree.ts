@@ -63,7 +63,7 @@ function isContent(value: unknown, role: string): boolean {
   }
 }
 
-function isMessage(value: unknown): value is AgentMessage {
+export function isSessionMessage(value: unknown): value is AgentMessage {
   if (!isObject(value) || typeof value.timestamp !== "number" || !Number.isFinite(value.timestamp))
     return false
   const role = value.role
@@ -151,7 +151,7 @@ export function validateSessionTree(value: unknown): value is SessionTree {
       !node.id ||
       ids.has(node.id) ||
       (node.parentId !== null && (typeof node.parentId !== "string" || !ids.has(node.parentId))) ||
-      !isMessage(node.message)
+      !isSessionMessage(node.message)
     )
       return false
     ids.add(node.id)
@@ -168,7 +168,7 @@ function assertTree(tree: SessionTree): void {
 
 function withoutBaseline(messages: AgentMessage[]): AgentMessage[] {
   if (messages[0]?.role !== "system") return messages
-  if (!isMessage(messages[0])) throw new Error("Invalid session tree system message")
+  if (!isSessionMessage(messages[0])) throw new Error("Invalid session tree system message")
   return messages.slice(1)
 }
 
@@ -220,7 +220,7 @@ export function syncSessionTree(tree: SessionTree, messages: AgentMessage[]): Se
   const next = structuredClone(tree)
   const ids = new Set(next.nodes.map((node) => node.id))
   for (const message of projection.slice(path.length)) {
-    if (!isMessage(message)) throw new Error("Invalid session tree message")
+    if (!isSessionMessage(message)) throw new Error("Invalid session tree message")
     let id = crypto.randomUUID()
     while (ids.has(id)) id = crypto.randomUUID()
     ids.add(id)

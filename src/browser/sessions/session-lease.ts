@@ -22,6 +22,20 @@ export class SessionLease {
     )
   }
 
+  /** Serialize non-switching operations with claims and clears without releasing our lease. */
+  async withTarget<T>(
+    id: string,
+    operation: (protectedIds: ReadonlySet<string>) => Promise<T>,
+  ): Promise<T> {
+    return this.locks.request(OWNERSHIP_LOCK, { mode: "exclusive" }, async () => {
+      const protectedIds = await this.protectedSessionIds()
+      if (id !== this.current?.id && protectedIds.has(id)) {
+        throw new Error("That session is open in another Side Panel")
+      }
+      return operation(protectedIds)
+    })
+  }
+
   async clearWithReplacement(id: string, clear: () => Promise<void>): Promise<void> {
     await this.locks.request(OWNERSHIP_LOCK, { mode: "exclusive" }, async () => {
       const protectedIds = await this.protectedSessionIds()
@@ -89,11 +103,12 @@ export class SessionLease {
 
   async protectedSessionIds(): Promise<ReadonlySet<string>> {
     const snapshot = await this.locks.query()
+    if (!snapshot.held) throw new Error("Session ownership is unavailable")
     return new Set(
       snapshot.held
-        ?.map((lock) => lock.name)
+        .map((lock) => lock.name)
         .filter((name): name is string => typeof name === "string" && name.startsWith(LOCK_PREFIX))
-        .map((name) => name.slice(LOCK_PREFIX.length)) ?? [],
+        .map((name) => name.slice(LOCK_PREFIX.length)),
     )
   }
 

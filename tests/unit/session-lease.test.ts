@@ -185,6 +185,42 @@ describe("session leases", () => {
     await second.release()
   })
 
+  test("holds the coordination lock across a target mutation without changing either owner's lease", async () => {
+    const locks = new FakeLockManager() as unknown as LockManager
+    const first = new SessionLease(locks)
+    const second = new SessionLease(locks)
+    await first.claim("current")
+    await second.claim("peer")
+    const refused = vi.fn()
+    await expect(first.withTarget("peer", refused)).rejects.toThrow("another Side Panel")
+    expect(refused).not.toHaveBeenCalled()
+    const entered = deferred()
+    const gate = deferred()
+    const order: string[] = []
+    const writing = first.withTarget("inactive", async (protectedIds) => {
+      expect(protectedIds).toEqual(new Set(["current", "peer"]))
+      entered.resolve()
+      await gate.promise
+      order.push("delete")
+    })
+    await entered.promise
+    const claiming = second.claim("inactive", async () => {
+      order.push("read")
+      return false
+    })
+    const clear = second.clearWithReplacement("replacement", refused)
+    gate.resolve()
+    await writing
+    await expect(claiming).resolves.toBe(false)
+    await expect(clear).rejects.toThrow("other Side Panels")
+    expect(order).toEqual(["delete", "read"])
+    expect(refused).not.toHaveBeenCalled()
+    expect(first.sessionId).toBe("current")
+    expect(second.sessionId).toBe("peer")
+    await first.release()
+    await second.release()
+  })
+
   test("rejected or failed preparation keeps the previous session owned", async () => {
     const locks = new FakeLockManager() as unknown as LockManager
     const lease = new SessionLease(locks)

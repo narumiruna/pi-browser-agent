@@ -40,6 +40,13 @@
                 role="listbox"
                 aria-label="Recent sessions"
               ></div>
+              <button type="button" id="manage-sessions" class="menu-item">
+                <svg class="radix-icon" viewBox="0 0 15 15" aria-hidden="true">
+                  <rect x="1.5" y="2.5" width="12" height="10" rx="1" />
+                  <path d="M2 6h11M2 9h11M6 6v6" />
+                </svg>
+                <span>Manage sessions</span>
+              </button>
             </div>
           </div>
           <button
@@ -259,6 +266,10 @@
       <p id="composer-hint">Enter to send · Shift+Enter for a new line</p>
       <p id="error" role="alert"></p>
     </footer>
+
+    <main id="sessions-page" hidden>
+      <p id="sessions-error" role="alert"></p>
+    </main>
 
     <section id="settings-page" class="settings-page" aria-labelledby="settings-title" hidden>
       <div class="settings-layout">

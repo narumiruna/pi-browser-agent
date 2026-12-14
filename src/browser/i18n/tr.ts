@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "Oturumları yönet",
+  Sessions: "Oturumlar",
+  "Search title or domain": "Başlığa veya alan adına göre ara",
+  "All statuses": "Tüm durumlar",
+  Current: "Geçerli oturum",
+  Saved: "Kayıtlı",
+  "In use": "Kullanımda",
+  "Group by domain": "Alan adına göre grupla",
+  "Multiple domains": "Birden fazla alan adı",
+  "No recorded domain": "Kayıtlı alan adı yok",
+  Created: "Oluşturulma tarihi",
+  "Last updated": "Son güncelleme",
+  Actions: "İşlemler",
+  Resume: "Devam et",
+  Fork: "Kopyasını oluştur",
+  "Delete “{title}” with all its branches and stored images?":
+    "“{title}” adlı sohbet tüm dalları ve kayıtlı resimleriyle birlikte silinsin mi?",
+  "No messages yet": "Henüz mesaj yok",
+  "No text": "Metin yok",
+  "No reply yet": "Henüz yanıt yok",
+  "Preview unavailable": "Önizleme kullanılamıyor",
+  "No matching sessions": "Eşleşen oturum yok",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "Sohbetleri yönetmek için yan panelden “Oturumlar” sayfasını açın.",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "Oturum işlemi başarısız oldu. Sohbeti, taslağı ve diğer açık panelleri kontrol edin.",
+  "Fork of {title}": "{title} kopyası",
+  Close: "Kapat",
+  "Session forked": "Oturumun kopyası oluşturuldu",
+  "Session deleted": "Oturum silindi",
+
   "Reset page pinch zoom before capturing a region":
     "Bir bölge yakalamadan önce sayfanın sıkıştırma yakınlaştırmasını sıfırlayın",
   "Capture region": "Bölgeyi yakala",

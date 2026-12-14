@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "Управление сеансами",
+  Sessions: "Сеансы",
+  "Search title or domain": "Поиск по названию или домену",
+  "All statuses": "Все статусы",
+  Current: "Текущий",
+  Saved: "Сохранён",
+  "In use": "Используется",
+  "Group by domain": "Группировать по домену",
+  "Multiple domains": "Несколько доменов",
+  "No recorded domain": "Домен не записан",
+  Created: "Дата создания",
+  "Last updated": "Последнее обновление",
+  Actions: "Действия",
+  Resume: "Продолжить",
+  Fork: "Создать копию",
+  "Delete “{title}” with all its branches and stored images?":
+    "Удалить беседу «{title}» со всеми её ветками и сохранёнными изображениями?",
+  "No messages yet": "Сообщений пока нет",
+  "No text": "Нет текста",
+  "No reply yet": "Ответа пока нет",
+  "Preview unavailable": "Предпросмотр недоступен",
+  "No matching sessions": "Нет подходящих сеансов",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "Чтобы управлять беседами, откройте раздел «Сеансы» на боковой панели.",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "Не удалось выполнить действие с сеансом. Проверьте беседу, черновик и другие открытые панели.",
+  "Fork of {title}": "Копия сеанса «{title}»",
+  Close: "Закрыть",
+  "Session forked": "Копия сеанса создана",
+  "Session deleted": "Сеанс удалён",
+
   "Reset page pinch zoom before capturing a region":
     "Сбросьте масштаб страницы, изменённый жестом, перед захватом области",
   "Capture region": "Снимок области",

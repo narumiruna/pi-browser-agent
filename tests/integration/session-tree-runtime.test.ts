@@ -8,8 +8,17 @@ import { IDBFactory } from "fake-indexeddb"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { BrowserAgentRuntime } from "../../src/browser/agent/runtime.js"
 import { McpManager } from "../../src/browser/mcp/manager.js"
+import {
+  type SessionAction,
+  sessionTreeSnapshot,
+} from "../../src/browser/sessions/session-inspection.js"
 import { SessionLease } from "../../src/browser/sessions/session-lease.js"
-import { createSession, MAX_SESSION_BYTES } from "../../src/browser/sessions/session-store.js"
+import {
+  createSession,
+  MAX_SESSION_BYTES,
+  MAX_SESSIONS,
+  sessionByteLength,
+} from "../../src/browser/sessions/session-store.js"
 import {
   getTreeItems,
   getTreePath,
@@ -167,6 +176,254 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+})
+
+function manage(
+  runtime: BrowserAgentRuntime,
+  action: "fork" | "resume" | "delete",
+  { id, updatedAt }: Pick<SessionAction, "id" | "updatedAt">,
+) {
+  return runtime.manageSession({ action, id, updatedAt }, vi.fn(), vi.fn())
+}
+
+describe("Sessions management", () => {
+  test("records verified content only on acceptance; queueing, typing and preparation failure do not count", async () => {
+    const { runtime } = setup()
+    await runtime.initialize()
+    const stream = immediateStream(runtime)
+    await runtime.submit("https://typed.example.org", "steer", [], [], true)
+    expect(runtime.activeSession.domain).toBeUndefined()
+    const page = "https://user:password@docs.example.org:4321/private?query"
+    const submit = (url: string) =>
+      runtime.submit("Check drawing", "steer", [image], [], true, undefined, url)
+    vi.spyOn(McpManager.prototype, "prepare").mockRejectedValueOnce(new Error("failed setup"))
+    await expect(submit(page)).rejects.toThrow("failed setup")
+    expect(runtime.activeSession.domain).toBeUndefined()
+    await submit(page)
+    expect((await runtime.sessions.inspect(runtime.activeSessionId))?.domain).toBe(
+      "docs.example.org",
+    )
+    expect(JSON.stringify(stream.mock.calls)).not.toContain("docs.example.org")
+    const state = runtime.agent.state as unknown as { isStreaming: boolean }
+    state.isStreaming = true
+    await expect(submit("https://unsent.example.org")).resolves.toBe("steer")
+    state.isStreaming = false
+    expect(runtime.activeSession.domain).toBe("docs.example.org")
+    await submit("https://other.example.org")
+    expect(runtime.activeSession.domain).toBeNull()
+    await runtime.shutdown()
+  })
+
+  test("old run tools cannot label a later session, while live successful reads affect the saved summary", async () => {
+    const { runtime } = setup()
+    await runtime.initialize()
+    Object.assign(chrome, {
+      runtime: {
+        sendMessage: vi.fn(async ({ method }) => ({
+          ok: true,
+          result:
+            method === "app.getState"
+              ? { tabContext: { tabId: 17, url: "https://source.example.org/path", epoch: 1 } }
+              : { text: "https://not-evidence.example.org" },
+        })),
+      },
+    })
+    const read = () =>
+      required(runtime.agent.state.tools.find((tool) => tool.name === "browser_read_page"))
+    const previous = read()
+    await runtime.newSession()
+    const started = deferred()
+    const events = createAssistantMessageEventStream()
+    runtime.agent.streamFunction = () => {
+      started.resolve()
+      return events
+    }
+    const running = runtime.submit("Read the page")
+    await started.promise
+    await expect(manage(runtime, "delete", runtime.activeSession)).rejects.toThrow(
+      "current operation",
+    )
+    await previous.execute("old", {}, undefined)
+    expect(runtime.activeSession.domain).toBeUndefined()
+    await read().execute("current", {}, undefined)
+    events.push({ type: "done", reason: "stop", message: assistant("Response") })
+    events.end()
+    await running
+    expect(await runtime.listSessions()).toContainEqual(
+      expect.objectContaining({ id: runtime.activeSessionId, domain: "source.example.org" }),
+    )
+    await runtime.shutdown()
+  })
+
+  test("fork protects the oldest source at the cap and independent changes survive restart", async () => {
+    const { runtime, locks } = setup()
+    await runtime.initialize()
+    const current = runtime.activeSessionId
+    const source = {
+      ...createSession("gpt-5.6-terra", "openai-codex", "high"),
+      title: "Original",
+      domain: "docs.example.org",
+      updatedAt: 1,
+      messages: [user("Original"), assistant("Response")],
+    }
+    await runtime.sessions.put(source)
+    for (let index = 2; index < MAX_SESSIONS; index++) {
+      await runtime.sessions.put({
+        ...createSession("gpt-5.6-terra", "openai-codex"),
+        updatedAt: index,
+      })
+    }
+    const stream = immediateStream(runtime)
+    await manage(runtime, "fork", source)
+    expect(runtime.activeSessionId).toBe(current)
+    expect(await runtime.listSessions()).toHaveLength(MAX_SESSIONS)
+    const copy = required(
+      (await runtime.listSessions()).find((item) => item.title === "Fork of Original"),
+    )
+    expect(copy.id).not.toBe(source.id)
+    expect(await runtime.sessions.inspect(copy.id)).toMatchObject({
+      messages: source.messages,
+      domain: source.domain,
+      model: source.model,
+    })
+    await manage(runtime, "resume", copy)
+    expect(stream).not.toHaveBeenCalled()
+    await runtime.submit("Continue separately")
+    expect(await runtime.sessions.inspect(source.id)).toEqual(source)
+    await manage(runtime, "delete", source)
+    expect(runtime.activeSessionId).toBe(copy.id)
+    await runtime.shutdown()
+    const reopened = setup(locks).runtime
+    await reopened.initialize()
+    expect(reopened.activeSessionId).toBe(copy.id)
+    expect(JSON.stringify(history(reopened))).toContain("Continue separately")
+    expect(await reopened.sessions.inspect(source.id)).toBeUndefined()
+    await reopened.shutdown()
+  })
+
+  test("incomplete tool calls and oversize forks are rejected without compacting or switching", async () => {
+    const { runtime } = setup()
+    await runtime.initialize()
+    const owner = runtime.activeSessionId
+    const call: AssistantMessage = {
+      ...assistant(""),
+      stopReason: "toolUse",
+      content: [{ type: "toolCall", id: "pending", name: "browser_click", arguments: {} }],
+    }
+    const source = createSession("gpt-5.6-terra", "openai-codex")
+    source.messages = [user("Request"), call]
+    await runtime.sessions.put(source)
+    await expect(manage(runtime, "fork", source)).rejects.toThrow("incomplete")
+    const large = { role: "user" as const, content: "", timestamp: 1 }
+    source.messages = [large]
+    large.content = "x".repeat(MAX_SESSION_BYTES - sessionByteLength(source))
+    await runtime.sessions.put(source)
+    await expect(manage(runtime, "fork", source)).rejects.toThrow("limit")
+    expect(await runtime.sessions.inspect(source.id)).toEqual(source)
+    expect(await runtime.listSessions()).toHaveLength(2)
+    expect(runtime.activeSessionId).toBe(owner)
+    await runtime.shutdown()
+  })
+
+  test("another owner's session cannot be claimed, deleted or forked", async () => {
+    const { runtime, locks } = setup()
+    await runtime.initialize()
+    const peer = setup(locks).runtime
+    await peer.initialize()
+    const target = peer.activeSession
+    for (const action of ["delete", "fork", "resume"] as const)
+      await expect(manage(runtime, action, target)).rejects.toThrow("another Side Panel")
+    await expect(runtime.deleteSession(target.id)).rejects.toThrow("another Side Panel")
+    expect(await runtime.sessions.inspect(target.id)).toEqual(target)
+    await peer.shutdown()
+    await runtime.shutdown()
+  })
+
+  test("revalidates the draft, model, snapshot and write before replacing the active lease", async () => {
+    const { runtime, lease } = setup()
+    await runtime.initialize()
+    const current = runtime.activeSessionId
+    const saved = {
+      ...createSession("gpt-5.6-terra", "openai-codex"),
+      messages: [user("Draft"), assistant("Response")],
+    }
+    const { digest } = await sessionTreeSnapshot(saved)
+    const action: SessionAction = {
+      action: "tree",
+      id: saved.id,
+      updatedAt: saved.updatedAt,
+      target: { node: 0, digest },
+    }
+    const select = () => runtime.manageSession(action, vi.fn(), vi.fn())
+    await runtime.sessions.put({ ...saved, model: { ...saved.model, id: "unavailable" } })
+    await expect(select()).rejects.toThrow("unavailable")
+    await runtime.sessions.put({ ...saved, messages: [user("Changed")] })
+    await expect(select()).rejects.toThrow("changed")
+    await runtime.sessions.put(saved)
+    const guard = vi
+      .fn()
+      .mockImplementationOnce(() => {})
+      .mockImplementationOnce(() => {
+        throw new Error("New draft")
+      })
+    await expect(runtime.manageSession(action, guard, vi.fn())).rejects.toThrow("New draft")
+    vi.spyOn(runtime.sessions, "put").mockRejectedValueOnce(new Error("Write failed"))
+    await expect(select()).rejects.toThrow("Write failed")
+    expect(await lease.protectedSessionIds()).toEqual(new Set([current]))
+    expect(await runtime.sessions.inspect(saved.id)).toEqual(saved)
+    expect(runtime.activeSessionId).toBe(current)
+    await runtime.shutdown()
+  })
+
+  test("a startup preference failure does not hide a committed branch or its draft", async () => {
+    const { runtime, warnings } = setup()
+    await runtime.initialize()
+    const source = { ...createSession("gpt-5.6-terra", "openai-codex"), messages: [user("Draft")] }
+    const { digest } = await sessionTreeSnapshot(source)
+    await runtime.sessions.put(source)
+    const prepare = vi.fn()
+    vi.mocked(chrome.storage.local.set).mockRejectedValueOnce(new Error("Preference failed"))
+    await runtime.manageSession(
+      {
+        action: "tree",
+        id: source.id,
+        updatedAt: source.updatedAt,
+        target: { node: 0, digest },
+      },
+      vi.fn(),
+      prepare,
+    )
+    expect(prepare).toHaveBeenCalledWith({ text: "Draft", images: [] })
+    expect(runtime.activeSessionId).toBe(source.id)
+    expect((await runtime.sessions.inspect(source.id))?.tree?.activeLeafId).toBeNull()
+    expect(warnings).toEqual([expect.stringContaining("Preference failed")])
+    await runtime.shutdown()
+  })
+
+  test("does not fork stale history when a delayed save and shutdown race the request", async () => {
+    const { runtime, lease } = setup()
+    await runtime.initialize()
+    const before = runtime.activeSession
+    const gate = deferred()
+    const entered = deferred()
+    const put = runtime.sessions.put.bind(runtime.sessions)
+    vi.spyOn(runtime.sessions, "put").mockImplementationOnce(async (record, ids) => {
+      entered.resolve()
+      await gate.promise
+      await put(record, ids)
+    })
+    const saving = seed(runtime, [user("Still saving")])
+    await entered.promise
+    const result = expect(manage(runtime, "fork", before)).rejects.toThrow("changed")
+    const shuttingDown = runtime.shutdown()
+    gate.resolve()
+    await Promise.all([saving, result, shuttingDown])
+    expect(lease.sessionId).toBeUndefined()
+    expect(await runtime.listSessions()).toHaveLength(1)
+    expect((await runtime.sessions.inspect(before.id))?.messages).toContainEqual(
+      user("Still saving"),
+    )
+  })
 })
 
 describe("session tree runtime integration", () => {

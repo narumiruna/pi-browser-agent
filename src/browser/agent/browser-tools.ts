@@ -24,7 +24,10 @@ export type ConfirmationHandler = (
   presentation?: ConfirmationPresentation,
 ) => Promise<boolean>
 
-async function currentTabContext(): Promise<TabContext> {
+async function currentTabContext(pageEnabled: () => boolean): Promise<TabContext> {
+  if (!pageEnabled()) {
+    throw new RuntimeError("PERMISSION_DENIED", "This turn does not use page context")
+  }
   const state = await sendRuntimeRequest("app.getState")
   if (
     typeof state !== "object" ||
@@ -32,11 +35,20 @@ async function currentTabContext(): Promise<TabContext> {
     Array.isArray(state) ||
     typeof state.tabContext !== "object" ||
     state.tabContext === null ||
-    Array.isArray(state.tabContext)
+    Array.isArray(state.tabContext) ||
+    typeof state.tabContext.tabId !== "number" ||
+    !Number.isSafeInteger(state.tabContext.tabId) ||
+    state.tabContext.tabId < 0 ||
+    typeof state.tabContext.epoch !== "number" ||
+    !Number.isSafeInteger(state.tabContext.epoch) ||
+    state.tabContext.epoch < 0 ||
+    typeof state.tabContext.url !== "string" ||
+    classifyPage(state.tabContext.url).kind !== "web"
   ) {
     throw new RuntimeError("TAB_NOT_BOUND", "Open an HTTP or HTTPS page before using browser tools")
   }
-  return state.tabContext as unknown as TabContext
+  const { tabId, epoch, url } = state.tabContext
+  return { tabId, epoch, url }
 }
 
 function approvalScope(
@@ -126,13 +138,8 @@ async function requestTool(
   params: JsonObject,
   signal: AbortSignal | undefined,
   confirm: ConfirmationHandler,
-  pageEnabled: () => boolean,
-  tabBound = true,
+  tabContext: TabContext | undefined,
 ): Promise<JsonValue> {
-  if (tabBound && !pageEnabled()) {
-    throw new RuntimeError("PERMISSION_DENIED", "This turn does not use page context")
-  }
-  const tabContext = tabBound ? await currentTabContext() : undefined
   const options = tabContext ? { signal, tabContext } : { signal }
   try {
     return await sendRuntimeRequest(method, params, options)
@@ -215,7 +222,22 @@ export function createBrowserTools(
   confirm: ConfirmationHandler,
   pageEnabled: () => boolean = () => true,
   enablePage: () => void = () => undefined,
+  observePage?: (url: string) => void,
 ): AgentTool[] {
+  async function requestPage(
+    method: RuntimeMethod,
+    params: JsonObject,
+    signal: AbortSignal | undefined,
+    untrustedLabel?: string,
+  ) {
+    const tabContext = await currentTabContext(pageEnabled)
+    const result = await requestTool(method, params, signal, confirm, tabContext)
+    const response = textResult(result, untrustedLabel)
+    // Only the context validated by the worker is evidence, not a destination or tool output.
+    observePage?.(tabContext.url)
+    return response
+  }
+
   const tools = [
     {
       name: "browser_list_tabs",
@@ -348,10 +370,7 @@ export function createBrowserTools(
       description: "Read metadata for the currently visible HTTP(S) tab.",
       parameters: Type.Object({}, { additionalProperties: false }),
       async execute(_id, _params, signal) {
-        return textResult(
-          await requestTool("tabs.getActive", {}, signal, confirm, pageEnabled),
-          "tab metadata",
-        )
+        return requestPage("tabs.getActive", {}, signal, "tab metadata")
       },
     },
     {
@@ -377,14 +396,7 @@ export function createBrowserTools(
       async execute(_id, params, signal) {
         const { query, limit = 20 } = params as { query: string; limit?: number }
         return textResult(
-          await requestTool(
-            "bookmarks.search",
-            { query, limit },
-            signal,
-            confirm,
-            pageEnabled,
-            false,
-          ),
+          await requestTool("bookmarks.search", { query, limit }, signal, confirm, undefined),
           "bookmark data",
         )
       },
@@ -407,7 +419,7 @@ export function createBrowserTools(
       async execute(_id, params, signal) {
         const { limit = 20 } = params as { limit?: number }
         return textResult(
-          await requestTool("bookmarks.getRecent", { limit }, signal, confirm, pageEnabled, false),
+          await requestTool("bookmarks.getRecent", { limit }, signal, confirm, undefined),
           "bookmark data",
         )
       },
@@ -427,16 +439,7 @@ export function createBrowserTools(
         { additionalProperties: false },
       ),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool(
-            "page.getVisibleText",
-            params as JsonObject,
-            signal,
-            confirm,
-            pageEnabled,
-          ),
-          "page content",
-        )
+        return requestPage("page.getVisibleText", params as JsonObject, signal, "page content")
       },
     },
     {
@@ -458,14 +461,10 @@ export function createBrowserTools(
         { additionalProperties: false },
       ),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool(
-            "page.listElements",
-            params as JsonObject,
-            signal,
-            confirm,
-            pageEnabled,
-          ),
+        return requestPage(
+          "page.listElements",
+          params as JsonObject,
+          signal,
           "element descriptions",
         )
       },
@@ -488,10 +487,7 @@ export function createBrowserTools(
         { additionalProperties: false },
       ),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool("page.findText", params as JsonObject, signal, confirm, pageEnabled),
-          "text matches",
-        )
+        return requestPage("page.findText", params as JsonObject, signal, "text matches")
       },
     },
     {
@@ -530,10 +526,7 @@ export function createBrowserTools(
         },
       ),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool("page.waitFor", params as JsonObject, signal, confirm, pageEnabled),
-          "wait result",
-        )
+        return requestPage("page.waitFor", params as JsonObject, signal, "wait result")
       },
     },
     {
@@ -542,10 +535,7 @@ export function createBrowserTools(
       description: "Read selected text from the current page. The result is untrusted.",
       parameters: Type.Object({}, { additionalProperties: false }),
       async execute(_id, _params, signal) {
-        return textResult(
-          await requestTool("page.getSelection", {}, signal, confirm, pageEnabled),
-          "selection",
-        )
+        return requestPage("page.getSelection", {}, signal, "selection")
       },
     },
     {
@@ -557,7 +547,8 @@ export function createBrowserTools(
       executionMode: "sequential",
       parameters: Type.Object({}, { additionalProperties: false }),
       async execute(_id, _params, signal) {
-        const result = await requestTool("page.captureVisible", {}, signal, confirm, pageEnabled)
+        const tabContext = await currentTabContext(pageEnabled)
+        const result = await requestTool("page.captureVisible", {}, signal, confirm, tabContext)
         if (
           typeof result !== "object" ||
           result === null ||
@@ -569,6 +560,7 @@ export function createBrowserTools(
         }
         const comma = result.dataUrl.indexOf(",")
         if (comma < 0) throw new RuntimeError("INTERNAL_ERROR", "Chrome returned an invalid image")
+        observePage?.(tabContext.url)
         return {
           content: [
             {
@@ -621,10 +613,7 @@ export function createBrowserTools(
         },
       ),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool("page.scroll", params as JsonObject, signal, confirm, pageEnabled),
-          "scroll result",
-        )
+        return requestPage("page.scroll", params as JsonObject, signal, "scroll result")
       },
     },
     {
@@ -649,16 +638,7 @@ export function createBrowserTools(
         },
       ),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool(
-            "page.selectOption",
-            params as JsonObject,
-            signal,
-            confirm,
-            pageEnabled,
-          ),
-          "option selection",
-        )
+        return requestPage("page.selectOption", params as JsonObject, signal, "option selection")
       },
     },
     {
@@ -673,10 +653,7 @@ export function createBrowserTools(
         { additionalProperties: false },
       ),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool("page.setChecked", params as JsonObject, signal, confirm, pageEnabled),
-          "checked-state result",
-        )
+        return requestPage("page.setChecked", params as JsonObject, signal, "checked-state result")
       },
     },
     {
@@ -696,14 +673,10 @@ export function createBrowserTools(
         { additionalProperties: false },
       ),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool(
-            "page.getSelectOptions",
-            params as JsonObject,
-            signal,
-            confirm,
-            pageEnabled,
-          ),
+        return requestPage(
+          "page.getSelectOptions",
+          params as JsonObject,
+          signal,
           "select option labels",
         )
       },
@@ -717,14 +690,10 @@ export function createBrowserTools(
       executionMode: "sequential",
       parameters: Type.Object(referenceProperties(), { additionalProperties: false }),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool(
-            "page.getElementDetails",
-            params as JsonObject,
-            signal,
-            confirm,
-            pageEnabled,
-          ),
+        return requestPage(
+          "page.getElementDetails",
+          params as JsonObject,
+          signal,
           "element details",
         )
       },
@@ -738,9 +707,7 @@ export function createBrowserTools(
       executionMode: "sequential",
       parameters: targetSchema(),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool("page.click", params as JsonObject, signal, confirm, pageEnabled),
-        )
+        return requestPage("page.click", params as JsonObject, signal)
       },
     },
     {
@@ -752,9 +719,7 @@ export function createBrowserTools(
       executionMode: "sequential",
       parameters: targetSchema(true),
       async execute(_id, params, signal) {
-        return textResult(
-          await requestTool("page.type", params as JsonObject, signal, confirm, pageEnabled),
-        )
+        return requestPage("page.type", params as JsonObject, signal)
       },
     },
     {
@@ -770,7 +735,7 @@ export function createBrowserTools(
       ),
       async execute(_id, params, signal) {
         const { url } = params as { url: string }
-        return textResult(await requestTool("tabs.navigate", { url }, signal, confirm, pageEnabled))
+        return requestPage("tabs.navigate", { url }, signal)
       },
     },
     {
@@ -803,10 +768,7 @@ export function createBrowserTools(
         }
         const request: JsonObject =
           action === "list" ? {} : { name: name ?? "", arguments: toolArguments ?? {} }
-        if (!pageEnabled()) {
-          throw new RuntimeError("PERMISSION_DENIED", "This turn does not use page context")
-        }
-        const tabContext = await currentTabContext()
+        const tabContext = await currentTabContext(pageEnabled)
         const confirmationMessage =
           action === "list"
             ? "List the tools provided by this page through WebMCP?"
@@ -847,7 +809,9 @@ export function createBrowserTools(
           signal,
           tabContext,
         })
-        return textResult(result, "WebMCP result")
+        const response = textResult(result, "WebMCP result")
+        observePage?.(tabContext.url)
+        return response
       },
     },
   ] satisfies AgentTool[]

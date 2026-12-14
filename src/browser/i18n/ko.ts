@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "세션 관리",
+  Sessions: "세션",
+  "Search title or domain": "제목 또는 도메인으로 검색",
+  "All statuses": "모든 상태",
+  Current: "현재 세션",
+  Saved: "저장됨",
+  "In use": "사용 중",
+  "Group by domain": "도메인별로 그룹화",
+  "Multiple domains": "여러 도메인",
+  "No recorded domain": "기록된 도메인 없음",
+  Created: "생성일",
+  "Last updated": "마지막 업데이트",
+  Actions: "작업",
+  Resume: "이어서 대화하기",
+  Fork: "사본 만들기",
+  "Delete “{title}” with all its branches and stored images?":
+    "‘{title}’ 대화와 해당 대화의 모든 분기 및 저장된 이미지를 삭제할까요?",
+  "No messages yet": "아직 메시지가 없습니다",
+  "No text": "텍스트 없음",
+  "No reply yet": "아직 답변이 없습니다",
+  "Preview unavailable": "미리보기를 사용할 수 없습니다",
+  "No matching sessions": "일치하는 세션이 없습니다",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "대화를 관리하려면 측면 패널에서 ‘세션’을 여세요.",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "세션 작업에 실패했습니다. 대화와 초안, 열려 있는 다른 패널을 확인하세요.",
+  "Fork of {title}": "{title} 사본",
+  Close: "닫기",
+  "Session forked": "세션 사본을 만들었습니다",
+  "Session deleted": "세션을 삭제했습니다",
+
   "Reset page pinch zoom before capturing a region":
     "영역을 캡처하기 전에 페이지의 핀치 확대/축소를 초기화하세요",
   "Capture region": "영역 캡처",

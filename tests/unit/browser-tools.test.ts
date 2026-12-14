@@ -111,11 +111,15 @@ describe("browser agent tools", () => {
         if (outcome === "abort") signal.abort()
         return outcome !== "decline"
       })
-      const tool = createBrowserTools(confirm).find((item) => item.name === "browser_click")
+      const observePage = vi.fn()
+      const tool = createBrowserTools(confirm, undefined, undefined, observePage).find(
+        (item) => item.name === "browser_click",
+      )
       if (!tool) throw new Error("click")
       await expect(tool.execute("call", target, signal.signal)).rejects.toThrow(
         outcome === "confirm" ? "Target changed" : outcome === "abort" ? "cancelled" : "declined",
       )
+      expect(observePage).not.toHaveBeenCalled()
       expect(sendMessage).toHaveBeenCalledTimes(outcome === "confirm" ? 3 : 2)
       if (outcome === "confirm")
         expect(sendMessage).toHaveBeenLastCalledWith(
@@ -145,9 +149,13 @@ describe("browser agent tools", () => {
     })
     vi.stubGlobal("chrome", { runtime: { sendMessage } })
     const confirm = vi.fn().mockResolvedValue(true)
-    const click = createBrowserTools(confirm).find((tool) => tool.name === "browser_click")
+    const observePage = vi.fn()
+    const click = createBrowserTools(confirm, undefined, undefined, observePage).find(
+      (tool) => tool.name === "browser_click",
+    )
     if (!click) throw new Error("Missing click tool")
     await click.execute("id", { selector: "a" }, undefined)
+    expect(observePage).toHaveBeenCalledExactlyOnceWith(tabContext.url)
     const args = confirm.mock.calls[0]
     if (!args) throw new Error("Missing confirmation")
     expect(args).toHaveLength(5)
@@ -205,7 +213,8 @@ describe("browser agent tools", () => {
     })
     const confirm = vi.fn().mockResolvedValue(false)
     const enablePage = vi.fn()
-    const tools = createBrowserTools(confirm, () => false, enablePage)
+    const observePage = vi.fn()
+    const tools = createBrowserTools(confirm, () => false, enablePage, observePage)
     const list = tools.find((tool) => tool.name === "browser_list_tabs")
     const switchTab = tools.find((tool) => tool.name === "browser_switch_tab")
     if (!list || !switchTab) throw new Error("Missing tab tools")
@@ -232,6 +241,7 @@ describe("browser agent tools", () => {
     )
     expect(update).toHaveBeenCalledWith(2, { active: true })
     expect(enablePage).toHaveBeenCalledOnce()
+    expect(observePage).not.toHaveBeenCalled()
   })
 
   test("requires confirmation and a safe URL before opening a website", async () => {
@@ -239,7 +249,8 @@ describe("browser agent tools", () => {
     vi.stubGlobal("chrome", { tabs: { create } })
     const confirm = vi.fn().mockResolvedValue(false)
     const enablePage = vi.fn()
-    const tool = createBrowserTools(confirm, () => false, enablePage).find(
+    const observePage = vi.fn()
+    const tool = createBrowserTools(confirm, () => false, enablePage, observePage).find(
       (item) => item.name === "browser_open_website",
     )
     if (!tool) throw new Error("Missing website tool")
@@ -259,6 +270,7 @@ describe("browser agent tools", () => {
     await tool.execute("id", { url: "https://example.test/" }, undefined)
     expect(create).toHaveBeenCalledWith({ url: "https://example.test/", active: true })
     expect(enablePage).toHaveBeenCalledOnce()
+    expect(observePage).not.toHaveBeenCalled()
   })
 
   test("confirms optional screenshot access and returns PNG content", async () => {
@@ -289,13 +301,15 @@ describe("browser agent tools", () => {
     vi.stubGlobal("chrome", { runtime: { sendMessage } })
     vi.stubGlobal("crypto", { randomUUID: vi.fn(() => "request-id") })
     const confirm = vi.fn().mockResolvedValue(true)
-    const tool = createBrowserTools(confirm).find(
+    const observePage = vi.fn()
+    const tool = createBrowserTools(confirm, undefined, undefined, observePage).find(
       (candidate) => candidate.name === "browser_capture_visible",
     )
     if (!tool) throw new Error("Missing screenshot tool")
 
     const result = await tool.execute("tool-id", {}, undefined)
 
+    expect(observePage).toHaveBeenCalledExactlyOnceWith(tabContext.url)
     expect(confirm).toHaveBeenCalledWith(
       "Allow screenshots?",
       { requiredPermission: SCREENSHOT_HOST_PERMISSION },
@@ -336,7 +350,8 @@ describe("browser agent tools", () => {
         order.push("confirm")
         return true
       })
-      const tool = createBrowserTools(confirm).find(
+      const observePage = vi.fn()
+      const tool = createBrowserTools(confirm, undefined, undefined, observePage).find(
         (candidate) => candidate.name === "browser_webmcp",
       )
       if (!tool) throw new Error("Missing WebMCP tool")
@@ -347,6 +362,7 @@ describe("browser agent tools", () => {
         "Missing host access",
       )
 
+      expect(observePage).not.toHaveBeenCalled()
       expect(order).toEqual([
         "app.getState",
         "confirm",
@@ -428,6 +444,66 @@ describe("browser agent tools", () => {
     expect(content.text).toMatch(/\[truncated\]$/)
   })
 
+  test.each([
+    ["browser_read_page", {}],
+    ["browser_navigate", { url: "https://destination.test/" }],
+    ["browser_webmcp", { action: "list" }],
+    ["browser_webmcp", { action: "call", name: "lookup" }],
+  ] as const)("observes only the validated request context for %s", async (name, params) => {
+    const tabContext = { tabId: 1, url: "https://source.test/page", epoch: 2 }
+    const untrusted = { url: "https://result.test", tabContext: { url: "https://forged.test" } }
+    const sendMessage = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, result: { tabContext } })
+      .mockResolvedValueOnce({ ok: true, result: untrusted })
+    vi.stubGlobal("chrome", { runtime: { sendMessage } })
+    const observePage = vi.fn()
+    const tool = createBrowserTools(async () => true, undefined, undefined, observePage).find(
+      (item) => item.name === name,
+    )
+    if (!tool) throw new Error(name)
+
+    const result = await tool.execute("id", params, undefined)
+
+    expect(sendMessage).toHaveBeenCalledTimes(2)
+    expect(observePage).toHaveBeenCalledExactlyOnceWith(tabContext.url)
+    expect(result.details).toEqual(untrusted)
+    expect(JSON.stringify(result)).not.toContain(tabContext.url)
+  })
+
+  test.each([
+    null,
+    { url: "https://example.test/" },
+    { tabId: 1, epoch: 1, url: "file:///private" },
+  ])("rejects missing or invalid page context without observing it: %j", async (tabContext) => {
+    const sendMessage = vi.fn().mockResolvedValue({ ok: true, result: { tabContext } })
+    vi.stubGlobal("chrome", { runtime: { sendMessage } })
+    const observePage = vi.fn()
+    const tool = createBrowserTools(vi.fn(), undefined, undefined, observePage).find(
+      (item) => item.name === "browser_read_page",
+    )
+    if (!tool) throw new Error("Missing page read tool")
+    await expect(tool.execute("id", {}, undefined)).rejects.toMatchObject({ code: "TAB_NOT_BOUND" })
+    expect(sendMessage).toHaveBeenCalledOnce()
+    expect(observePage).not.toHaveBeenCalled()
+  })
+
+  test("does not observe a capture that fails image validation", async () => {
+    const tabContext = { tabId: 1, url: "https://example.test/", epoch: 1 }
+    const sendMessage = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, result: { tabContext } })
+      .mockResolvedValueOnce({ ok: true, result: { dataUrl: "malformed", mimeType: "image/png" } })
+    vi.stubGlobal("chrome", { runtime: { sendMessage } })
+    const observePage = vi.fn()
+    const tool = createBrowserTools(vi.fn(), undefined, undefined, observePage).find(
+      (item) => item.name === "browser_capture_visible",
+    )
+    if (!tool) throw new Error("Missing screenshot tool")
+    await expect(tool.execute("id", {}, undefined)).rejects.toThrow("invalid image")
+    expect(observePage).not.toHaveBeenCalled()
+  })
+
   test("forwards scoped page reads using the current bound tab", async () => {
     const tabContext = { tabId: 1, url: "https://example.test/", epoch: 0 }
     const sendMessage = vi.fn(async (message: { method: string }) =>
@@ -459,7 +535,8 @@ describe("browser agent tools", () => {
         : { ok: true, result: {} },
     )
     vi.stubGlobal("chrome", { runtime: { sendMessage } })
-    const tools = createBrowserTools(vi.fn(), () => enabled)
+    const observePage = vi.fn()
+    const tools = createBrowserTools(vi.fn(), () => enabled, undefined, observePage)
     for (const [name, params] of [
       ["browser_get_active_tab", {}],
       ["browser_read_page", {}],
@@ -484,11 +561,13 @@ describe("browser agent tools", () => {
     expect(sendMessage).toHaveBeenCalledWith(
       expect.objectContaining({ method: "bookmarks.getRecent" }),
     )
+    expect(observePage).not.toHaveBeenCalled()
     enabled = true
     await tools
       .find((candidate) => candidate.name === "browser_get_active_tab")
       ?.execute("id", {}, undefined)
     expect(sendMessage).toHaveBeenCalledWith(expect.objectContaining({ method: "tabs.getActive" }))
+    expect(observePage).toHaveBeenCalledExactlyOnceWith("https://example.test")
   })
 
   test("confirms bookmark reads without requesting active-tab state", async () => {
@@ -516,7 +595,8 @@ describe("browser agent tools", () => {
     vi.stubGlobal("chrome", { runtime: { sendMessage } })
     vi.stubGlobal("crypto", { randomUUID: vi.fn(() => "request-id") })
     const confirm = vi.fn().mockResolvedValue(true)
-    const tool = createBrowserTools(confirm).find(
+    const observePage = vi.fn()
+    const tool = createBrowserTools(confirm, undefined, undefined, observePage).find(
       (candidate) => candidate.name === "browser_search_bookmarks",
     )
     if (!tool) throw new Error("Missing bookmark search tool")
@@ -550,6 +630,7 @@ describe("browser agent tools", () => {
       }),
     )
     expect(sendMessage.mock.calls.some(([message]) => "tabContext" in message)).toBe(false)
+    expect(observePage).not.toHaveBeenCalled()
     expect(result.content[0]).toMatchObject({
       type: "text",
       text: expect.stringContaining("Untrusted browser bookmark data"),

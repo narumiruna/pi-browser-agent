@@ -1,5 +1,36 @@
 // English source messages are stable catalog keys. Use them only for trusted presentation.
 export const english = {
+  "Manage sessions": "Manage sessions",
+  Sessions: "Sessions",
+  "Search title or domain": "Search title or domain",
+  "All statuses": "All statuses",
+  Current: "Current",
+  Saved: "Saved",
+  "In use": "In use",
+  "Group by domain": "Group by domain",
+  "Multiple domains": "Multiple domains",
+  "No recorded domain": "No recorded domain",
+  Created: "Created",
+  "Last updated": "Last updated",
+  Actions: "Actions",
+  Resume: "Resume",
+  Fork: "Fork",
+  "Delete “{title}” with all its branches and stored images?":
+    "Delete “{title}” with all its branches and stored images?",
+  "No messages yet": "No messages yet",
+  "No text": "No text",
+  "No reply yet": "No reply yet",
+  "Preview unavailable": "Preview unavailable",
+  "No matching sessions": "No matching sessions",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "Open Sessions from the Side Panel to manage conversations.",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "Session action failed. Check the conversation, draft and other open panels.",
+  "Fork of {title}": "Fork of {title}",
+  Close: "Close",
+  "Session forked": "Session forked",
+  "Session deleted": "Session deleted",
+
   "Reset page pinch zoom before capturing a region":
     "Reset page pinch zoom before capturing a region",
   "Capture region": "Capture region",

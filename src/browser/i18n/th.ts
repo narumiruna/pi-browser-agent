@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "จัดการเซสชัน",
+  Sessions: "เซสชัน",
+  "Search title or domain": "ค้นหาตามชื่อหรือโดเมน",
+  "All statuses": "ทุกสถานะ",
+  Current: "ปัจจุบัน",
+  Saved: "บันทึกแล้ว",
+  "In use": "กำลังใช้งาน",
+  "Group by domain": "จัดกลุ่มตามโดเมน",
+  "Multiple domains": "หลายโดเมน",
+  "No recorded domain": "ไม่ได้บันทึกโดเมน",
+  Created: "วันที่สร้าง",
+  "Last updated": "อัปเดตล่าสุด",
+  Actions: "การดำเนินการ",
+  Resume: "สนทนาต่อ",
+  Fork: "สร้างสำเนา",
+  "Delete “{title}” with all its branches and stored images?":
+    "ลบ “{title}” พร้อมแขนงทั้งหมดและรูปภาพที่บันทึกไว้ในการสนทนานี้หรือไม่?",
+  "No messages yet": "ยังไม่มีข้อความ",
+  "No text": "ไม่มีข้อความตัวอักษร",
+  "No reply yet": "ยังไม่มีคำตอบ",
+  "Preview unavailable": "ไม่สามารถแสดงตัวอย่างได้",
+  "No matching sessions": "ไม่พบเซสชันที่ตรงกัน",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "เปิด “เซสชัน” จากแผงด้านข้างเพื่อจัดการการสนทนา",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "ดำเนินการกับเซสชันไม่สำเร็จ โปรดตรวจสอบการสนทนา ฉบับร่าง และแผงอื่นที่เปิดอยู่",
+  "Fork of {title}": "สำเนาของ {title}",
+  Close: "ปิด",
+  "Session forked": "สร้างสำเนาเซสชันแล้ว",
+  "Session deleted": "ลบเซสชันแล้ว",
+
   "Reset page pinch zoom before capturing a region": "รีเซ็ตการซูมด้วยนิ้วของหน้าก่อนจับภาพพื้นที่",
   "Capture region": "จับภาพพื้นที่",
   "Cancel region capture": "ยกเลิกการจับภาพพื้นที่",

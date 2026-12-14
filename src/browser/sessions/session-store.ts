@@ -1,6 +1,8 @@
 import type { AgentMessage, ThinkingLevel } from "@earendil-works/pi-agent-core"
+import { type SessionDomain, validDomain } from "./session-domain.js"
 import {
   getTreePath,
+  isSessionMessage,
   type SessionTree,
   syncSessionTree,
   validateSessionTree,
@@ -14,13 +16,8 @@ export const MAX_SESSION_BYTES = 5 * 1024 * 1024
 
 export type SessionStatus = "idle" | "interrupted" | "running"
 
-export interface SessionRecord {
+export interface SessionRecord extends SessionSummary {
   schemaVersion: 1
-  id: string
-  title: string
-  createdAt: number
-  updatedAt: number
-  status: SessionStatus
   model: { provider: string; id: string; thinkingLevel: ThinkingLevel }
   messages: AgentMessage[]
   tree?: SessionTree
@@ -32,6 +29,7 @@ export interface SessionSummary {
   createdAt: number
   updatedAt: number
   status: SessionStatus
+  domain?: SessionDomain
 }
 
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
@@ -57,22 +55,17 @@ function isSessionSummary(value: unknown): value is SessionSummary {
   return (
     typeof record.id === "string" &&
     typeof record.title === "string" &&
-    typeof record.createdAt === "number" &&
-    typeof record.updatedAt === "number" &&
+    Number.isFinite(record.createdAt) &&
+    Number.isFinite(record.updatedAt) &&
     ["idle", "interrupted", "running"].includes(record.status ?? "")
   )
 }
 
 function isSessionRecord(value: unknown): value is SessionRecord {
-  if (typeof value !== "object" || value === null) return false
+  if (!isSessionSummary(value)) return false
   const record = value as Partial<SessionRecord>
   return (
     record.schemaVersion === 1 &&
-    typeof record.id === "string" &&
-    typeof record.title === "string" &&
-    typeof record.createdAt === "number" &&
-    typeof record.updatedAt === "number" &&
-    ["idle", "interrupted", "running"].includes(record.status ?? "") &&
     Array.isArray(record.messages) &&
     typeof record.model === "object" &&
     record.model !== null &&
@@ -111,8 +104,14 @@ export function sessionByteLength(record: SessionRecord): number {
   return new TextEncoder().encode(JSON.stringify(record)).byteLength
 }
 
-function assertWithinLimit(record: SessionRecord): void {
-  if (sessionByteLength(record) > MAX_SESSION_BYTES) throw new SessionSizeLimitError()
+/** On a write candidate, drop the optional label before considering any loss of history. */
+export function assertSessionSize(candidate: SessionRecord): void {
+  if (sessionByteLength(candidate) <= MAX_SESSION_BYTES) return
+  if (candidate.domain !== undefined) {
+    delete candidate.domain
+    if (sessionByteLength(candidate) <= MAX_SESSION_BYTES) return
+  }
+  throw new SessionSizeLimitError()
 }
 
 export function compactSession(record: SessionRecord): {
@@ -121,11 +120,17 @@ export function compactSession(record: SessionRecord): {
   removedMessages: number
 } {
   if ("tree" in record) {
-    assertWithinLimit(record)
-    assertValidTreeRecord(record)
-    return { record: structuredClone(record), removedImages: 0, removedMessages: 0 }
+    const candidate = structuredClone(record)
+    assertSessionSize(candidate)
+    assertValidTreeRecord(candidate)
+    return { record: candidate, removedImages: 0, removedMessages: 0 }
   }
   const compacted = structuredClone(record)
+  if (compacted.domain !== undefined && sessionByteLength(compacted) > MAX_SESSION_BYTES) {
+    delete compacted.domain
+    if (sessionByteLength(compacted) <= MAX_SESSION_BYTES)
+      return { record: compacted, removedImages: 0, removedMessages: 0 }
+  }
   let removedImages = 0
   for (const message of compacted.messages) {
     const value = message as unknown as { content?: unknown }
@@ -180,9 +185,17 @@ export class SessionStore {
     return this.database
   }
 
-  async get(id: string): Promise<SessionRecord | undefined> {
+  get(id: string): Promise<SessionRecord | undefined> {
+    return this.read(id, "readwrite")
+  }
+
+  inspect(id: string): Promise<SessionRecord | undefined> {
+    return this.read(id, "readonly")
+  }
+
+  private async read(id: string, mode: IDBTransactionMode): Promise<SessionRecord | undefined> {
     const database = await this.open()
-    const transaction = database.transaction(STORE_NAME, "readwrite")
+    const transaction = database.transaction(STORE_NAME, mode)
     const done = transactionDone(transaction)
     const store = transaction.objectStore(STORE_NAME)
     const request = store.get(id)
@@ -203,9 +216,14 @@ export class SessionStore {
           }
           return resolve(undefined)
         }
+        if (mode === "readonly" && !record.tree && !record.messages.every(isSessionMessage)) {
+          reject(new Error("Invalid saved session messages"))
+          return
+        }
+        if (validDomain(record.domain) === undefined) delete record.domain
         if (record.model.provider === "azure-openai-responses") {
           record.model.provider = "azure"
-          store.put(record)
+          if (mode === "readwrite") store.put(record)
         }
         resolve(record)
       }
@@ -225,12 +243,13 @@ export class SessionStore {
           isSessionRecord(value) || (isSessionSummary(value) && "tree" in value),
       )
       .sort((left, right) => right.updatedAt - left.updatedAt)
-      .map(({ id, title, createdAt, updatedAt, status }) => ({
+      .map(({ id, title, createdAt, updatedAt, status, domain }) => ({
         id,
         title,
         createdAt,
         updatedAt,
         status,
+        ...(validDomain(domain) === undefined ? {} : { domain }),
       }))
   }
 
@@ -241,7 +260,9 @@ export class SessionStore {
     const candidate = structuredClone(record)
     assertValidTreeRecord(candidate)
     if (!isSessionRecord(candidate)) throw new Error("Refusing to persist an invalid session")
-    assertWithinLimit(candidate)
+    if (candidate.domain !== undefined && validDomain(candidate.domain) === undefined)
+      throw new Error("Invalid session domain")
+    assertSessionSize(candidate)
     const database = await this.open()
     const transaction = database.transaction(STORE_NAME, "readwrite")
     const done = transactionDone(transaction)
@@ -301,10 +322,20 @@ export class SessionStore {
     await this.put({ ...record, title: normalized, updatedAt: Date.now() }, protectedSessionIds)
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: string, updatedAt?: number, replacement?: SessionRecord): Promise<void> {
     const database = await this.open()
     const transaction = database.transaction(STORE_NAME, "readwrite")
-    transaction.objectStore(STORE_NAME).delete(id)
+    const store = transaction.objectStore(STORE_NAME)
+    // Do not validate the tree here: malformed records must remain explicitly deletable.
+    const request = store.get(id)
+    request.onsuccess = () => {
+      if (updatedAt !== undefined && request.result?.updatedAt !== updatedAt) {
+        transaction.abort()
+        return
+      }
+      store.delete(id)
+      if (replacement) store.add(replacement)
+    }
     await transactionDone(transaction)
   }
 

@@ -99,6 +99,19 @@ Choose **Settings → Appearance → Language** to select a language or **Follow
 
 During a run, use **Add instruction** to steer the response or the clock control to queue a prompt for later.
 
+### Manage saved sessions
+
+Open the session picker in the Side Panel and select **Manage sessions**. A full tab opens with the most recently updated sessions first. Search by title or recorded hostname, filter by status, or group by domain. [Domain labels](docs/permissions-and-storage.md#session-domain-labels) can be missing, especially for older sessions.
+
+Hover over a row or focus its title for about 300 ms to preview the last exchange as plain text. Click the title or press Enter on it to open the preview in a dialog. Press Escape to dismiss the preview. Previewing does not switch conversations or contact a provider.
+
+1. **Resume** opens the saved conversation in the Side Panel without sending a message.
+2. **Fork** saves a separate copy of the active branch without switching sessions. Incomplete tool calls prevent a fork.
+3. **Tree** lets you inspect branches before choosing where to continue. Selecting a user message restores it as an unsent draft.
+4. **Delete** asks for confirmation, then removes all local branches and images in that session. Delete independent forks separately.
+
+Finish or clear unsent drafts before switching sessions. Keep the original Side Panel open. If it disconnects, the tab becomes read-only. Reopen **Manage sessions** from the panel and check the list before trying an action again.
+
 ### Slash commands
 
 Type `/` at the start of the composer to show commands. Use Arrow keys to select, then Tab or Enter to insert the command. Pointer selection also inserts it. Select **Send**, or press Enter again, to execute. Escape closes the command list before it stops a running response. Shift+Enter still inserts a line break.
