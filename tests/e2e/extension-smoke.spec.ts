@@ -87,7 +87,7 @@ test("runs the production Side Panel from settings through a mocked browser-tool
     const settingsTabPromise = harness.context.waitForEvent("page")
     await harness.controller.locator("#open-settings").click()
     const settingsTab = await settingsTabPromise
-    await expect(settingsTab).toHaveTitle("Settings · Pi Browser Agent")
+    await expect(settingsTab).toHaveTitle("Model · Pi Browser Agent")
     await settingsTab.getByRole("tab", { name: "Instructions", exact: true }).click()
     const instructions = settingsTab.getByRole("tabpanel", { name: "Instructions", exact: true })
     await expect(instructions.getByRole("textbox")).toHaveCount(1)

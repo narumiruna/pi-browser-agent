@@ -29,7 +29,7 @@ test("enables additions after a legacy upgrade and preserves a new-tool opt-out 
 
     const settings = await harness.context.newPage()
     await settings.goto(`${harness.controller.url()}?view=settings`)
-    await expect(settings.locator('section[aria-labelledby="model-title"] p').first()).toHaveText(
+    await expect(settings.locator("#provider-scope")).toHaveText(
       "Choose the provider and model for this session and new sessions.",
     )
     await settings.getByRole("tab", { name: "Tools", exact: true }).click()

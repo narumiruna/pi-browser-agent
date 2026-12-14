@@ -20,7 +20,11 @@ function position(card: HTMLElement, row: HTMLTableRowElement): void {
   card.style.top = `${above ? top - card.offsetHeight : bottom}px`
 }
 
-export function createSessionsPreview(main: HTMLElement, store: SessionStore) {
+export function createSessionsPreview(
+  main: HTMLElement,
+  store: SessionStore,
+  canPreview: () => boolean,
+) {
   const card = document.createElement("div")
   card.id = "session-preview"
   card.hidden = true
@@ -107,7 +111,7 @@ export function createSessionsPreview(main: HTMLElement, store: SessionStore) {
 
   function bind(row: HTMLTableRowElement, title: HTMLButtonElement, session: SessionSummary): void {
     function schedule(): void {
-      if (trigger === title || document.querySelector("dialog[open]")) return
+      if (!canPreview() || trigger === title || document.querySelector("dialog[open]")) return
       cancelRead()
       trigger = title
       timer = window.setTimeout(() => void load(session, row), 300)
@@ -127,6 +131,7 @@ export function createSessionsPreview(main: HTMLElement, store: SessionStore) {
     })
     title.setAttribute("aria-haspopup", "dialog")
     title.addEventListener("click", () => {
+      if (!canPreview() || document.querySelector("dialog[open]")) return
       dismiss()
       dialog.showModal()
       void load(session)
@@ -145,12 +150,12 @@ export function createSessionsPreview(main: HTMLElement, store: SessionStore) {
   })
   card.addEventListener("pointerleave", dismiss)
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !dialog.open) dismiss()
+    if (event.key === "Escape" && canPreview() && !dialog.open) dismiss()
   })
   function hideVisibleCard(): void {
     if (!card.hidden) dismiss()
   }
-  window.addEventListener("scroll", hideVisibleCard)
+  main.addEventListener("scroll", hideVisibleCard)
   window.addEventListener("resize", hideVisibleCard)
   return { bind, dismiss, dialog }
 }

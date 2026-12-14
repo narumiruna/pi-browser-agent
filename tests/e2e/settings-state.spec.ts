@@ -611,6 +611,10 @@ test("visible credential status distinguishes missing, API key, and Account with
       "OpenAI credential configured — API key",
     )
     await expect(page.locator("#configure-provider")).toHaveText("Update credential")
+    const shortcut = page.locator("#model-shortcut")
+    await expect(shortcut).toBeVisible()
+    await expect(shortcut).not.toContainText("fake-settings-acceptance-key")
+    await expect(shortcut).not.toHaveAttribute("title", /fake-settings-acceptance-key/)
     await expect(page.locator("#save-settings")).toBeDisabled()
     await harness.controller.evaluate(async () => {
       const payload = btoa(

@@ -633,13 +633,26 @@ for (const locale of locales) {
         await expect(tab).toHaveAccessibleName(/\S/)
         const panel = settings.locator(`#settings-panel-${section}`)
         await expect(panel).toBeVisible()
-        await expect(panel.getByRole("heading").first()).toHaveAccessibleName(/\S/)
+        const name = (await tab.textContent())?.trim() ?? ""
+        await expect(panel).toHaveAccessibleName(name)
+        await expect(settings.getByRole("heading", { level: 1 })).toHaveAccessibleName(name)
+        await expect(settings).toHaveTitle(`${name} · Pi Browser Agent`)
         await expect(panel.locator(visibleControls).first()).toHaveAccessibleName(/\S/)
         await expectNoPageOverflow(settings)
         await capture(settings, info, `${locale}-settings-${section}`)
       }
+      const sessions = settings.locator("#settings-tab-sessions")
+      await sessions.click()
+      await expect(settings.locator("#sessions-page")).toHaveAccessibleName(
+        (await sessions.textContent())?.trim() ?? "",
+      )
+      await expect(settings.locator(".sessions-heading p")).toHaveText(/\S/)
+      await expect(settings.locator("#sessions-table thead th").nth(1)).toHaveAccessibleName(/\S/)
+      await expectNoPageOverflow(settings)
+      await expect(harness.controller.locator("#full-page")).toBeHidden()
       const microphone = await openView(harness, "microphone")
       await expectLocale(microphone, locale)
+      await expect(microphone.locator("#full-page")).toBeHidden()
       await expect(microphone.locator("#close-microphone-access")).toHaveAccessibleName(/\S/)
       await expectNoPageOverflow(microphone)
       expect(requests).toEqual([])
@@ -704,6 +717,15 @@ for (const locale of ["de", "ru", "zh-TW", "th", "hi"] as const) {
           await settings.setViewportSize({ width, height: 900 })
           await settings.emulateMedia({ colorScheme, reducedMotion: "reduce" })
           await expectLocale(settings, locale)
+          const label = settings.locator(".settings-group-label")
+          if (width < 800) {
+            const lines = await label.evaluate((node) => {
+              const range = document.createRange()
+              range.selectNodeContents(node)
+              return range.getClientRects().length
+            })
+            expect(lines).toBe(1)
+          }
           const firstTab = settings.locator("#settings-tab-model")
           await firstTab.focus()
           for (const [index, section] of sections.entries()) {
@@ -724,6 +746,8 @@ for (const locale of ["de", "ru", "zh-TW", "th", "hi"] as const) {
             }
           }
           await settings.keyboard.press("Home")
+          await expect(settings.locator("#settings-tab-sessions")).toBeFocused()
+          await settings.keyboard.press(width >= 800 ? "ArrowDown" : "ArrowRight")
           await expect(firstTab).toBeFocused()
           await settings.keyboard.press("End")
           await expect(settings.locator("#settings-tab-instructions")).toBeFocused()

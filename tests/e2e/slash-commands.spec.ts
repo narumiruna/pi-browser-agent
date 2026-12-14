@@ -225,7 +225,7 @@ test("opens Settings with session context and cancels login locally on a denied 
     const settingsOpened = harness.context.waitForEvent("page")
     await send(harness.controller, "/settings")
     const settings = await settingsOpened
-    await expect(settings).toHaveTitle("Settings · Pi Browser Agent")
+    await expect(settings).toHaveTitle("Model · Pi Browser Agent")
     const url = new URL(settings.url())
     expect(url.searchParams.get("source")).toBeTruthy()
     expect(url.searchParams.get("modelProvider")).toBe("openai-codex")
@@ -675,7 +675,7 @@ test("serializes duplicate commands and preserves edits while Settings awaits ta
     const opened = harness.context.waitForEvent("page")
     await releaseCommandGate(harness.controller)
     const settings = await opened
-    await expect(settings).toHaveTitle("Settings · Pi Browser Agent")
+    await expect(settings).toHaveTitle("Model · Pi Browser Agent")
     await expect(harness.controller.locator("#session-actions-trigger")).toBeEnabled()
     await expect(harness.controller.locator("#send")).toBeEnabled()
     await expect(harness.controller.locator("#prompt")).toHaveValue(

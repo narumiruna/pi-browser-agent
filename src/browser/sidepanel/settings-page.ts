@@ -19,7 +19,6 @@ import { AuthenticationController } from "./authentication.js"
 import { initializeMcpSettings } from "./mcp-settings.js"
 import { SearchableSelect } from "./searchable-select.js"
 import { initializeSettingsConfirmation } from "./settings-confirmation.js"
-import { initializeSettingsTabs } from "./settings-tabs.js"
 import { renderToolOptions } from "./settings-tools.js"
 import { initializeSkillsSettings } from "./skills-settings.js"
 import { applyAppearance, element, run, type SettingsSectionState, setErrorOutput } from "./ui.js"
@@ -33,11 +32,13 @@ const THINKING_LABELS = {
   max: "Maximum",
 } as const
 
-export async function initializeSettingsPage(params: URLSearchParams): Promise<void> {
-  const settingsContextId = params.get("source") ?? crypto.randomUUID()
-  const initialModelProvider = params.get("modelProvider")
-  const initialModelId = params.get("modelId")
-  const initialThinkingLevel = params.get("thinkingLevel")
+export async function initializeSettingsPage(params: URLSearchParams) {
+  const sessionsEntry = params.get("view") === "sessions"
+  const source = sessionsEntry ? undefined : params
+  const settingsContextId = source?.get("source") ?? crypto.randomUUID()
+  const initialModelProvider = source?.get("modelProvider")
+  const initialModelId = source?.get("modelId")
+  const initialThinkingLevel = source?.get("thinkingLevel")
   const initialModel =
     initialModelProvider && initialModelId
       ? { provider: initialModelProvider, id: initialModelId }
@@ -46,6 +47,12 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
   const errorOutput = element<HTMLElement>("settings-error")
   const page = element<HTMLElement>("settings-page")
   const closeButton = element<HTMLButtonElement>("close-settings")
+  if (sessionsEntry) {
+    closeButton.ariaLabel = closeButton.title = t("Back to Sessions")
+    element("provider-scope").textContent = t(
+      "Choose the default provider and model for new sessions.",
+    )
+  }
   const saveButton = element<HTMLButtonElement>("save-settings")
   const providerSelect = element<HTMLSelectElement>("provider")
   const modelSelect = element<HTMLSelectElement>("model")
@@ -154,6 +161,14 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
 
   function updateModelCapabilities(): void {
     const model = selectedModel()
+    const shortcut = element("model-shortcut")
+    const provider = providerSelect.selectedOptions[0]?.textContent
+    shortcut.hidden = !model || !provider
+    if (model && provider) {
+      element("shortcut-provider").textContent = provider
+      element("shortcut-model").textContent = model.name
+      shortcut.title = `${t("Model")}: ${provider} · ${model.name}`
+    }
     modelCapabilities.textContent = model
       ? [
           model.reasoning ? t("Reasoning") : t("No reasoning"),
@@ -297,7 +312,6 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
       )
       modelError.hidden = false
       element<HTMLInputElement>("model-search").setAttribute("aria-invalid", "true")
-      element<HTMLButtonElement>("settings-tab-model").click()
       return element<HTMLButtonElement>("configure-provider")
     }
     const levels = selectedModel()?.thinkingLevels ?? []
@@ -316,7 +330,6 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
       thinkingError.textContent = t("Choose a thinking level supported by this model.")
       thinkingError.hidden = false
       thinkingLevelSelect.setAttribute("aria-invalid", "true")
-      element<HTMLButtonElement>("settings-tab-model").click()
       return thinkingLevelSelect
     }
     return undefined
@@ -346,6 +359,10 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
 
   function closeSettingsPage(): void {
     allowClosing = true
+    if (sessionsEntry) {
+      window.location.reload()
+      return
+    }
     void chrome.tabs
       .getCurrent()
       .then(async (tab) => {
@@ -443,6 +460,7 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
       if (isActionBusy() || allowClosing) return
       const invalidControl = validateGeneralChanges()
       if (invalidControl) {
+        element<HTMLButtonElement>("settings-tab-model").click()
         invalidControl.focus()
         return
       }
@@ -479,7 +497,11 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
           .sendMessage({
             kind: "event",
             name: "settings.saved",
-            payload: { settingsContextId, applyModelToActiveSession, applyThinkingToActiveSession },
+            payload: {
+              settingsContextId,
+              applyModelToActiveSession: !sessionsEntry && applyModelToActiveSession,
+              applyThinkingToActiveSession: !sessionsEntry && applyThinkingToActiveSession,
+            },
           } satisfies RuntimeEvent)
           .catch(() => undefined)
         const saved = configuration.appSettings
@@ -493,7 +515,10 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
           page.removeAttribute("aria-busy")
           saveButton.textContent = t("Save general settings")
           updateSaveState()
-          ;(validationFocus ?? saveButton).focus()
+          if (validationFocus) {
+            element<HTMLButtonElement>("settings-tab-model").click()
+            validationFocus.focus()
+          } else saveButton.focus()
         }
       }
     }, setError)
@@ -501,6 +526,7 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
   document.addEventListener("keydown", (event) => {
     if (
       event.key !== "Escape" ||
+      page.hidden ||
       isActionBusy() ||
       allowClosing ||
       document.querySelector("dialog[open]") !== null
@@ -511,15 +537,10 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
   })
   window.addEventListener("pagehide", () => authentication?.abort())
 
-  document.title = t("Settings · Pi Browser Agent")
-  document.body.dataset.view = "settings"
   initialSelection = await configuration.initialize(initialModel)
   populateSettings()
   mcpState = await initializeMcpSettings(confirmSettingsAction, updateSaveState)
   skillState = await initializeSkillsSettings(updateSaveState)
-  applyAppearance(configuration.appSettings.fontFamily, configuration.appSettings.fontSize)
-  initializeSettingsTabs(page)
-  page.hidden = false
   ready = true
   updateSaveState()
   window.addEventListener("beforeunload", (event) => {
@@ -528,5 +549,10 @@ export async function initializeSettingsPage(params: URLSearchParams): Promise<v
     event.returnValue = ""
   })
   await authentication.refresh()
-  closeButton.focus()
+  return {
+    isBusy: () => isActionBusy() || allowClosing,
+    setActive(active: boolean) {
+      if (active) previewAppearance()
+    },
+  }
 }

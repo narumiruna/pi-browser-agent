@@ -36,7 +36,7 @@ Support: https://github.com/narumiruna/pi-browser-agent/issues
 | Small promotional tile | Not supplied | Optional | None |
 | Marquee promotional tile | Not supplied | Optional | None |
 
-Before submission, check that Screenshot 1 shows the new Session actions button. Consider a screenshot that shows a diagram, an equation, and highlighted code in a sent message. For a Sessions preview, use sample sessions and hostnames. Make sure screenshots show no credentials or private content.
+Before submission, check that Screenshot 1 shows the new Session actions button. Consider a screenshot that shows a diagram, an equation, and highlighted code in a sent message. Show the shared sidebar with **Sessions** above the fixed **Settings** heading. For the Sessions screenshot, open **Manage sessions** and use sample sessions and hostnames. For the Model screenshot, open **Settings** and keep the same window size and font. Make sure screenshots show no credentials or private content.
 
 ## Permissions justification
 
@@ -98,7 +98,7 @@ Complete the listing and privacy details in the Developer Dashboard before you m
 
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
-| Next release | 2026-12-14 | Use the Session actions menu to open the Sessions tab and manage saved sessions. Render Mermaid diagrams, LaTeX equations, and highlighted code in sent messages and answers. Keep one editable instructions field and append its text after the built-in instructions. | Draft; not submitted |
+| Next release | 2026-12-14 | Use the Session actions menu to open the Sessions tab and manage saved sessions. Render Mermaid diagrams, LaTeX equations, and highlighted code in sent messages and answers. Keep one editable instructions field and append its text after the built-in instructions. Use a shared sidebar and wider layout for Sessions and Settings. | Draft; not submitted |
 | 0.12.1 | 2026-11-13 | Fix confirmation dismissal, page-text privacy, context invalidation, cancellation, conversation clearing, selected-text delivery, and credential flows. | Store status not verified |
 
 ## Review notes
