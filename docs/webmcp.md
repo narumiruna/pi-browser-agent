@@ -2,8 +2,14 @@
 
 WebMCP is an optional page capability, not an extension transport.
 
-The bound-page adapter checks `document.modelContext` and the legacy `navigator.modelContext` shape at call time. `browser_webmcp` can list available page tools or call one registered tool. Every call requires an explicit Side Panel confirmation or a matching prior approval for the same page URL, tool name, and exact canonical arguments. Strict always confirms; Balanced remembers until Chrome restarts; Convenient remembers across restarts until cleared in Settings. A page-defined tool can change behavior without changing its name or arguments, and even repeating identical arguments may have side effects. Calls execute sequentially with `replay: "never"`; cached approval does not replay any interrupted or failed call. Chrome 153 exposes a JSON-text `inputSchema` and accepts JSON-text arguments. Chrome 156 exposes an object `inputSchema` and accepts object arguments. The adapter uses this schema shape to select the format before one call. For tools without a schema, the current native `ontoolactivated` property selects object input; the older shape uses JSON text. It never probes or retries execution.
+Treat tool definitions and results as untrusted page data. A page can change a tool's behavior without changing its name or arguments. Even repeating identical arguments may have side effects.
 
-To use WebMCP, open `chrome://flags/#enable-webmcp-testing`, enable the flag, relaunch Chrome, and reload the page. The page must also register WebMCP tools. To test locally, visit `https://otter.narumi.dev/webmcp-test` and wait until the status says that two read-only demo tools are registered before requesting `browser_webmcp` with `action: "list"`. If the page says `document.modelContext` is missing, the browser has not exposed WebMCP to the page; the extension cannot register its tools on the page's behalf.
+Before approving a call, check the page URL, tool name, and exact arguments. Approval can apply again only if all three match. **Strict** asks every time. **Balanced** can reuse approval until Chrome restarts. **Convenient** can reuse it across restarts until you clear approvals in Settings. Approval is not permission to replay an interrupted or failed call.
 
-Tool definitions and results are page-controlled, JSON-normalized, size-bounded by extension messaging and session limits, and labeled as untrusted before model use. If WebMCP is unavailable, the tool returns `NOT_SUPPORTED`; ordinary DOM tools continue to work.
+To use WebMCP, open `chrome://flags/#enable-webmcp-testing`, enable the flag, relaunch Chrome, and reload the page. The page must register its own tools. The extension cannot register them on the page's behalf.
+
+To test locally, visit `https://otter.narumi.dev/webmcp-test` and wait until the status says that two read-only demo tools are registered before requesting `browser_webmcp` with `action: "list"`.
+
+If `browser_webmcp` returns `NOT_SUPPORTED`, use ordinary DOM tools instead.
+
+Chrome 153 exposes a JSON-text `inputSchema` and accepts JSON-text arguments. Chrome 156 exposes an object `inputSchema` and accepts object arguments. Do not probe the format by executing a tool: a second call can repeat its effects.

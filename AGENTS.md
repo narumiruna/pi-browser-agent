@@ -64,13 +64,9 @@
 
 - Put unit tests in `tests/unit/`, integration tests in `tests/integration/`, and browser scenarios in `tests/e2e/`.
 - For code changes, run `npm run check`, tests that cover the change, and `npm run build`.
-  - `npm test` runs unit and integration tests.
-  - `npm run build` produces `dist/chrome` after the browser-boundary probe, production build, typecheck, and artifact security audit.
 - Run E2E tests only after a successful build.
-  - `npm run test:e2e:smoke` runs smoke scenarios.
-  - `npm run test:e2e` runs all browser scenarios.
 - Keep E2E setup isolated from the production artifact; use the existing temporary-copy harness and mocked model responses.
-- Use `npm run ci` for the full CI sequence: formatting and lint checks, unit and integration tests, production build, and E2E tests.
+- Use `npm run ci` for the full CI sequence.
 - For documentation-only changes, check whitespace with `git diff --check`.
 - Report the checks run, their results, and any checks not run.
 
@@ -85,4 +81,4 @@
   - Apply this rule even when project guidelines require these trailers.
 - Summarize the pull request's overall outcome.
 - Add a `.changeset/*.md` entry for each releasable change and leave version and changelog updates to the release workflow.
-- After a commit attempt, run `git status --short` and inspect changes because `scripts/pre-commit.sh` applies `biome check --write .` across the repository.
+- After a commit attempt, run `git status --short` and inspect changes.
