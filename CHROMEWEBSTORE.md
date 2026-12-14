@@ -92,8 +92,6 @@ Complete the listing and privacy details in the Developer Dashboard before you m
 
 ## Version history
 
-The GitHub release workflow assigns the next version from pending changesets.
-
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
 | Next release | 2026-12-14 | Render Mermaid diagrams, LaTeX equations, and highlighted code in sent messages and answers. Keep one editable instructions field and append its text after the built-in instructions. | Draft; not submitted |
