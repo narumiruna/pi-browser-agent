@@ -32,8 +32,8 @@ const test = base.extend<{ harness: ExtensionHarness }>({
   },
 })
 
-function readStorage({ controller }: ExtensionHarness) {
-  return controller.evaluate(() =>
+function readStorage({ worker }: ExtensionHarness) {
+  return worker.evaluate(() =>
     chrome.storage.local.get([
       "piBrowserAgentSettings",
       "piBrowserAgentMcpServersV1",
@@ -118,14 +118,17 @@ async function expectReload(page: Page, entry: string, exit: () => Promise<void>
 test("opening Sessions alone does not migrate preferences or initialize model controls", async ({
   harness,
 }) => {
-  const { controller } = harness
-  await controller.evaluate(async () => {
-    await chrome.storage.local.set({
-      piBrowserAgentSettings: { modelProvider: "azure-openai-responses", fontSize: 20 },
-    })
-  })
-  const before = await readStorage(harness)
-  const page = await launch(harness, "sessions")
+  const { controller, context, worker } = harness
+  const url = `${controller.url()}?view=sessions`
+  // The conversation migrates legacy providers on storage changes, even without Sessions.
+  await controller.close()
+  const before = {
+    piBrowserAgentSettings: { modelProvider: "azure-openai-responses", fontSize: 20 },
+  }
+  await worker.evaluate((settings) => chrome.storage.local.set(settings), before)
+  const page = await context.newPage()
+  await page.goto(url)
+  await expect(page.locator("#sessions-page")).toBeVisible()
   await expect(page.locator("#sessions-table tr[data-session-id]")).toHaveCount(1)
   await expect(page.locator("#provider option")).toHaveCount(0)
   await expect(page.locator("#model-shortcut")).toBeHidden()
