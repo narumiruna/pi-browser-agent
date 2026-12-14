@@ -1,6 +1,10 @@
 import type { AgentMessage } from "@earendil-works/pi-agent-core"
 import type { ImageContent } from "@earendil-works/pi-ai"
 import { getLocale, t } from "../i18n/index.js"
+import {
+  SELECTED_ELEMENT_CONTEXT_HEADER,
+  SELECTED_TEXT_HEADER,
+} from "../runtime/element-context.js"
 import { activityText, conversationText } from "./conversation-copy.js"
 import { CopyButton, type CopyButtonKind } from "./copy-button.js"
 import { imageContentSource } from "./images.js"
@@ -90,21 +94,37 @@ function appendTextContent(container: HTMLElement, text: string): void {
   container.append(block)
 }
 
+function messageMarkdown(role: AgentMessage["role"], text: string): string {
+  if (role === "assistant") return text
+  if (role !== "user") return ""
+
+  // Browser selections and appended element JSON are page data, not authored Markdown.
+  if (
+    text.startsWith(`${SELECTED_TEXT_HEADER}\n`) ||
+    text.startsWith(`${SELECTED_ELEMENT_CONTEXT_HEADER}\n`)
+  ) {
+    return ""
+  }
+  const context = text.lastIndexOf(`\n\n${SELECTED_ELEMENT_CONTEXT_HEADER}\n`)
+  return context === -1 ? text : text.slice(0, context + 2)
+}
+
 function appendProse(
   container: HTMLElement,
   text: string,
-  markdown: boolean,
+  role: AgentMessage["role"],
   state: ContentState,
   streaming: boolean,
   blockKey = 0,
 ): void {
+  const markdown = messageMarkdown(role, text)
   if (!markdown) {
     appendTextContent(container, text)
     return
   }
   const block = document.createElement("div")
   block.className = "markdown"
-  block.append(renderMarkdown(text))
+  block.append(renderMarkdown(markdown, { breaks: role === "user" }))
   let diagramCount = 0
   for (const [index, pre] of block.querySelectorAll("pre").entries()) {
     const wrapper = document.createElement("div")
@@ -142,6 +162,7 @@ function appendProse(
     wrapper.append(table)
   }
   container.append(block)
+  if (markdown.length < text.length) appendTextContent(container, text.slice(markdown.length))
 }
 
 function activityItem(title: string, className: string): HTMLElement {
@@ -198,7 +219,7 @@ export function renderMessageContent(
     appendTextContent(container, text)
   } else if (typeof message.content === "string") {
     text = message.content
-    appendProse(container, text, message.role === "assistant", state, options.streaming === true)
+    appendProse(container, text, message.role, state, options.streaming === true)
     if (message.role === "assistant") answers.push(text)
   } else {
     const textParts: string[] = []
@@ -240,14 +261,7 @@ export function renderMessageContent(
       } else if (item.type === "text") {
         textParts.push(item.text)
         if (item.text) {
-          appendProse(
-            container,
-            item.text,
-            message.role === "assistant",
-            state,
-            options.streaming === true,
-            index,
-          )
+          appendProse(container, item.text, message.role, state, options.streaming === true, index)
         }
         if (message.role === "assistant") answers.push(item.text)
       } else if (item.type === "toolCall") {

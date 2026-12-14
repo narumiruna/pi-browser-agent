@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Pi Browser Agent
 
-Last updated: 2026-12-12
+Last updated: 2026-12-14
 
 Status: draft. This file does not establish store readiness or a prior store submission.
 
@@ -18,7 +18,7 @@ Ask questions about the page you are viewing and complete browser tasks with an 
 
 Read page text, point to an element, attach images, capture a visible region, or draw on a page before sending it. Review protected browser actions before they run. Optional bookmark access lets the assistant find matching or recent bookmarks. You can also add AGENTS-style instructions after the built-in instructions, configure remote tools, or import reviewed text skills.
 
-Open the Side Panel, choose a provider and model, add a credential, and send a prompt. View Mermaid diagrams, LaTeX equations, and highlighted code in answers. Conversations remain in your Chrome profile until removed. Close other conversation windows before clearing all session data.
+Open the Side Panel, choose a provider and model, add a credential, and send a prompt. View Mermaid diagrams, LaTeX equations, and highlighted code in your sent messages and the assistant's answers. Conversations remain in your Chrome profile until removed. Close other conversation windows before clearing all session data.
 
 Prompts, approved page content, images, and tool results can be sent to your selected provider. Optional remote tools receive confirmed arguments. Page-text reads exclude form controls and editable drafts; separately approved screenshots can still contain sensitive visible pixels. Escape rejects an open action confirmation and cancels device login. Cancellation cannot undo an operation already sent.
 
@@ -34,7 +34,7 @@ Support: https://github.com/narumiruna/pi-browser-agent/issues
 | Small promotional tile | Not supplied | Optional | None |
 | Marquee promotional tile | Not supplied | Optional | None |
 
-Before submission, review Screenshot 1 and consider a screenshot that shows a diagram, an equation, and highlighted code. Make sure screenshots show no credentials or private content.
+Before submission, review Screenshot 1 and consider a screenshot that shows a diagram, an equation, and highlighted code in a sent message. Make sure screenshots show no credentials or private content.
 
 ## Permissions justification
 
@@ -96,7 +96,7 @@ The GitHub release workflow assigns the next version from pending changesets.
 
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
-| Next release | 2026-12-12 | Render Mermaid diagrams, LaTeX equations, and highlighted code in answers. Keep one editable instructions field and append its text after the built-in instructions. | Draft; not submitted |
+| Next release | 2026-12-14 | Render Mermaid diagrams, LaTeX equations, and highlighted code in sent messages and answers. Keep one editable instructions field and append its text after the built-in instructions. | Draft; not submitted |
 | 0.12.1 | 2026-11-13 | Fix confirmation dismissal, page-text privacy, context invalidation, cancellation, conversation clearing, selected-text delivery, and credential flows. | Store status not verified |
 
 ## Review notes

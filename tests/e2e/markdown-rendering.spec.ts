@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import { configureMockCodex, launchExtensionHarness } from "./support/extension-harness.js"
 import { CODEX_RESPONSES_URL, finalTextResponse } from "./support/mock-codex.js"
 
-test("renders local diagrams, equations and highlighted code in a saved answer", async () => {
+test("renders local diagrams, equations and highlighted code in saved prompts and answers", async () => {
   const harness = await launchExtensionHarness()
   try {
     await configureMockCodex(harness)
@@ -31,17 +31,30 @@ test("renders local diagrams, equations and highlighted code in a saved answer",
         body: finalTextResponse(1, answer),
       }),
     )
-    await controller.locator("#prompt").fill("Show me diagrams, equations and code")
+    const prompt = [
+      "Show me $x^2$",
+      "```ts\nlet path = '/home/user/.local/bin/pi'\n```",
+      "| A | B |\n| - | - |\n| one | two |",
+      "```mermaid\nflowchart LR\n  Start --> End\n```",
+      "![remote](https://render-probe.invalid/prompt)",
+    ].join("\n\n")
+    await controller.locator("#prompt").fill(prompt)
     await controller.locator("#send").click()
 
-    async function verifyAnswer() {
+    async function verifyTranscript() {
       const transcript = controller.locator("#transcript")
-      await expect(transcript.locator("math")).toHaveCount(2)
-      await expect(transcript.locator('math[display="block"] mfrac')).toBeVisible()
-      await expect(transcript.locator(".hljs-keyword")).toHaveText("const")
-      const diagram = transcript.locator("iframe.mermaid-diagram.rendered")
-      await expect(diagram).toHaveCount(2)
-      for (const frame of await diagram.all()) {
+      const user = transcript.locator(".message.user")
+      const assistant = transcript.locator(".message.assistant")
+      await expect(user.locator("math msup")).toBeVisible()
+      await expect(user.locator(".hljs-keyword")).toHaveText("let")
+      await expect(user.locator(".table-scroll td")).toHaveText(["one", "two"])
+      await expect(user.locator(".mermaid-diagram.rendered")).toBeVisible()
+      await expect(assistant.locator("math")).toHaveCount(2)
+      await expect(assistant.locator('math[display="block"] mfrac')).toBeVisible()
+      await expect(assistant.locator(".hljs-keyword")).toHaveText("const")
+      const diagrams = assistant.locator("iframe.mermaid-diagram.rendered")
+      await expect(diagrams).toHaveCount(2)
+      for (const frame of await transcript.locator("iframe.mermaid-diagram.rendered").all()) {
         await expect(frame).toBeVisible()
         await expect(frame).toHaveAttribute("sandbox", "allow-scripts")
         const image = frame.contentFrame().locator("img")
@@ -53,7 +66,7 @@ test("renders local diagrams, equations and highlighted code in a saved answer",
         ).toBeGreaterThan(0)
         expect(await image.evaluate(() => globalThis.chrome?.runtime)).toBeUndefined()
       }
-      await expect(diagram.first().contentFrame().getByRole("img")).toHaveAttribute(
+      await expect(diagrams.first().contentFrame().getByRole("img")).toHaveAttribute(
         "alt",
         "Sample flowchart",
       )
@@ -63,9 +76,9 @@ test("renders local diagrams, equations and highlighted code in a saved answer",
       await expect(transcript.locator("img, svg:not([aria-hidden])")).toHaveCount(0)
       expect(await transcript.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0)
     }
-    await verifyAnswer()
+    await verifyTranscript()
     await controller.reload({ waitUntil: "domcontentloaded" })
-    await verifyAnswer()
+    await verifyTranscript()
     expect(remoteRequests).toEqual([])
     expect(harness.pageErrors).toEqual([])
   } finally {
