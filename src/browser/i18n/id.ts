@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "Kelola sesi",
+  Sessions: "Sesi",
+  "Search title or domain": "Cari berdasarkan judul atau domain",
+  "All statuses": "Semua status",
+  Current: "Sesi saat ini",
+  Saved: "Tersimpan",
+  "In use": "Sedang digunakan",
+  "Group by domain": "Kelompokkan berdasarkan domain",
+  "Multiple domains": "Beberapa domain",
+  "No recorded domain": "Tidak ada domain yang tercatat",
+  Created: "Dibuat",
+  "Last updated": "Terakhir diperbarui",
+  Actions: "Tindakan",
+  Resume: "Lanjutkan",
+  Fork: "Buat salinan",
+  "Delete “{title}” with all its branches and stored images?":
+    "Hapus “{title}” beserta semua cabang dan gambar yang tersimpan dalam percakapan ini?",
+  "No messages yet": "Belum ada pesan",
+  "No text": "Tidak ada teks",
+  "No reply yet": "Belum ada balasan",
+  "Preview unavailable": "Pratinjau tidak tersedia",
+  "No matching sessions": "Tidak ada sesi yang cocok",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "Buka “Sesi” dari panel samping untuk mengelola percakapan.",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "Tindakan pada sesi gagal. Periksa percakapan, draf, dan panel lain yang terbuka.",
+  "Fork of {title}": "Salinan {title}",
+  Close: "Tutup",
+  "Session forked": "Salinan sesi dibuat",
+  "Session deleted": "Sesi dihapus",
+
   "Reset page pinch zoom before capturing a region":
     "Atur ulang zoom cubit halaman sebelum mengambil area",
   "Capture region": "Tangkap area",

@@ -12,6 +12,11 @@ async function initialize(): Promise<void> {
     await initializeMicrophonePage()
     return
   }
+  if (view === "sessions") {
+    const { initializeSessionsPage } = await import("./sessions-page.js")
+    await initializeSessionsPage()
+    return
+  }
   if (view === "settings") {
     const { initializeSettingsPage } = await import("./settings-page.js")
     await initializeSettingsPage(params)
@@ -23,11 +28,13 @@ async function initialize(): Promise<void> {
 
 void initialize().catch((error) => {
   const outputId =
-    view === "settings"
-      ? "settings-error"
-      : view === "microphone"
-        ? "microphone-access-status"
-        : "error"
+    view === "sessions"
+      ? "sessions-error"
+      : view === "settings"
+        ? "settings-error"
+        : view === "microphone"
+          ? "microphone-access-status"
+          : "error"
   const output = document.getElementById(outputId)
   if (output) output.textContent = safeErrorMessage(error)
 })

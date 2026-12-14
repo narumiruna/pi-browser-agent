@@ -79,12 +79,20 @@ Chrome's speech service may process the audio. Only the editable transcript goes
 | --- | --- | --- |
 | `chrome.storage.local` (trusted contexts) | Provider API keys or Codex OAuth credentials, skills, MCP settings and tokens, model and thinking level, interface preferences, instructions, confirmation mode, active session ID, site approvals, Convenient approval fingerprints | Across restarts until changed, removed, or cleared |
 | `chrome.storage.session` | Undelivered context-menu selection for each window, Balanced approval fingerprints | Until delivery (selection), clearing, or Chrome restart |
-| IndexedDB `pi-browser-agent-sessions` | Complete messages, tool results, model state, names, timestamps, branches, and embedded images | Until retention removes them or the user deletes them |
+| IndexedDB `pi-browser-agent-sessions` | Complete messages, tool results, model state, names, timestamps, optional domain labels, branches, and embedded images | Until retention removes them or the user deletes them |
 | Memory | Live agent, partial streams, confirmations, login state, unsent images and selections, overlays, strokes, temporary region source, and skill reviews | Life of the relevant view, page, or worker at most |
 
 **Strict** asks for each protected operation. **Balanced** (new installations) remembers matching operations and targets or arguments until Chrome restarts. **Convenient** remembers them across restarts. Clearing approvals in Settings or changing modes clears both sets. No mode replaces Chrome permission. Form submissions, downloads, and protected clicks without a stable target always require fresh confirmation.
 
 Remembered approvals store fingerprints, not raw WebMCP arguments, bookmark queries, or full URLs. This restriction is specific to the approval records, not conversation history.
+
+### Session domain labels
+
+For local search and grouping, a session can store one normalized HTTP(S) hostname, such as `docs.example.com`. A second distinct hostname replaces it with **Multiple domains**, not a list of sites. Subdomains are distinct. The label excludes the scheme, credentials, port, path, query, and fragment.
+
+Pi uses an existing, validated tab context only after a successful page operation or an accepted submission with verified page content, such as a selected element or live-page annotation. Pi ignores tab displays, tab lists, URLs typed into the composer, failed operations, and unsent prompts when setting the label. This requires no additional permission, page read, or browsing-history access. The label is not sent to the model. The transcript can still contain URLs.
+
+**No recorded domain** means the label is absent, not that the session used no pages. Pi does not infer labels from older transcripts. A fork can omit the label when the source has inactive branches. Older builds can drop the label on save.
 
 ### General settings updates
 
@@ -108,6 +116,8 @@ IndexedDB normally retains the newest 50 sessions. Live sessions and invalid tre
 - With `/tree`, every branch, image, and copy of the active transcript counts toward the limit. Oversized saves fail rather than discard history. The previous saved record remains intact. Do not treat a malformed tree as a legacy session.
 - Switching branches preserves inactive paths locally. Only the active path goes to the provider on a later explicit request. Before downgrading, back up complete IndexedDB records. Avoid writing tree-enabled sessions with an older build if you need inactive branches.
 
-A session can have only one live owner. Close other conversation Side Panels and extension tabs before clearing all conversations. A refused clear leaves the original conversation intact. Deleting a session removes every local branch and embedded image in that record, not provider-held data.
+A fork counts as a separate session. Retention protects the source when the fork is created. Deleting a session removes its domain label, branches, and embedded images. It does not delete independent forks or provider-held data.
+
+A session can have only one live owner. Close other conversation Side Panels and extension tabs before clearing all conversations. A refused clear leaves the original conversation intact.
 
 After interruption, review the completed messages. Partial streams are not saved as complete messages, and mutations are not replayed automatically.

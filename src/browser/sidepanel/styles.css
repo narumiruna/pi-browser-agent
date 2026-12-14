@@ -534,6 +534,15 @@ body[data-busy="true"] .status-dot {
   display: none;
 }
 
+#manage-sessions {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--accent);
+}
+
 .session-menu-label {
   display: block;
   padding: 7px 11px 6px;

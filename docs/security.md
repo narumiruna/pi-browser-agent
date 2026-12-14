@@ -2,7 +2,7 @@
 
 ## Trust boundaries
 
-Trusted extension contexts include the Side Panel, Settings page, and MV3 service worker. Web pages, injected page results, bookmark titles and URLs, model output, WebMCP definitions, WebMCP results, GitHub repository responses, and imported skill metadata and bodies are untrusted.
+Trusted extension contexts include the Side Panel, Settings and Sessions tabs, and MV3 service worker. Web pages, injected page results, bookmark titles and URLs, model output, WebMCP definitions, WebMCP results, GitHub repository responses, and imported skill metadata and bodies are untrusted.
 
 Keep provider API keys and OAuth values in trusted extension storage. Never include them in runtime messages, the service worker, injected functions, model messages, tool results, IndexedDB sessions, or logs. Redact credentials from diagnostics.
 
@@ -84,6 +84,14 @@ Bookmark titles and URLs go to the selected model provider and the saved session
 Keep page content, selections, screenshots, tab metadata, bookmarks, and WebMCP results out of system instructions. Exclude form controls and editable subtrees from full-page and scoped text reads. A non-editable descendant must not bypass an editable ancestor. These exclusions do not remove saved content or hide pixels in a separately approved screenshot.
 
 See [permissions and data storage](permissions-and-storage.md) for voice, image, and transcript disclosures.
+
+## Session management controls
+
+Treat saved titles, [domain labels](permissions-and-storage.md#session-domain-labels), and excerpts as untrusted text, not links or approvals. Render previews as plain text without network requests. Exclude tool payloads, thinking, images, selection markers, and structured element context.
+
+Bind the action port to the extension ID, expected Sessions URL, top frame, window, and tab opened by the conversation. Validate messages in both directions. Limit messages to the action, request sequence, session IDs, expected revision, optional branch target and digest, and result status. Keep transcripts, domain labels, images, credentials, and arbitrary URLs off the port.
+
+Reject duplicate requests, stale targets, and conflicts with another live owner. Recheck pending saves and unsent work before replacing a conversation. Verify the selected tree path, not just its timestamp. Require confirmation for deletion. On disconnect, allow local browsing only. Never retry an action automatically after a lost reply.
 
 ## Conversation branch controls
 

@@ -15,6 +15,7 @@ import {
 } from "@earendil-works/pi-ai"
 import { safeErrorMessage } from "../auth/redaction.js"
 import { BrowserConfiguration } from "../configuration.js"
+import { t } from "../i18n/index.js"
 import { createImagegenTools } from "../imagegen/tool.js"
 import { McpManager } from "../mcp/manager.js"
 import {
@@ -23,20 +24,22 @@ import {
   type SelectedElementContext,
   serializeSelectedElementContext,
 } from "../runtime/element-context.js"
+import { mergeDomain } from "../sessions/session-domain.js"
+import { forkRecord, type SessionAction, selectSavedNode } from "../sessions/session-inspection.js"
 import { SessionLease } from "../sessions/session-lease.js"
 import {
+  assertSessionSize,
   compactSession,
   createSession,
-  MAX_SESSION_BYTES,
   type SessionRecord,
   SessionSizeLimitError,
   SessionStore,
   type SessionSummary,
-  sessionByteLength,
 } from "../sessions/session-store.js"
 import {
   createSessionTree,
   type SessionTree,
+  type SessionTreeSelection,
   selectTreeNode,
   syncSessionTree,
   validateSessionTree,
@@ -153,6 +156,7 @@ export class BrowserAgentRuntime {
   private skillRun?: SkillRun
   private persistChain: Promise<void> = Promise.resolve()
   private pageToolsEnabled = true
+  private submittedPage?: string
   private treeNavigating = false
   private treeNavigation?: Promise<void>
   private changingSession = false
@@ -239,6 +243,10 @@ export class BrowserAgentRuntime {
         this.callbacks.onAgentEvent(event)
         return
       }
+      if (event.type === "agent_start" && this.submittedPage) {
+        this.observePage(this.submittedPage)
+        this.submittedPage = undefined
+      }
       this.callbacks.onAgentEvent(event)
       if (event.type === "agent_start") await this.persist("running")
       if (event.type === "message_end") await this.persist("running")
@@ -272,6 +280,10 @@ export class BrowserAgentRuntime {
     }
     this.applySession(this.session)
     await saveActiveSessionId(this.session.id)
+  }
+
+  get activeSessionId(): string {
+    return this.session.id
   }
 
   get activeSession(): SessionRecord {
@@ -350,25 +362,11 @@ export class BrowserAgentRuntime {
         throw new Error(`Session persistence failed: ${safeErrorMessage(this.persistenceFailure)}`)
       const source = this.session
       const selection = selectTreeNode(this.getSessionTree(), nodeId)
-      const tools = this.availableBrowserTools()
-      const baseline = createInitialSystemMessage(
-        composeSystemPrompt(this.configuration.appSettings.agentInstructions, "", tools),
-        tools.map(toToolDeclaration),
-      )
-      if (!baseline) throw new Error("Missing system prompt and tools")
-      const candidate: SessionRecord = {
-        ...source,
-        updatedAt: Date.now(),
-        status: "idle",
-        model: {
-          provider: this.currentModel.provider,
-          id: this.currentModel.id,
-          thinkingLevel: this.agent.state.thinkingLevel,
-        },
-        messages: [baseline, ...selection.messages],
-        tree: selection.tree,
-      }
-      if (sessionByteLength(candidate) > MAX_SESSION_BYTES) throw new SessionSizeLimitError()
+      const candidate = this.branchRecord(source, selection, {
+        provider: this.currentModel.provider,
+        id: this.currentModel.id,
+        thinkingLevel: this.agent.state.thinkingLevel,
+      })
       const model = this.requireModel(candidate.model.provider, candidate.model.id)
       const protectedIds = await this.sessionLease.protectedSessionIds()
       assertCurrent()
@@ -395,6 +393,29 @@ export class BrowserAgentRuntime {
       }
       finishNavigation()
     }
+  }
+
+  private branchRecord(
+    source: SessionRecord,
+    selection: SessionTreeSelection,
+    model: SessionRecord["model"],
+  ): SessionRecord {
+    const tools = this.availableBrowserTools()
+    const baseline = createInitialSystemMessage(
+      composeSystemPrompt(this.configuration.appSettings.agentInstructions, "", tools),
+      tools.map(toToolDeclaration),
+    )
+    if (!baseline) throw new Error("Missing system prompt and tools")
+    const candidate: SessionRecord = {
+      ...source,
+      updatedAt: Date.now(),
+      status: "idle",
+      model,
+      messages: [baseline, ...selection.messages],
+      tree: selection.tree,
+    }
+    assertSessionSize(candidate)
+    return candidate
   }
 
   private assertNotNavigatingTree(): void {
@@ -466,6 +487,7 @@ export class BrowserAgentRuntime {
     elements: SelectedElementContext[] = [],
     usePage = true,
     assertSubmission?: () => void,
+    verifiedPage?: string,
   ): Promise<SubmissionMode> {
     assertSubmission?.()
     this.assertNotNavigatingTree()
@@ -516,9 +538,15 @@ export class BrowserAgentRuntime {
       this.agent.state.tools.push(...skillRun.tools(), ...imageTools, ...remoteTools)
       this.updateSystemPrompt(usePage)
       assertSubmission?.()
-      if (images.length > 0) await this.agent.prompt(multimodalUserMessage(content, images))
-      else await this.agent.prompt(content)
-      return "prompt"
+      // Only an accepted prompt with verified attachments associates a page. Queuing is not acceptance.
+      this.submittedPage = usePage && (elements.length || images.length) ? verifiedPage : undefined
+      try {
+        if (images.length > 0) await this.agent.prompt(multimodalUserMessage(content, images))
+        else await this.agent.prompt(content)
+        return "prompt"
+      } finally {
+        this.submittedPage = undefined
+      }
     }
     assertSubmission?.()
     this.queueStreamingMessage(streamingBehavior, content, images)
@@ -585,14 +613,111 @@ export class BrowserAgentRuntime {
 
   async deleteSession(id: string): Promise<void> {
     await this.changeSession(async () => {
-      if (id !== this.session.id) {
-        await this.sessions.delete(id)
-        return
+      if (id === this.session.id) await this.stopAgent()
+      await this.removeSession(id)
+    })
+  }
+
+  private async removeSession(id: string, updatedAt?: number, guard?: () => void): Promise<void> {
+    if (id !== this.session.id) {
+      return this.sessionLease.withTarget(id, async () => {
+        guard?.()
+        await this.sessions.delete(id, updatedAt)
+      })
+    }
+    const model = this.configuredModel()
+    const replacement = createSession(
+      model.id,
+      model.provider,
+      this.configuration.appSettings.thinkingLevel,
+    )
+    const claimed = await this.sessionLease.claim(replacement.id, async () => {
+      guard?.()
+      await this.sessions.delete(id, updatedAt, replacement)
+      return true
+    })
+    if (!claimed) throw new Error("Unable to claim a replacement session")
+    await this.activateCommitted(replacement, model)
+  }
+
+  private async activateCommitted(record: SessionRecord, model: Model<Api>): Promise<void> {
+    this.session = record
+    this.applySession(record, model)
+    // The lease and transcript have already committed. A failed startup preference must not
+    // leave the composer showing the old conversation or discard a restored branch draft.
+    try {
+      await saveActiveSessionId(record.id)
+    } catch (error) {
+      this.callbacks.onPersistenceError?.(
+        `Saving the active session ID failed: ${safeErrorMessage(error)}`,
+      )
+    }
+  }
+
+  /** Requests from the manager must not stop a run or switch before the target is verified. */
+  async manageSession(
+    request: SessionAction,
+    assertReady: () => void,
+    prepareDraft: (draft: SessionTreeSelection["draft"]) => void,
+  ): Promise<void> {
+    if (this.isBusy) throw new Error("Wait for the current operation to finish")
+    const owner = this.session.id
+    const guard = () => {
+      assertReady()
+      if (
+        this.shuttingDown ||
+        this.configuration.isChangingAuth ||
+        this.agent.state.isStreaming ||
+        this.sessionLease.sessionId !== owner ||
+        this.agent.sessionId !== owner ||
+        this.session.id !== owner ||
+        this.failedPersistRevision > 0
+      )
+        throw new Error("The conversation changed or could not be saved")
+    }
+    const { id, updatedAt } = request
+    const inspect = async () => {
+      const record = await this.sessions.inspect(id)
+      if (!record || record.updatedAt !== updatedAt)
+        throw new Error("The saved conversation changed")
+      return record
+    }
+
+    await this.changeSession(async () => {
+      await this.persistChain
+      guard()
+      if (request.action === "delete") return this.removeSession(id, updatedAt, guard)
+      if (request.action === "fork") {
+        return this.sessionLease.withTarget(id, async (protectedIds) => {
+          const source = await inspect()
+          const fork = forkRecord(source, t("Fork of {title}", { title: source.title }))
+          guard()
+          await this.sessions.put(fork, new Set([...protectedIds, id]))
+        })
       }
-      const model = this.configuredModel()
-      await this.stopAgent()
-      await this.sessions.delete(id)
-      await this.activateNewSession(model, "Unable to claim a replacement session")
+
+      // claim() holds the previous lease until preparation, including the branch write, succeeds.
+      let activation: { record: SessionRecord; model: Model<Api> } | undefined
+      const claimed = await this.sessionLease.claim(id, async () => {
+        let record = await inspect()
+        const model = this.requireModel(record.model.provider, record.model.id)
+        if (request.action === "tree") {
+          if (!request.target) throw new Error("Missing branch target")
+          const selection = await selectSavedNode(record, request.target)
+          record = this.branchRecord(record, selection, record.model)
+          const protectedIds = await this.sessionLease.protectedSessionIds()
+          guard()
+          prepareDraft(selection.draft)
+          await this.sessions.put(record, protectedIds)
+        } else {
+          guard()
+          if (record.status === "running") record = await this.normalizeClaimedSession(record)
+        }
+        activation = { record, model }
+        return true
+      })
+      if (!claimed || !activation) throw new Error("That session is open in another Side Panel")
+      await this.activateCommitted(activation.record, activation.model)
     })
   }
 
@@ -728,13 +853,30 @@ export class BrowserAgentRuntime {
     this.agent.state.tools = this.availableBrowserTools()
   }
 
+  private observePage(url: string): void {
+    const next = mergeDomain(this.session.domain, url)
+    if (next !== this.session.domain) this.session = { ...this.session, domain: next }
+  }
+
   private availableBrowserTools(): AgentTool[] {
+    const generation = this.preparationGeneration
+    const owner = this.session?.id
     const enabled = new Set(this.configuration.appSettings.enabledTools)
     return createBrowserTools(
       this.callbacks.confirm,
       () => this.pageToolsEnabled,
       () => {
         this.pageToolsEnabled = true
+      },
+      (url) => {
+        if (
+          owner &&
+          this.session?.id === owner &&
+          generation === this.preparationGeneration &&
+          this.agent.state.isStreaming &&
+          !this.shuttingDown
+        )
+          this.observePage(url)
       },
     ).filter((tool) => enabled.has(tool.name))
   }

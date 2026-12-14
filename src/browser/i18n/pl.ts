@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "Zarządzaj sesjami",
+  Sessions: "Sesje",
+  "Search title or domain": "Szukaj według tytułu lub domeny",
+  "All statuses": "Wszystkie stany",
+  Current: "Bieżąca",
+  Saved: "Zapisana",
+  "In use": "W użyciu",
+  "Group by domain": "Grupuj według domeny",
+  "Multiple domains": "Wiele domen",
+  "No recorded domain": "Brak zapisanej domeny",
+  Created: "Utworzono",
+  "Last updated": "Ostatnia aktualizacja",
+  Actions: "Działania",
+  Resume: "Wznów",
+  Fork: "Utwórz kopię",
+  "Delete “{title}” with all its branches and stored images?":
+    "Usunąć rozmowę „{title}” wraz ze wszystkimi jej gałęziami i zapisanymi obrazami?",
+  "No messages yet": "Nie ma jeszcze wiadomości",
+  "No text": "Brak tekstu",
+  "No reply yet": "Nie ma jeszcze odpowiedzi",
+  "Preview unavailable": "Podgląd niedostępny",
+  "No matching sessions": "Brak pasujących sesji",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "Aby zarządzać rozmowami, otwórz „Sesje” w panelu bocznym.",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "Nie udało się wykonać działania na sesji. Sprawdź rozmowę, szkic i inne otwarte panele.",
+  "Fork of {title}": "Kopia sesji „{title}”",
+  Close: "Zamknij",
+  "Session forked": "Utworzono kopię sesji",
+  "Session deleted": "Usunięto sesję",
+
   "Reset page pinch zoom before capturing a region":
     "Zresetuj powiększenie gestem szczypania przed przechwyceniem obszaru",
   "Capture region": "Przechwyć obszar",

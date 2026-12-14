@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "管理工作階段",
+  Sessions: "工作階段",
+  "Search title or domain": "搜尋標題或網域",
+  "All statuses": "所有狀態",
+  Current: "目前",
+  Saved: "已儲存",
+  "In use": "使用中",
+  "Group by domain": "依網域分組",
+  "Multiple domains": "多個網域",
+  "No recorded domain": "未記錄網域",
+  Created: "建立時間",
+  "Last updated": "上次更新",
+  Actions: "操作",
+  Resume: "繼續",
+  Fork: "建立副本",
+  "Delete “{title}” with all its branches and stored images?":
+    "要刪除「{title}」及其所有分支和已儲存的圖片嗎？",
+  "No messages yet": "尚無訊息",
+  "No text": "沒有文字",
+  "No reply yet": "尚未回覆",
+  "Preview unavailable": "無法預覽",
+  "No matching sessions": "沒有符合條件的工作階段",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "請從側邊面板開啟「工作階段」來管理對話。",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "工作階段操作失敗。請檢查對話、草稿和其他開啟的面板。",
+  "Fork of {title}": "{title} 的副本",
+  Close: "關閉",
+  "Session forked": "已建立工作階段副本",
+  "Session deleted": "已刪除工作階段",
+
   "Reset page pinch zoom before capturing a region": "擷取區域前請重設頁面的雙指縮放",
   "Capture region": "擷取區域",
   "Cancel region capture": "取消區域擷取",

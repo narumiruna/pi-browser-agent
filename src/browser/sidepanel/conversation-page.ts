@@ -51,6 +51,7 @@ import { RegionCaptureController } from "./region-capture.js"
 import { ScreenshotAnnotationController } from "./screenshot-annotation.js"
 import { SessionPicker } from "./session-picker.js"
 import { SessionTreeDialog } from "./session-tree-dialog.js"
+import { createSessionsOpener, type SessionAction } from "./sessions-channel.js"
 import { SlashCommandMenu } from "./slash-command-menu.js"
 import { escapeRestoredPrompt, parseSlashCommand, type SlashCommandName } from "./slash-commands.js"
 import { applyAppearance, element, run, setErrorOutput } from "./ui.js"
@@ -110,6 +111,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
       for (const disclosure of disclosures) disclosure.open = false
     },
   })
+  const manageSessionsButton = element<HTMLButtonElement>("manage-sessions")
   const newSessionButton = element<HTMLButtonElement>("new-session")
   const confirmDialog = element<HTMLDialogElement>("confirm-dialog")
   const confirmMessage = element<HTMLElement>("confirm-message")
@@ -366,6 +368,8 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
       regionCapture?.occupied === true ||
       pageAnnotation?.occupied === true ||
       annotationSubmissionAbort !== undefined
+    manageSessionsButton.disabled =
+      navigationBusy || pickerActive || pickerStarting || Boolean(pickerStopping)
     newSessionButton.disabled = navigationBusy
     sessionPicker.setDisabled(navigationBusy)
     element<HTMLButtonElement>("rename-session").disabled = navigationBusy
@@ -442,6 +446,8 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
 
   async function refreshSessions(): Promise<void> {
     const sessions = await runtime.listSessions()
+    if (disposed) return
+    sessionsOpener.refresh()
     sessionPicker.setOptions(
       sessions.map((session) => ({
         value: session.id,
@@ -493,6 +499,8 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
         streaming: preparing,
       }),
   })
+
+  const sessionsOpener = createSessionsOpener(handleSessionAction, () => runtime.activeSessionId)
 
   screenshotAnnotation = new ScreenshotAnnotationController({
     async onAttach(image) {
@@ -1038,22 +1046,87 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
     try {
       const draft = await runtime.navigateTree(nodeId, accept)
       if (disposed) return
-      transcriptPathVersion += 1
-      if (
-        promptInput.value === draftText &&
-        composerImages.length === 0 &&
-        selectedElements.length === 0 &&
-        pendingPasteOperations === 0
-      ) {
-        promptInput.value = escapeRestoredPrompt(draft.text)
-        composerImages = restored
-        renderComposerImages()
-        resizePromptInput()
-      } else {
-        setError(t("Branch changed. Your newer draft and attachments were retained."))
-      }
+      restoreBranchDraft(draft.text, restored, draftText)
       renderMessages()
       await refreshSessions().catch(setError)
+    } finally {
+      commandInProgress = false
+      releaseSubmissionGuard(guard)
+    }
+  }
+
+  function restoreBranchDraft(
+    text: string,
+    restored: typeof composerImages,
+    draftText: string,
+  ): void {
+    transcriptPathVersion += 1
+    if (
+      promptInput.value === draftText &&
+      composerImages.length === 0 &&
+      selectedElements.length === 0 &&
+      pendingPasteOperations === 0
+    ) {
+      promptInput.value = escapeRestoredPrompt(text)
+      composerImages = restored
+      renderComposerImages()
+      resizePromptInput()
+    } else {
+      setError(t("Branch changed. Your newer draft and attachments were retained."))
+    }
+  }
+
+  async function handleSessionAction(
+    request: SessionAction,
+    assertConnected: () => void,
+  ): Promise<void> {
+    const switches =
+      request.action === "tree" ||
+      request.action === "resume" ||
+      (request.action === "delete" && request.id === runtime.activeSessionId)
+    const draftText = promptInput.value
+    const guard = {}
+    const assertReady = () => {
+      assertConnected()
+      if (
+        disposed ||
+        activeSubmissionGuard !== guard ||
+        authentication?.isBusy ||
+        pickerActive ||
+        pickerStarting ||
+        pickerStopping ||
+        pageAnnotation?.occupied ||
+        regionCapture?.occupied ||
+        voiceInputStarting ||
+        voiceInput?.active ||
+        pendingPasteOperations ||
+        document.querySelector("dialog[open]") ||
+        (switches && (promptInput.value || composerImages.length || selectedElements.length))
+      ) {
+        throw new Error(
+          t("Session action failed. Check the conversation, draft and other open panels."),
+        )
+      }
+    }
+    if (activeSubmissionGuard || commandInProgress || runtime.isBusy) throw new Error("Busy")
+    activeSubmissionGuard = guard
+    commandInProgress = true
+    updateSendButton()
+    try {
+      let draft: { text: string; images: typeof composerImages } | undefined
+      await runtime.manageSession(request, assertReady, ({ text, images }) => {
+        draft = {
+          text,
+          images: restoreComposerImages(images).map((image) => ({
+            ...image,
+            id: crypto.randomUUID(),
+          })),
+        }
+      })
+      if (disposed) return
+      if (draft) restoreBranchDraft(draft.text, draft.images, draftText)
+      if (switches) await refreshActiveSessionUi().catch(setError)
+      else await refreshSessions().catch(setError)
     } finally {
       commandInProgress = false
       releaseSubmissionGuard(guard)
@@ -1322,9 +1395,10 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
           submittedElements.map((element) => element.context),
           usePage,
         ] as const
-        const submission = withAnnotation
-          ? runtime.submit(...submissionArgs, assertSubmission)
-          : runtime.submit(...submissionArgs)
+        const submission =
+          withAnnotation || submittedElements.length > 0
+            ? runtime.submit(...submissionArgs, assertSubmission, submissionTabContext?.url)
+            : runtime.submit(...submissionArgs)
         const mode = await submission
         if (mode !== "prompt") {
           accept()
@@ -1495,6 +1569,23 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
   })
   element<HTMLButtonElement>("open-settings").addEventListener("click", () => {
     void run(() => openSettingsTab(), setError)
+  })
+  manageSessionsButton.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault()
+      event.stopPropagation()
+      sessionPicker.close(true)
+    }
+  })
+  manageSessionsButton.addEventListener("click", () => {
+    sessionPicker.close(true)
+    if (
+      disposed ||
+      manageSessionsButton.disabled ||
+      document.body.dataset.conversationReady !== "true"
+    )
+      return
+    void run(() => sessionsOpener.open(), setError)
   })
   newSessionButton.addEventListener("click", () => {
     if (!commandInProgress) void run(() => createSession(), setError)
@@ -1689,10 +1780,15 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
       if (!isPresentationBusy()) setRunStatus("settingsSaved")
     }, setError)
   })
-  window.addEventListener("focus", () => void refreshPickerShortcut())
+  window.addEventListener("focus", () => {
+    void refreshPickerShortcut()
+    if (document.body.dataset.conversationReady === "true" && !isPresentationBusy())
+      void refreshSessions().catch(setError)
+  })
   window.addEventListener("pagehide", () => {
     disposed = true
     languageWatcher?.()
+    sessionsOpener.dispose()
     document.body.dataset.conversationReady = "false"
     pickerStartVersion += 1
     disconnectPickerShortcut?.()

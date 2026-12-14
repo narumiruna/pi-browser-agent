@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "सत्र प्रबंधित करें",
+  Sessions: "सत्र",
+  "Search title or domain": "शीर्षक या डोमेन से खोजें",
+  "All statuses": "सभी स्थितियाँ",
+  Current: "वर्तमान",
+  Saved: "सहेजा गया",
+  "In use": "उपयोग में है",
+  "Group by domain": "डोमेन के अनुसार समूह बनाएँ",
+  "Multiple domains": "कई डोमेन",
+  "No recorded domain": "कोई डोमेन दर्ज नहीं है",
+  Created: "बनाने की तारीख",
+  "Last updated": "पिछला अपडेट",
+  Actions: "कार्रवाइयाँ",
+  Resume: "जारी रखें",
+  Fork: "कॉपी बनाएँ",
+  "Delete “{title}” with all its branches and stored images?":
+    "क्या “{title}” को उसकी सभी शाखाओं और सहेजे गए चित्रों सहित मिटाएँ?",
+  "No messages yet": "अभी कोई संदेश नहीं है",
+  "No text": "कोई टेक्स्ट नहीं है",
+  "No reply yet": "अभी कोई जवाब नहीं मिला",
+  "Preview unavailable": "पूर्वावलोकन उपलब्ध नहीं है",
+  "No matching sessions": "कोई मेल खाता सत्र नहीं मिला",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "बातचीत प्रबंधित करने के लिए साइड पैनल से “सत्र” खोलें।",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "सत्र पर कार्रवाई नहीं हो सकी। बातचीत, ड्राफ़्ट और अन्य खुले पैनल जाँचें।",
+  "Fork of {title}": "{title} की कॉपी",
+  Close: "बंद करें",
+  "Session forked": "सत्र की कॉपी बनाई गई",
+  "Session deleted": "सत्र मिटाया गया",
+
   "Reset page pinch zoom before capturing a region": "क्षेत्र कैप्चर करने से पहले पेज का पिंच ज़ूम रीसेट करें",
   "Capture region": "क्षेत्र कैप्चर करें",
   "Cancel region capture": "क्षेत्र कैप्चर रद्द करें",

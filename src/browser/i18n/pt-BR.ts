@@ -1,6 +1,37 @@
 import type { Catalog } from "./en.js"
 
 export default {
+  "Manage sessions": "Gerenciar sessões",
+  Sessions: "Sessões",
+  "Search title or domain": "Pesquisar por título ou domínio",
+  "All statuses": "Todos os estados",
+  Current: "Atual",
+  Saved: "Salva",
+  "In use": "Em uso",
+  "Group by domain": "Agrupar por domínio",
+  "Multiple domains": "Vários domínios",
+  "No recorded domain": "Nenhum domínio registrado",
+  Created: "Criação",
+  "Last updated": "Última atualização",
+  Actions: "Ações",
+  Resume: "Retomar",
+  Fork: "Duplicar",
+  "Delete “{title}” with all its branches and stored images?":
+    "Excluir “{title}” com todas as ramificações e imagens salvas desta conversa?",
+  "No messages yet": "Ainda não há mensagens",
+  "No text": "Sem texto",
+  "No reply yet": "Ainda sem resposta",
+  "Preview unavailable": "Prévia indisponível",
+  "No matching sessions": "Nenhuma sessão corresponde à pesquisa",
+  "Open Sessions from the Side Panel to manage conversations.":
+    "Abra “Sessões” no painel lateral para gerenciar as conversas.",
+  "Session action failed. Check the conversation, draft and other open panels.":
+    "Não foi possível executar a ação na sessão. Verifique a conversa, o rascunho e os outros painéis abertos.",
+  "Fork of {title}": "Cópia de {title}",
+  Close: "Fechar",
+  "Session forked": "Sessão duplicada",
+  "Session deleted": "Sessão excluída",
+
   "Reset page pinch zoom before capturing a region":
     "Redefina o zoom por pinça da página antes de capturar uma região",
   "Capture region": "Capturar região",

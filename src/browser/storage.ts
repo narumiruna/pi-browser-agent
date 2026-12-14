@@ -136,7 +136,7 @@ export async function getSettings(): Promise<AppSettings> {
   return settingsFromStorage(value)
 }
 
-function settingsFromStorage(stored: unknown): AppSettings {
+export function settingsFromStorage(stored: unknown): AppSettings {
   const value = stored as
     | (Partial<AppSettings> & { disabledTools?: unknown; systemPrompt?: unknown })
     | undefined

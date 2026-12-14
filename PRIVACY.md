@@ -1,6 +1,6 @@
 # Privacy Policy for Pi Browser Agent
 
-**Effective date:** November 12, 2026
+**Effective date:** December 14, 2026
 
 Pi Browser Agent is a Chrome extension that provides an AI assistant for the page the user is viewing. This policy explains what information Pi Browser Agent handles, why it is handled, where it is stored, and when it is shared.
 
@@ -24,6 +24,12 @@ Pi Browser Agent handles prompts, editable voice transcripts, attached images, m
 A user can also draw freehand marks over a live, approved HTTP(S) page while the conversation is idle. Pen choices and raw strokes remain in memory and are not sent to the model or saved in a session. Drawing alone makes no screenshot or provider request. Explicit **Send** uses existing screenshot consent to capture one ordinary PNG of the visible page, including the marks and a slight 1% shield tint. The image can contain sensitive visible content, including visible iframe pixels. This does not inspect iframe DOM or change page-owned content. Live page content can move beneath marks; marks do not automatically follow elements.
 
 If capture fails, editable marks remain only when the original page context and protection are safe. After a later submission failure, the PNG preview and text remain for manual retry without another capture. Cancellation or page/context/protection changes discard unsent strokes; raw strokes are not recoverable after the page or panel closes. A sent PNG goes to the selected provider and is retained like other conversation images. Removing the drawing surface does not delete a sent image or authorize a browser action. See [page drawing and verification status](docs/page-annotation.md).
+
+### Finding saved conversations
+
+The Sessions tab searches saved titles and domain labels and previews text from the latest exchange locally. Browsing these records makes no network request and does not read Chrome browsing history.
+
+To group sessions by site, Pi Browser Agent can save one hostname from a successful page operation on a verified tab or from submitted content tied to a verified page, such as a selected element or live-page annotation. A different hostname replaces the first with a multiple-domain label. The label contains no URL path, query, port, credentials, or fragment. Viewing a tab or typing a URL alone does not set it. The label stays in the Chrome profile. A URL can still appear in conversation content shared with a provider.
 
 ### Region capture
 
@@ -111,6 +117,7 @@ Pi Browser Agent does not sell user data, transfer it to data brokers or adverti
 - Provider credentials, MCP server configurations and tokens, installed skill records (including disabled bodies), settings, the active session identifier, approved origins, and Convenient approval fingerprints remain in `chrome.storage.local` until removed, cleared, or extension data is deleted.
 - An undelivered context-menu selection and Balanced approval fingerprints remain in `chrome.storage.session` until consumed, cleared, or the browser session ends.
 - Conversation records are stored in the extension's IndexedDB database. Pi Browser Agent limits each serialized session record to 5 MB. When space is limited, saved conversations can lose images and older messages. The Side Panel reports this loss to the user. See [retention and recovery](docs/permissions-and-storage.md#retention-and-recovery).
+- Forking creates a separate local copy of the active conversation history, including its images and tool results. Deleting a session removes its domain label, all branches, and embedded images. Delete each fork separately to remove its copy.
 - Partial streaming output, unsent pasted or annotated image previews, editable screenshot/page-drawing strokes and pen choices, unsent selected-element chips, live picker/page-drawing/region/operation state, region rectangles and temporary worker-local source PNGs, and skill source/candidate/review data are kept only in memory for the relevant Side Panel, Settings page, page, or worker lifetime.
 - Sent selected-element JSON is stored as untrusted user-message text. Sent annotated images are embedded like other user images; an original screenshot and its annotated copy can both consume session storage. Live-page drawing adds one image, without a separate unmarked screenshot or persisted raw strokes. Deleting the containing session removes its local embedded image; session restore does not recreate a drawing surface or resend it.
 

@@ -2,6 +2,11 @@ import type { AgentMessage } from "@earendil-works/pi-agent-core"
 import { IDBObjectStore as FakeObjectStore, IDBFactory } from "fake-indexeddb"
 import { describe, expect, test, vi } from "vitest"
 import {
+  SELECTED_ELEMENT_CONTEXT_HEADER,
+  SELECTED_TEXT_HEADER,
+} from "../../src/browser/runtime/element-context.js"
+import { sessionPreview } from "../../src/browser/sessions/session-inspection.js"
+import {
   compactSession,
   createSession as createSessionRecord,
   MAX_SESSION_BYTES,
@@ -446,6 +451,79 @@ describe("persistent session tree storage", () => {
     })
   })
 
+  test("previews only the last active exchange, without thinking, images, selection data or earlier replies", () => {
+    const record = treeSession()
+    expect(sessionPreview(record)).toEqual({ user: "First request", assistant: "First answer" })
+    if (!record.tree) throw new Error("Missing tree")
+    const root = selectTreeNode(record.tree, null)
+    expect(sessionPreview({ ...record, tree: root.tree, messages: root.messages })).toEqual({
+      user: null,
+      assistant: null,
+    })
+    const message = (content: string) => ({ role: "user" as const, content, timestamp: 3 })
+    const { messages } = record
+    for (const [content, user] of [
+      [`${SELECTED_TEXT_HEADER}\nprivate`, ""],
+      [`<img>\n\n${SELECTED_ELEMENT_CONTEXT_HEADER}\nprivate`, "<img>"],
+      ["x".repeat(500), `${"x".repeat(320)}…`],
+    ] as const) {
+      expect(
+        sessionPreview({ ...createSession("gpt-5.4"), messages: [...messages, message(content)] }),
+      ).toEqual({ user, assistant: null })
+    }
+  })
+
+  test("rejects unreadable linear history without changing it or preventing deletion", async () => {
+    const db = new IDBFactory()
+    const store = new SessionStore(db)
+    const original = createSession("gpt-5.4")
+    await store.put(original)
+    const malformed = { ...original, messages: [null] }
+    await rawRecord(db, original.id, malformed)
+    await expect(store.inspect(original.id)).rejects.toThrow("messages")
+    expect(await rawRecord(db, original.id)).toEqual(malformed)
+    await store.delete(original.id, original.updatedAt)
+    expect(await store.inspect(original.id)).toBeUndefined()
+  })
+
+  test("lists only valid host labels, ignores malformed stored labels without rewriting them", async () => {
+    const db = new IDBFactory()
+    const store = new SessionStore(db)
+    const record = treeSession()
+    for (const domain of ["docs.example.com", null]) {
+      await store.put({ ...record, domain })
+      expect(await store.list()).toMatchObject([{ domain }])
+    }
+    const invalid = { ...record, domain: "user:password@example.com/path" }
+    await expect(store.put(invalid)).rejects.toThrow("domain")
+    await rawRecord(db, record.id, invalid)
+    expect((await store.list())[0]).not.toHaveProperty("domain")
+    expect(await store.inspect(record.id)).toEqual(record)
+    expect(await rawRecord(db, record.id)).toEqual(invalid)
+  })
+
+  test("omits an optional hostname before a record at the limit would lose history", async () => {
+    const store = new SessionStore(new IDBFactory())
+    const record = createSession("gpt-5.4")
+    const message = { role: "user" as const, content: "", timestamp: 1 }
+    record.messages = [message]
+    message.content = "x".repeat(MAX_SESSION_BYTES - sessionByteLength(record))
+    await store.put({ ...record, domain: "example.org" })
+    expect(await store.inspect(record.id)).toEqual(record)
+  })
+
+  test("a stale delete or failed replacement leaves the entire original record", async () => {
+    const store = new SessionStore(new IDBFactory())
+    const original = treeSession()
+    const existing = createSession("gpt-5.4")
+    await store.put(original)
+    await store.put(existing)
+    await expect(store.delete(original.id, original.updatedAt - 1)).rejects.toThrow()
+    await expect(store.delete(original.id, original.updatedAt, existing)).rejects.toThrow()
+    expect(await store.inspect(original.id)).toEqual(original)
+    expect(await store.inspect(existing.id)).toEqual(existing)
+  })
+
   test("keeps tree metadata unchanged during Azure migration and interruption", async () => {
     const indexedDb = new IDBFactory()
     const store = new SessionStore(indexedDb)
@@ -454,6 +532,9 @@ describe("persistent session tree storage", () => {
     session.status = "running"
     await store.put(session)
     const expected = { ...session, model: { ...session.model, provider: "azure" } }
+    await expect(store.inspect(session.id)).resolves.toEqual(expected)
+    await expect(rawRecord(indexedDb, session.id)).resolves.toEqual(session)
+    await expect(store.inspect("missing")).resolves.toBeUndefined()
     await expect(store.get(session.id)).resolves.toEqual(expected)
     await expect(rawRecord(indexedDb, session.id)).resolves.toEqual(expected)
     await store.markSessionInterrupted(session.id)
@@ -514,6 +595,7 @@ describe("persistent session tree storage", () => {
     if (kind === "invalid messages") malformed.messages = { 0: { role: "system" } }
     if (kind === "bad record") malformed.model = null
     await rawRecord(indexedDb, session.id, malformed)
+    await expect(store.inspect(session.id)).rejects.toThrow(/session tree|active messages/)
     await expect(store.get(session.id)).rejects.toThrow(/session tree|active messages/)
     await expect(store.get(session.id)).rejects.toThrow(/session tree|active messages/)
     await expect(rawRecord(indexedDb, session.id)).resolves.toEqual(malformed)
