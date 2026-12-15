@@ -100,6 +100,15 @@ describe("restricted message Markdown", () => {
       expect(container.querySelector("li")?.textContent).toBe("Actual list item")
     })
 
+    test("keeps display delimiters in a multiline code span literal", () => {
+      const example = `${open}x${close}`
+      const container = render(`\`before\n${example}\nafter\`\n${open}\na\n+ b\n${close}`)
+      expect(container.querySelector("code")?.textContent).toBe(`before ${example} after`)
+      expect(container.querySelectorAll("math")).toHaveLength(1)
+      expect(container.querySelector("math mrow")?.textContent).toBe("a+b")
+      expect(container.querySelector("li")).toBeNull()
+    })
+
     test("renders aligned equations with cases and annotations in a sent prompt", () => {
       const equation = String.raw`\begin{aligned}
 v &= \begin{cases}u, & T \le t, \\ v_0, & T > t\end{cases}\\[4pt]
@@ -140,6 +149,18 @@ v &= \begin{cases}u, & T \le t, \\ v_0, & T > t\end{cases}\\[4pt]
       expect(container.textContent).toBe(equation)
       expect(container.querySelector("math, em, li")).toBeNull()
     })
+  })
+
+  test("matches the enclosing backtick run even with a shorter run inside it", () => {
+    const container = render("Try **``before `\n$$\nx\n$$\nafter``**", true)
+    expect(container.querySelector("strong code")?.textContent).toBe("before ` $$ x $$ after")
+    expect(container.querySelector("math")).toBeNull()
+  })
+
+  test("does not extend a code span from an escaped backtick or across paragraphs", () => {
+    const container = render("\\`before\n$$x$$\nafter`\n\\[y\\]\n\n`next`")
+    expect(container.querySelectorAll(":scope > .math-display")).toHaveLength(2)
+    expect(container.querySelector("code")?.textContent).toBe("next")
   })
 
   test("keeps display pairs in prose inline and leaves code and escaped openers alone", () => {

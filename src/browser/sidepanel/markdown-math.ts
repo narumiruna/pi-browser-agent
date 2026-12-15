@@ -1,5 +1,5 @@
 import katex from "katex"
-import type { TokenizerAndRendererExtension } from "marked"
+import { Lexer, type Token, type TokenizerAndRendererExtension } from "marked"
 
 const delimiters = [
   { display: true, pattern: /^\$\$((?:\\[\s\S]|[^\\$]){1,2048})\$\$(?!\$)/ },
@@ -18,6 +18,22 @@ function tokenizeMath(source: string) {
   }
 }
 
+function continuesCodeSpan(previous: Token | undefined, source: string): boolean {
+  if (previous?.type !== "paragraph" || !previous.raw.includes("`")) return false
+  const continuation = Lexer.rules.block.gfm.paragraph.exec(source)?.[0]
+  if (!continuation?.includes("`")) return false
+
+  // Marked clips the paragraph at the start hint, before it parses inline code.
+  const paragraph = previous.raw + continuation
+  let spanEnd = 0
+  for (const run of previous.raw.matchAll(/\\.|`+/g)) {
+    if (run.index < spanEnd || run[0].startsWith("\\")) continue
+    const span = Lexer.rules.inline.gfm.code.exec(paragraph.slice(run.index))
+    if (span) spanEnd = run.index + span[0].length
+  }
+  return spanEnd > previous.raw.length
+}
+
 export function mathExtensions(
   escapeText: (text: string) => string,
 ): TokenizerAndRendererExtension[] {
@@ -29,12 +45,14 @@ export function mathExtensions(
         const line = /\n {0,3}(?:\$\$|\\\[)/.exec(source)
         if (line) return line.index + 1
       },
-      tokenizer(source) {
+      tokenizer(source, tokens) {
         const indent = source.match(/^ {0,3}/)?.[0] ?? ""
         const token = tokenizeMath(source.slice(indent.length))
         if (!token?.display) return
         const raw = indent + token.raw
-        if (/^[ \t]*(?:\n|$)/.test(source.slice(raw.length))) return { ...token, raw }
+        if (!/^[ \t]*(?:\n|$)/.test(source.slice(raw.length))) return
+        if (continuesCodeSpan(tokens.at(-1), source)) return
+        return { ...token, raw }
       },
     },
     {
