@@ -1,5 +1,11 @@
 # pi-browser-agent
 
+## 0.14.1
+
+### Patch Changes
+
+- 502997c: Keep lines that start with a plus or minus sign inside multiline LaTeX equations instead of turning them into Markdown lists.
+
 ## 0.14.0
 
 ### Minor Changes
