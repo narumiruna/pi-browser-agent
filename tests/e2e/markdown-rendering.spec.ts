@@ -16,7 +16,10 @@ test("renders local diagrams, equations and highlighted code in saved prompts an
     })
     const answer = [
       "Inline $x^2$ and a fraction:",
-      String.raw`$$\frac{1}{2}$$`,
+      String.raw`$$
+\frac{1}{2}
++ b
+$$`,
       '```ts\nconst text = "<tag>"\n```',
       "```mermaid\nflowchart LR\n  accTitle: Sample flowchart\n  A --> B\n```",
       "```mermaid\nsequenceDiagram\n  Alice->>Bob: Hello\n```",
@@ -33,6 +36,13 @@ test("renders local diagrams, equations and highlighted code in saved prompts an
     )
     const prompt = [
       "Show me $x^2$",
+      String.raw`Equation:
+\[
+x = a
++ b
+\]
+
+- Actual list item`,
       "```ts\nlet path = '/home/user/.local/bin/pi'\n```",
       "| A | B |\n| - | - |\n| one | two |",
       "```mermaid\nflowchart LR\n  Start --> End\n```",
@@ -46,11 +56,15 @@ test("renders local diagrams, equations and highlighted code in saved prompts an
       const user = transcript.locator(".message.user")
       const assistant = transcript.locator(".message.assistant")
       await expect(user.locator("math msup")).toBeVisible()
+      await expect(user.locator('math[display="block"]')).toBeVisible()
+      await expect(user.locator("li")).toHaveText(["Actual list item"])
       await expect(user.locator(".hljs-keyword")).toHaveText("let")
       await expect(user.locator(".table-scroll td")).toHaveText(["one", "two"])
       await expect(user.locator(".mermaid-diagram.rendered")).toBeVisible()
       await expect(assistant.locator("math")).toHaveCount(2)
       await expect(assistant.locator('math[display="block"] mfrac')).toBeVisible()
+      await expect(assistant.locator('math[display="block"] mo')).toHaveText("+")
+      await expect(assistant.locator("li")).toHaveCount(0)
       await expect(assistant.locator(".hljs-keyword")).toHaveText("const")
       const diagrams = assistant.locator("iframe.mermaid-diagram.rendered")
       await expect(diagrams).toHaveCount(2)

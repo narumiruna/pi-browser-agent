@@ -1,7 +1,7 @@
 import createDOMPurify, { type DOMPurify } from "dompurify"
 import highlight from "highlight.js/lib/common"
 import { Marked } from "marked"
-import { mathExtension } from "./markdown-math.js"
+import { mathExtensions } from "./markdown-math.js"
 
 function escapeText(text: string): string {
   return text.replace(/[&<>"']/g, (character) => {
@@ -30,7 +30,7 @@ const parser = new Marked({
       return `<pre><code>${escapeText(text)}</code></pre>`
     },
   },
-}).use({ extensions: [mathExtension(escapeText)] })
+}).use({ extensions: mathExtensions(escapeText) })
 
 const purifiers = new WeakMap<Document, DOMPurify>()
 
