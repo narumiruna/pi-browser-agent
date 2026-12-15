@@ -7,9 +7,9 @@ import { renderMarkdown } from "../../src/browser/sidepanel/markdown.js"
 import { renderMessageContent } from "../../src/browser/sidepanel/message-rendering.js"
 
 afterEach(() => vi.unstubAllGlobals())
-function render(text: string) {
+function render(text: string, breaks = false) {
   const container = document.createElement("div")
-  container.append(renderMarkdown(text))
+  container.append(renderMarkdown(text, { breaks }))
   return container
 }
 
@@ -86,6 +86,74 @@ describe("restricted message Markdown", () => {
       expect(container.querySelector(selector)).not.toBeNull()
     expect(container.textContent).toContain("Prices: $5 and $10. The code is $x$.")
     expect(container.textContent).toContain("Escaped $x$ and incomplete $y.")
+  })
+
+  describe.each([
+    ["\\[", "\\]"],
+    ["$$", "$$"],
+  ])("display math between %s and %s", (open, close) => {
+    test("keeps a leading plus inside the equation but preserves the following list", () => {
+      const container = render(`Equation:\n${open}\nx = a\n+ b\n${close}\n\n- Actual list item`)
+      expect(container.querySelectorAll('math[display="block"]')).toHaveLength(1)
+      expect(container.querySelector("math mrow")?.textContent).toBe("x=a+b")
+      expect(container.querySelectorAll("li")).toHaveLength(1)
+      expect(container.querySelector("li")?.textContent).toBe("Actual list item")
+    })
+
+    test("renders aligned equations with cases and annotations in a sent prompt", () => {
+      const equation = String.raw`\begin{aligned}
+v &= \begin{cases}u, & T \le t, \\ v_0, & T > t\end{cases}\\[4pt]
+\Delta x &= \underbrace{v r}_{\text{變速階段的位移}}
++ \underbrace{u(t-r)}_{\text{等速階段的位移}}
+\end{aligned}`
+      const container = render(`${open}\n${equation}\n${close}`, true)
+      expect(container.querySelectorAll('math[display="block"]')).toHaveLength(1)
+      expect(container.querySelector("mtable mtable")).not.toBeNull()
+      expect(container.querySelector("mtable")?.textContent).toContain("等速階段的位移")
+      expect(container.querySelector("li, br")).toBeNull()
+    })
+
+    test("skips an empty pair and separates adjacent equations from later prose", () => {
+      const container = render(
+        `${open}${close}\n  ${open}x\n- y${close}  \n${open}a\n+ b${close}\n**After**`,
+      )
+      expect(Array.from(container.querySelectorAll("math mo"), (op) => op.textContent)).toEqual([
+        "−",
+        "+",
+      ])
+      expect(container.querySelector("li")).toBeNull()
+      expect(container.querySelector("strong")?.textContent).toBe("After")
+    })
+
+    test("waits for the closing delimiter and rejects over-limit input", () => {
+      const equation = `${open}\nx\n+ y\n${close}`
+      for (let i = 1; i < equation.length; i++) {
+        expect(render(equation.slice(0, i)).querySelector("math")).toBeNull()
+      }
+      expect(render(equation).querySelectorAll("math")).toHaveLength(1)
+      expect(render(`${open}${"x".repeat(2049)}${close}`).querySelector("math")).toBeNull()
+    })
+
+    test("shows invalid display TeX as literal text without interpreting markup", () => {
+      const equation = `${open}\n\\undefinedMacro\n+ <em>literal</em>\n${close}`
+      const container = render(equation)
+      expect(container.textContent).toBe(equation)
+      expect(container.querySelector("math, em, li")).toBeNull()
+    })
+  })
+
+  test("keeps display pairs in prose inline and leaves code and escaped openers alone", () => {
+    const container = render(
+      [
+        String.raw`$$x$$ and \[y\] in one paragraph.`,
+        "```\n$$\nx\n+ y\n$$\n```",
+        String.raw`    \[z\]`,
+        String.raw`\\[x\] and \$\$y\$\$`,
+      ].join("\n\n"),
+    )
+    expect(container.querySelectorAll("p .math-display")).toHaveLength(2)
+    expect(container.querySelectorAll("math")).toHaveLength(2)
+    expect(container.querySelectorAll("pre code")).toHaveLength(2)
   })
 
   test("falls back to literal invalid math and disallows links and image loads from math", () => {

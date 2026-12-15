@@ -98,6 +98,18 @@ Use these Markdown formats in prompts and answers:
 2. **LaTeX:** Use `$...$` or `\(...\)` for inline math, and `$$...$$` or `\[...\]` for display math.
 3. **Code:** Label fenced code blocks with a language such as `ts`, `python`, or `bash` for syntax highlighting.
 
+For a multiline equation, put the display delimiters on separate lines. In this example, `+ b` stays in the equation. Only the last line starts a list.
+
+```text
+Equation:
+\[
+x = a
++ b
+\]
+
+- Actual list item
+```
+
 Use **Copy code** for a code block or **Copy all** for Pi's answer.
 
 Choose **Settings → Appearance → Language** to select a language or **Follow browser**, then save. Dictation keeps the browser language, and interface selection does not set model response language. See [interface languages](docs/i18n.md).
