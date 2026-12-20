@@ -3,7 +3,7 @@
   "baseBranch": "main",
   "access": "restricted",
   "format": "auto",
-  "changelog": "@changesets/cli/changelog",
+  "changelog": "@changesets/changelog-github",
   "commit": false,
   "ignore": [],
   "fixed": [],
