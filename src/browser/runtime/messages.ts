@@ -117,7 +117,9 @@ type RuntimeParams = {
   "page.getSelection": Record<string, never>
   "page.captureVisible": Record<string, never>
   "page.click": ElementTarget
-  "page.type": ElementTarget & { text: string }
+  "page.type":
+    | (ElementTarget & { text: string })
+    | { mode: "paste"; snapshotId: string; ref: string; text: string }
   "page.scroll": {
     direction: "up" | "down"
     amount: "page" | "half-page" | "pixels"
@@ -235,6 +237,15 @@ function isBoundedString(value: unknown, maximum: number, minimum = 0): value is
   // JSON Schema string lengths count Unicode code points, not UTF-16 source units.
   const length = Array.from(value).length
   return length >= minimum && length <= maximum
+}
+
+export function validPasteParams(params: Record<string, unknown>): boolean {
+  return (
+    params.mode === "paste" &&
+    !("selector" in params) &&
+    hasValidTarget(params, ["mode", "text"]) &&
+    isBoundedString(params.text, REQUEST_LIMITS.typedText, 1)
+  )
 }
 
 function isBoundedInteger(value: unknown, maximum: number, minimum = 0): value is number {
@@ -389,6 +400,7 @@ function hasValidParams(method: RuntimeMethod, params: Record<string, unknown>):
     case "page.click":
       return hasValidTarget(params)
     case "page.type":
+      if ("mode" in params) return validPasteParams(params)
       return (
         hasValidTarget(params, ["text"]) &&
         typeof params.text === "string" &&

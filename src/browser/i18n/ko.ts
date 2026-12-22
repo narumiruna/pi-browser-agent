@@ -480,6 +480,8 @@ export default {
   "Page activity needs attention": "페이지 작업에 확인이 필요합니다",
   "Page condition was not observed": "페이지 조건을 확인하지 못했습니다",
   "Page summary": "페이지 요약",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "이 편집기에 붙여넣으시겠습니까? 현재 선택한 내용이 바뀌고 페이지 동작이 실행될 수 있습니다.",
   "Pasted image": "붙여넣은 이미지",
   "Pasted image {number}": "붙여넣은 이미지 {number}",
   "Pen width": "펜 두께",

@@ -504,6 +504,8 @@ export default {
   "Page activity needs attention": "Działanie na stronie wymaga uwagi",
   "Page condition was not observed": "Nie zaobserwowano warunku strony",
   "Page summary": "Podsumowanie strony",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "Wkleić tekst do tego edytora? Może to zastąpić bieżące zaznaczenie i uruchomić działania na stronie.",
   "Pasted image": "Wklejony obraz",
   "Pasted image {number}": "Wklejony obraz {number}",
   "Pen width": "Grubość pióra",

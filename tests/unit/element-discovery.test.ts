@@ -121,6 +121,127 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe("Monaco editor references", () => {
+  const editor = `<div class="monaco-editor" data-uri="file:///private.lean"><div class="overflow-guard">
+    <textarea class="inputarea" role="textbox">private proxy</textarea>
+    <div class="view-lines"><div class="view-line">private code</div></div>
+  </div></div>`
+  const details = (ref = "e1") =>
+    executePageOperation(
+      "getElementDetails",
+      { snapshotId: snapshot.id, ref },
+      false,
+      null,
+      context,
+      snapshot,
+    )
+
+  beforeEach(() => {
+    document.body.innerHTML = `<div class="app monaco-editor">${editor}</div>`
+  })
+
+  test("binds each editor separately without treating the app or input as another action", async () => {
+    document.body.insertAdjacentHTML("beforeend", editor)
+    const result = await discover()
+    expect(result.elements).toMatchObject([
+      { ref: "e1", role: "textbox", type: "monaco", actions: ["paste"] },
+      { ref: "e2", role: "textbox", type: "monaco", actions: ["paste"] },
+    ])
+    expect(JSON.stringify([result, await details()])).not.toContain("private")
+    expect(await click()).toMatchObject({ ok: false, error: { code: "NOT_SUPPORTED" } })
+    expect(
+      await executePageOperation(
+        "type",
+        { snapshotId: snapshot.id, ref: "e1", text: "" },
+        true,
+        null,
+        context,
+        snapshot,
+      ),
+    ).toMatchObject({ ok: false, error: { code: "NOT_SUPPORTED" } })
+    document.querySelector("[data-uri]")?.setAttribute("data-uri", "file:///other.lean")
+    expect(await details()).toMatchObject({ ok: false, error: { code: "STALE_CONTEXT" } })
+    expect(await details("e2")).toMatchObject({
+      ok: true,
+      result: { name: "Monaco editor", visible: true },
+    })
+  })
+
+  test.each(["[data-uri]", ".overflow-guard", ".view-lines", "textarea"])(
+    "invalidates a reference if only the %s node is replaced",
+    async (selector) => {
+      await discover()
+      const original = document.querySelector(selector) as HTMLElement
+      const replacement = original.cloneNode(false) as HTMLElement
+      replacement.append(...original.childNodes)
+      original.replaceWith(replacement)
+      expect(await details()).toMatchObject({ ok: false, error: { code: "STALE_CONTEXT" } })
+    },
+  )
+
+  test.each([
+    ["textarea", "readonly", ""],
+    ["textarea", "disabled", ""],
+    ["textarea", "aria-readonly", "true"],
+    ["textarea", "style", "filter: opacity(0)"],
+    [".overflow-guard", "inert", ""],
+    [".view-lines", "style", "display:none"],
+    ["[data-uri]", "aria-disabled", "true"],
+    ["[data-uri]", "aria-readonly", "true"],
+  ])("excludes %s with %s=%s", async (selector, attribute, value) => {
+    document.querySelector(selector)?.setAttribute(attribute, value)
+    expect((await discover()).elements).toEqual([])
+  })
+
+  test.each(["textarea", ".view-lines"])("rejects ambiguous %s ownership", async (selector) => {
+    const child = document.querySelector(selector) as HTMLElement
+    child.after(child.cloneNode(true))
+    expect((await discover()).elements).toEqual([])
+  })
+
+  test("rejects an editor covered by an unrelated element", async () => {
+    Object.defineProperty(document, "elementFromPoint", { value: () => document.body })
+    expect((await discover()).elements).toEqual([])
+  })
+
+  test("does not accept a proxy outside its guard", async () => {
+    const input = document.querySelector("textarea") as HTMLTextAreaElement
+    Object.defineProperty(input, "getBoundingClientRect", {
+      value: () => new DOMRect(20, 20, 10, 1),
+    })
+    expect((await discover()).elements).toEqual([])
+  })
+
+  test.each(["DataTransfer", "ClipboardEvent"])(
+    "does not focus or fall back when %s is unavailable",
+    async (api) => {
+      vi.stubGlobal("DataTransfer", class {})
+      vi.stubGlobal("ClipboardEvent", class {})
+      vi.stubGlobal(api, undefined)
+      const input = document.querySelector("textarea") as HTMLTextAreaElement
+      const focus = vi.spyOn(input, "focus")
+      await discover()
+      expect(
+        await executePageOperation(
+          "type",
+          { snapshotId: snapshot.id, ref: "e1", mode: "paste", text: "new" },
+          true,
+          null,
+          context,
+          snapshot,
+        ),
+      ).toMatchObject({ ok: false, error: { code: "NOT_SUPPORTED" } })
+      expect(focus).not.toHaveBeenCalled()
+      expect(input.value).toBe("private proxy")
+    },
+  )
+
+  test("fails closed when the editor subtree exceeds the ownership scan", async () => {
+    document.querySelector(".view-line")?.insertAdjacentHTML("beforeend", "<i></i>".repeat(2001))
+    expect((await discover()).elements).toEqual([])
+  })
+})
+
 describe("element snapshots", () => {
   test("discovers labels and duplicate names without field values or sensitive targets", async () => {
     document.body.innerHTML = `<label for="input">Name</label><input id="input" value="private-value"><textarea aria-label="Notes">private-notes</textarea><input placeholder="Search"><button type="button">Same</button><button type="button">Same</button><input type="password" value="secret"><input type="file"><label role="button" for="password">Private</label><input id="password" type="password"><button disabled>Disabled</button><input readonly aria-label="Read only"><div role="textbox" contenteditable="true" aria-label="Editor">private-editor</div>`

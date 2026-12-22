@@ -509,6 +509,8 @@ export default {
   "Page activity needs attention": "A atividade da página requer atenção",
   "Page condition was not observed": "A condição da página não foi observada",
   "Page summary": "Resumo da página",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "Colar neste editor? Esta ação pode substituir a seleção atual e executar ações da página.",
   "Pasted image": "Imagem colada",
   "Pasted image {number}": "Imagem colada {number}",
   "Pen width": "Espessura da caneta",

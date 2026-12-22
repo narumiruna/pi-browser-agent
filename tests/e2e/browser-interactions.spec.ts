@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test"
 import type { RuntimeResponse } from "../../src/browser/runtime/messages.js"
 import type { JsonObject } from "../../src/browser/runtime/types.js"
 import { type ExtensionHarness, launchExtensionHarness } from "./support/extension-harness.js"
+import { installMonacoFixture } from "./support/monaco-fixture.js"
 
 const FIXTURE = `<!doctype html>
 <html><head><title>Local browser interactions</title><style>
@@ -127,6 +128,174 @@ async function prepare(harness: ExtensionHarness) {
   }
   return { request, run, discover, assertInvalidated }
 }
+
+async function prepareMonaco(harness: ExtensionHarness) {
+  const api = await prepare(harness)
+  const fixture = await installMonacoFixture(harness.fixturePage)
+  const editor = async (): Promise<Target> => {
+    const result = await api.run<{
+      snapshotId: string
+      elements: Array<{ ref: string; type: string }>
+    }>("page.listElements", { role: "textbox" })
+    const editors = result.elements.filter((entry) => entry.type === "monaco")
+    expect(editors).toMatchObject([{ role: "textbox", type: "monaco", actions: ["paste"] }])
+    expect(result.elements).toHaveLength(2)
+    expect(JSON.stringify(result)).not.toMatch(/private-model|private-proxy|#check/)
+    if (!editors[0]) throw new Error("Missing Monaco reference")
+    return { snapshotId: result.snapshotId, ref: editors[0].ref }
+  }
+  return { ...api, ...fixture, editor }
+}
+
+test("Monaco discovery exposes one paste target for a covered input proxy", async () => {
+  const harness = await launchExtensionHarness()
+  try {
+    const { editor, run, request, discover, proxy, lines, events, other } =
+      await prepareMonaco(harness)
+    expect(
+      await proxy.evaluate((input) => {
+        const { x, y, height } = input.getBoundingClientRect()
+        return { height, covered: !!document.elementFromPoint(x, y)?.closest(".view-lines") }
+      }),
+    ).toEqual({ height: 1, covered: true })
+    const target = await editor()
+    const details = await run<JsonObject>("page.getElementDetails", target)
+    expect(details).toMatchObject({ rect: await lines.boundingBox() })
+    expect(JSON.stringify(details)).not.toMatch(/private-model|private-proxy|#check/)
+    const unsupported = { ok: false, error: { code: "NOT_SUPPORTED" } }
+    expect(await request("page.click", target, true)).toMatchObject(unsupported)
+    expect(await request("page.type", { ...target, text: "" }, true)).toMatchObject(unsupported)
+    const paste = { mode: "paste", text: "draft" }
+    expect(await request("page.type", { selector: ".inputarea", ...paste }, true)).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_REQUEST" },
+    })
+    const field = await discover("Other field")
+    expect(await request("page.type", { ...field, ...paste }, true)).toMatchObject(unsupported)
+    expect(await events()).toEqual([])
+    await expect(other).toHaveValue("untouched")
+    await run("page.type", { ...field, text: "" })
+    await expect(other).toHaveValue("")
+  } finally {
+    await harness.close()
+  }
+})
+
+test("Monaco paste edits only the current selection or cursor once and supports Undo", async () => {
+  const harness = await launchExtensionHarness()
+  try {
+    const { editor, request, run, assertInvalidated, model, events, proxy, lines, other } =
+      await prepareMonaco(harness)
+    for (const [cursor, text, expected] of [
+      [false, "String\n#check α → β", "#check String\n#check α → β -- tail"],
+      [true, "\n#check Bool", "#check Nat\n#check Bool -- tail"],
+    ] as const) {
+      const target = await editor()
+      const params = { ...target, mode: "paste", text }
+      const before = await events()
+      expect(await request("page.type", params)).toMatchObject({
+        ok: false,
+        error: { code: "CONFIRMATION_REQUIRED" },
+      })
+      expect(await events()).toEqual(before)
+      // Selection can change after discovery, before the confirmed dispatch.
+      if (cursor)
+        await model.evaluate((state) => {
+          state.start = state.end
+        })
+      const result = await run<JsonObject>("page.type", params, true)
+      expect(result).toMatchObject({
+        dispatched: true,
+        finalStateVerified: false,
+        snapshotInvalidated: true,
+      })
+      expect(result).not.toHaveProperty("typed")
+      expect(JSON.stringify(result)).not.toMatch(/String|Bool|#check|private-/)
+      await assertInvalidated(target)
+      expect(await request("page.type", params, true)).toMatchObject({
+        ok: false,
+        error: { code: "STALE_CONTEXT" },
+      })
+      expect(await events()).toEqual([...before, "focus", "paste"])
+      expect(await lines.textContent()).toBe(expected)
+      await expect(proxy).toHaveValue("private-proxy")
+      await expect(other).toHaveValue("untouched")
+      await proxy.press("Control+z")
+      expect(await lines.textContent()).toBe("#check Nat -- tail")
+      await proxy.blur()
+    }
+    expect(harness.pageErrors).toEqual([])
+  } finally {
+    await harness.close()
+  }
+})
+
+test("Monaco paste never falls back or replays when ignored or the editor disappears", async () => {
+  const harness = await launchExtensionHarness()
+  try {
+    const { editor, run, assertInvalidated, model, events, proxy, lines, other } =
+      await prepareMonaco(harness)
+    await model.evaluate((state) => {
+      state.ignore = true
+    })
+    const paste = async () => {
+      const target = await editor()
+      expect(
+        await run("page.type", { ...target, mode: "paste", text: "draft" }, true),
+      ).toMatchObject({
+        dispatched: true,
+        finalStateVerified: false,
+        snapshotInvalidated: true,
+      })
+      await assertInvalidated(target)
+    }
+    await paste()
+    expect(await events()).toEqual(["focus", "paste"])
+    expect(await lines.textContent()).toBe("#check Nat -- tail")
+    await expect(proxy).toHaveValue("private-proxy")
+    await proxy.evaluate((input) => {
+      input.addEventListener("paste", () => {
+        input.closest(".monaco-editor")?.remove()
+        location.hash = "changed"
+      })
+    })
+    await paste()
+    await expect(proxy).toHaveCount(0)
+    await expect(harness.fixturePage).toHaveURL(`${harness.fixtureUrl}#changed`)
+    expect(await events()).toEqual(["focus", "paste", "paste"])
+    await expect(other).toHaveValue("untouched")
+    expect(harness.pageErrors).toEqual([])
+  } finally {
+    await harness.close()
+  }
+})
+
+test("Monaco paste refuses redirected focus and a replaced proxy", async () => {
+  const harness = await launchExtensionHarness()
+  try {
+    const { editor, request, events, proxy, lines, other } = await prepareMonaco(harness)
+    const paste = { mode: "paste", text: "draft" }
+    const stale = { ok: false, error: { code: "STALE_CONTEXT" } }
+    const target = await editor()
+    await proxy.evaluate((input) => {
+      input.addEventListener("focus", () =>
+        document.querySelector<HTMLInputElement>("#other")?.focus(),
+      )
+    })
+    expect(await request("page.type", { ...target, ...paste }, true)).toMatchObject(stale)
+    await expect(other).toBeFocused()
+    const next = await editor()
+    await proxy.evaluate((input) => input.replaceWith(input.cloneNode(true)))
+    expect(await request("page.type", { ...next, ...paste }, true)).toMatchObject(stale)
+    expect(await events()).toEqual(["focus"])
+    expect(await lines.textContent()).toBe("#check Nat -- tail")
+    await expect(proxy).toHaveValue("private-proxy")
+    await expect(other).toHaveValue("untouched")
+    expect(harness.pageErrors).toEqual([])
+  } finally {
+    await harness.close()
+  }
+})
 
 test("page reads exclude editable drafts and form contents in real rendered scopes", async () => {
   const harness = await launchExtensionHarness()

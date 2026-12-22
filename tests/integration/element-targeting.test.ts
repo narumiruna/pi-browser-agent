@@ -88,6 +88,11 @@ async function state() {
   if (!value.ok) throw new Error(value.error.message)
   context = (value.result as { tabContext: TabContext }).tabContext
 }
+async function restartWorker() {
+  vi.resetModules()
+  await import("../../src/browser/service-worker.js")
+  await state()
+}
 async function discover(name?: string): Promise<{ snapshotId: string; ref: string }> {
   const value = await send("page.listElements")
   if (!value.ok) throw new Error(value.error.message)
@@ -655,11 +660,7 @@ describe("worker element reference lifecycle", () => {
         await state()
       }
       if (reason === "expiry") vi.spyOn(Date, "now").mockReturnValue(Date.now() + 300_001)
-      if (reason === "restart") {
-        vi.resetModules()
-        await import("../../src/browser/service-worker.js")
-        await state()
-      }
+      if (reason === "restart") await restartWorker()
       const count = injectionCount
       expect(await send("page.click", target)).toMatchObject({
         ok: false,
@@ -887,6 +888,111 @@ describe("worker element reference lifecycle", () => {
     })
     expect(chrome.tabs.update).not.toHaveBeenCalled()
   })
+})
+
+describe("worker Monaco paste", () => {
+  const originalUrl = location.href
+  afterEach(() => history.replaceState(null, "", originalUrl))
+
+  async function editor() {
+    document.body.innerHTML = `<div class="monaco-editor" role="code"><div class="overflow-guard">
+      <textarea class="inputarea" role="textbox"></textarea>
+      <div class="view-lines"><div class="view-line">#check Nat</div></div>
+    </div></div>`
+    Object.defineProperty(document, "elementFromPoint", {
+      configurable: true,
+      value: () => document.querySelector(".view-line"),
+    })
+    vi.stubGlobal(
+      "DataTransfer",
+      class extends Map<string, string> {
+        setData = this.set
+        getData = this.get
+      },
+    )
+    vi.stubGlobal(
+      "ClipboardEvent",
+      class extends Event {
+        clipboardData
+        constructor(type: string, init: ClipboardEventInit) {
+          super(type, init)
+          this.clipboardData = init.clipboardData
+        }
+      },
+    )
+    const input = document.querySelector("textarea") as HTMLTextAreaElement
+    const focus = vi.spyOn(input, "focus")
+    const paste = vi.fn()
+    input.addEventListener("paste", paste)
+    const target = await discover()
+    return { focus, paste, target, params: { ...target, mode: "paste", text: "\n#check Bool" } }
+  }
+
+  test.each([
+    ["same-URL reload", "STALE_CONTEXT"],
+    ["revoked access", "PERMISSION_DENIED"],
+    ["cancellation", "REQUEST_CANCELLED"],
+    ["worker restart", "STALE_CONTEXT"],
+  ])("rejects a confirmed paste after %s", async (reason, code) => {
+    const { focus, paste, params } = await editor()
+    const requestId = "paste-request"
+    if (reason === "worker restart") await restartWorker()
+    else {
+      beforeInjection = async () => {
+        if (reason === "same-URL reload") updated(tab.id, { status: "loading" })
+        if (reason === "revoked access") permission = false
+        if (reason === "cancellation") await send("requests.cancel", { requestId })
+      }
+    }
+    const count = injectionCount
+    expect(await send("page.type", params, { confirmed: true, requestId })).toMatchObject({
+      ok: false,
+      error: { code },
+    })
+    if (reason === "worker restart") expect(injectionCount).toBe(count)
+    expect(focus).not.toHaveBeenCalled()
+    expect(paste).not.toHaveBeenCalled()
+  })
+
+  test.each([false, true])(
+    "dispatches once and expires both snapshots (paste changes URL fragment: %s)",
+    async (navigates) => {
+      const { focus, paste, target, params } = await editor()
+      expect(await send("page.getElementDetails", target)).toMatchObject({ ok: true })
+      const details = executeScript.mock.calls.at(-1)?.[0]
+      expect(await send("page.type", params)).toMatchObject({
+        ok: false,
+        error: { code: "CONFIRMATION_REQUIRED" },
+      })
+      expect(focus).not.toHaveBeenCalled()
+      expect(paste).not.toHaveBeenCalled()
+      if (navigates) {
+        paste.mockImplementation(() => {
+          history.replaceState(null, "", "#edited")
+          tab.url = location.href
+          updated(tab.id, { url: tab.url })
+        })
+      }
+      expect(await send("page.type", params, { confirmed: true })).toEqual({
+        ok: true,
+        result: {
+          ...target,
+          dispatched: true,
+          finalStateVerified: false,
+          snapshotInvalidated: true,
+        },
+      })
+      await state()
+      if (navigates) expect(new URL(context.url).hash).toBe("#edited")
+      const count = injectionCount
+      const stale = { ok: false, error: { code: "STALE_CONTEXT" } }
+      expect(await send("page.type", params, { confirmed: true })).toMatchObject(stale)
+      expect(injectionCount).toBe(count)
+      expect(paste).toHaveBeenCalledOnce()
+      // Bypass the worker to check that the isolated registry also expired.
+      expect(await details?.func(...(details.args ?? []))).toMatchObject(stale)
+    },
+  )
 })
 
 describe("worker deferred navigation cancellation", () => {

@@ -714,7 +714,13 @@ async function runPageOperation(
     await revalidateRequestContext(request, context)
     if (snapshot && snapshot !== elementSnapshot) throwStaleContext(context)
   }
-  if (operation === "scroll" || operation === "selectOption" || checkedActivation)
+  const pasted = operation === "type" && "mode" in request.params && request.params.mode === "paste"
+  if (
+    operation === "scroll" ||
+    operation === "selectOption" ||
+    checkedActivation ||
+    (pasted && elementSnapshot === snapshot)
+  )
     elementSnapshot = undefined
   return outcome.result
 }

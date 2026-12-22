@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Pi Browser Agent
 
-Last updated: 2026-12-15
+Last updated: 2026-12-22
 
 Status: draft. This file does not establish store readiness or a prior store submission.
 
@@ -17,6 +17,8 @@ Status: draft. This file does not establish store readiness or a prior store sub
 Ask questions about the page you are viewing and complete browser tasks with an AI provider you select.
 
 Read page text, point to an element, attach images, capture a visible region, or draw on a page before sending it. Review protected browser actions before they run. Optional bookmark access lets the assistant find matching or recent bookmarks. You can also add AGENTS-style instructions after the built-in instructions, configure remote tools, or import reviewed text skills.
+
+In supported code editors, ask Pi to paste text at the cursor or replace your selection. Confirm each paste and check the result. This action does not read or change your clipboard.
 
 Open the Side Panel, choose a provider and model, add a credential, and send a prompt. View Mermaid diagrams, inline and multiline LaTeX equations, and highlighted code in your sent messages and the assistant's answers.
 
@@ -98,7 +100,7 @@ Complete the listing and privacy details in the Developer Dashboard before you m
 
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
-| Next release | 2026-12-15 | Use the Session actions menu to open the Sessions tab and manage saved sessions. Render Mermaid diagrams, LaTeX equations, and highlighted code in sent messages and answers. Keep leading plus and minus signs in multiline equations. Keep one editable instructions field and append its text after the built-in instructions. Use a shared sidebar and wider layout for Sessions and Settings. | Draft; not submitted |
+| Next release | 2026-12-22 | Confirm a plain-text paste into a supported code editor. Use the Session actions menu to open the Sessions tab and manage saved sessions. Render Mermaid diagrams, LaTeX equations, and highlighted code in sent messages and answers. Keep leading plus and minus signs in multiline equations. Keep one editable instructions field and append its text after the built-in instructions. Use a shared sidebar and wider layout for Sessions and Settings. | Draft; not submitted |
 | 0.12.1 | 2026-11-13 | Fix confirmation dismissal, page-text privacy, context invalidation, cancellation, conversation clearing, selected-text delivery, and credential flows. | Store status not verified |
 
 ## Review notes

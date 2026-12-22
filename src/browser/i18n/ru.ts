@@ -504,6 +504,8 @@ export default {
   "Page activity needs attention": "Действия на странице требуют внимания",
   "Page condition was not observed": "Условие страницы не обнаружено",
   "Page summary": "Сводка страницы",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "Вставить текст в этот редактор? Это может заменить выделенный текст и запустить действия на странице.",
   "Pasted image": "Вставленное изображение",
   "Pasted image {number}": "Вставленное изображение {number}",
   "Pen width": "Толщина пера",

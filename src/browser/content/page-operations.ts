@@ -51,8 +51,15 @@ export async function executePageOperation(
   snapshot: ElementSnapshot | null = null,
   requestId: string | null = null,
 ): Promise<PageOperationResult> {
+  type MonacoTarget = {
+    root: HTMLElement
+    guard: HTMLElement
+    surface: HTMLElement
+    model: string | null
+  }
   type Entry = {
     element: HTMLElement
+    monaco: MonacoTarget | null
     fingerprint: string
     form: HTMLFormElement | null
     labelControl: HTMLElement | null
@@ -112,6 +119,21 @@ export async function executePageOperation(
         entry.fingerprint !== fingerprint(entry.element)
       )
         return staleReference()
+      if (entry.monaco) {
+        if (operation !== "getElementDetails" && !(operation === "type" && params.mode === "paste"))
+          return failure("NOT_SUPPORTED", "Monaco references only support details and paste")
+        if (document.visibilityState !== "visible" || location.href !== snapshot.context.url)
+          return staleReference()
+        const current = monacoTarget(entry.element)
+        if (
+          !current ||
+          current.root !== entry.monaco.root ||
+          current.guard !== entry.monaco.guard ||
+          current.surface !== entry.monaco.surface ||
+          current.model !== entry.monaco.model
+        )
+          return staleReference()
+      }
       return entry.element
     }
     const selector = getSelector()
@@ -172,11 +194,7 @@ export async function executePageOperation(
     const parent = element.parentNode
     return parent instanceof ShadowRoot ? parent.host : element.parentElement
   }
-  const isVisible = (
-    element: Element,
-    requireTargetHit = false,
-    filterStart: Element = element,
-  ): boolean => {
+  const hasVisibleStyle = (element: Element, filterStart: Element | null): boolean => {
     if (!(element instanceof HTMLElement)) return false
     const selectedStyle = getComputedStyle(element)
     if (selectedStyle.visibility === "hidden" || selectedStyle.visibility === "collapse") {
@@ -186,7 +204,7 @@ export async function executePageOperation(
       const style = getComputedStyle(current)
       if (style.display === "none" || Number.parseFloat(style.opacity || "1") <= 0) return false
     }
-    if (requireTargetHit) {
+    if (filterStart) {
       // Slotted controls and text are also filtered by their slot's shadow-tree ancestors.
       for (let current: Element | null = filterStart; current; current = filterParent(current)) {
         const style = getComputedStyle(current)
@@ -196,7 +214,14 @@ export async function executePageOperation(
         if (current.matches(":modal, :popover-open, :fullscreen")) break
       }
     }
-
+    return true
+  }
+  const isVisible = (
+    element: Element,
+    requireTargetHit = false,
+    filterStart: Element = element,
+  ): boolean => {
+    if (!hasVisibleStyle(element, requireTargetHit ? filterStart : null)) return false
     const clientRects = Array.from(element.getClientRects())
     const rects = clientRects.length > 0 ? clientRects : [element.getBoundingClientRect()]
     return rects.some((rect) =>
@@ -308,6 +333,58 @@ export async function executePageOperation(
       return ["email", "number", "search", "tel", "text", "url"].includes(element.type)
     return element instanceof HTMLTextAreaElement || element.isContentEditable
   }
+  // Monaco renders the document over its input proxy. Only the code surface can vouch
+  // for that proxy, not a generic wrapper (Lean also puts .monaco-editor on the app).
+  const editorGuard = ".monaco-editor > .overflow-guard"
+  const editorInput = `${editorGuard} textarea.inputarea`
+  const privateFields = `input, textarea, select, option, ${editorGuard}`
+  const monacoTarget = (input: HTMLElement): MonacoTarget | null => {
+    const guard = input.parentElement
+    const root = guard?.parentElement
+    if (
+      !(input instanceof HTMLTextAreaElement) ||
+      !root ||
+      !guard.matches(editorGuard) ||
+      !input.matches('textarea.inputarea[role="textbox"]') ||
+      !canType(input) ||
+      sensitiveControl(input) ||
+      input.closest(
+        '[hidden], [inert], [aria-hidden="true"], [aria-disabled="true"], [aria-readonly="true"], .monaco-editor.readonly',
+      ) ||
+      !hasVisibleStyle(input, input)
+    )
+      return null
+
+    let surface: HTMLElement | null = null
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT)
+    let count = 0
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (++count > 2000) return null
+      if (!(node instanceof HTMLElement)) continue
+      if (
+        node.matches(".monaco-editor, .overflow-guard, textarea.inputarea") &&
+        node !== guard &&
+        node !== input
+      )
+        return null
+      if (node.matches(".view-lines")) {
+        if (surface || !guard.contains(node)) return null
+        surface = node
+      }
+    }
+    if (!surface || !isVisible(surface, true)) return null
+    const rect = input.getBoundingClientRect()
+    const bounds = guard.getBoundingClientRect()
+    if (
+      rect.left < bounds.left ||
+      rect.right > bounds.right ||
+      rect.top < bounds.top ||
+      rect.bottom > bounds.bottom ||
+      !hasVisiblePoint(rect, (hit) => hit === input || surface.contains(hit))
+    )
+      return null
+    return { root, guard, surface, model: root.getAttribute("data-uri") }
+  }
   const visibleText = (element: Element): string => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
     const range = document.createRange()
@@ -321,9 +398,7 @@ export async function executePageOperation(
       const slot = node instanceof Text ? node.assignedSlot : null
       if (
         !parent ||
-        parent.closest(
-          "input, textarea, select, [contenteditable], [hidden], [aria-hidden='true']",
-        ) ||
+        parent.closest(`${privateFields}, [contenteditable], [hidden], [aria-hidden='true']`) ||
         !isVisible(parent, true, slot ?? parent)
       )
         continue
@@ -349,6 +424,11 @@ export async function executePageOperation(
     return text.replace(/\s+/g, " ").trim().slice(0, 256)
   }
   const elementName = (element: HTMLElement): string => {
+    if (element.matches(editorInput))
+      return (element.getAttribute("aria-label") || "Monaco editor").slice(
+        0,
+        snapshot?.limits.name ?? 256,
+      )
     const labelled = (element.getAttribute("aria-labelledby") ?? "")
       .slice(0, 2048)
       .split(/\s+/)
@@ -532,7 +612,7 @@ export async function executePageOperation(
       if (
         found.isContentEditable ||
         (document.designMode ?? "").toLowerCase() === "on" ||
-        found.closest("input, textarea, select, option, [contenteditable]")
+        found.closest(`${privateFields}, [contenteditable]`)
       )
         return failure("PERMISSION_DENIED", "Form field contents cannot be read")
       if (
@@ -613,8 +693,7 @@ export async function executePageOperation(
       (values[3] ?? 0) > 0
     )
   }
-  const textExcluded =
-    "input, textarea, select, option, [contenteditable], [hidden], [aria-hidden='true'], script, style, noscript, template"
+  const textExcluded = `${privateFields}, [contenteditable], [hidden], [aria-hidden='true'], script, style, noscript, template`
   // Read visibility does not require viewport intersection or hit testing. Clip text against
   // non-root overflow boxes instead, so offscreen page text remains readable.
   const renderedTextParent = (node: Text): boolean => {
@@ -940,13 +1019,18 @@ export async function executePageOperation(
             !(node instanceof HTMLElement) ||
             (!node.matches(candidates) &&
               (node === document.documentElement || !scrollability(node).vertical)) ||
-            sensitiveControl(node) ||
-            !isVisible(node, true)
+            sensitiveControl(node)
           )
             continue
+          const proxy = node.matches(editorInput)
+          const monaco = proxy ? monacoTarget(node) : null
+          if (proxy ? !monaco : !isVisible(node, true)) continue
           const role = elementRole(node)
-          const type =
-            node instanceof HTMLInputElement || node instanceof HTMLButtonElement ? node.type : ""
+          const type = monaco
+            ? "monaco"
+            : node instanceof HTMLInputElement || node instanceof HTMLButtonElement
+              ? node.type
+              : ""
           if (
             (typeof params.role === "string" && params.role !== role) ||
             (typeof params.type === "string" && params.type !== type)
@@ -961,7 +1045,17 @@ export async function executePageOperation(
           }
           const disabled =
             node.matches(":disabled") || node.getAttribute("aria-disabled") === "true"
-          const scrolling = scrollability(node)
+          const scrolling = scrollability(monaco?.surface ?? node)
+          const actions: string[] = []
+          if (monaco) actions.push("paste")
+          else if (!disabled) {
+            if (node.matches(candidates)) {
+              actions.push("click")
+              if (canType(node)) actions.push("type")
+            }
+            if (supportedSelect(node)) actions.push("selectOption")
+            if (scrolling.vertical) actions.push("scroll")
+          }
           const ref = `e${result.elements.length + 1}`
           const entry: JsonObject = {
             ref,
@@ -971,17 +1065,7 @@ export async function executePageOperation(
             type,
             disabled,
             readOnly: isReadOnly(node),
-            actions: disabled
-              ? []
-              : [
-                  ...(node.matches(candidates)
-                    ? canType(node)
-                      ? ["click", "type"]
-                      : ["click"]
-                    : []),
-                  ...(supportedSelect(node) ? ["selectOption"] : []),
-                  ...(scrolling.vertical ? ["scroll"] : []),
-                ],
+            actions,
             scrollability: scrolling,
           }
           result.elements.push(entry)
@@ -993,6 +1077,7 @@ export async function executePageOperation(
           }
           registry.nodes.set(ref, {
             element: node,
+            monaco,
             fingerprint: fingerprint(node),
             form: formFor(node),
             labelControl: labelControlFor(node),
@@ -1288,11 +1373,13 @@ export async function executePageOperation(
         if (isFailure(found)) return found
         if (!(found instanceof HTMLElement) || sensitiveControl(found))
           return failure("PERMISSION_DENIED", "Sensitive or unsupported element")
-        const rect = found.getBoundingClientRect()
+        const surface =
+          isolated.__piBrowserAgentElements?.nodes.get(String(params.ref))?.monaco?.surface ?? found
+        const rect = surface.getBoundingClientRect()
         return success({
           name: elementName(found),
           role: elementRole(found),
-          visible: isVisible(found, true),
+          visible: isVisible(surface, true),
           rect: {
             x: rect.x,
             y: rect.y,
@@ -1315,7 +1402,7 @@ export async function executePageOperation(
             required: found.matches(":required") || found.getAttribute("aria-required") === "true",
             focused: document.activeElement === found,
           },
-          scrollability: scrollability(found),
+          scrollability: scrollability(surface),
         })
       }
       case "selectOption": {
@@ -1391,7 +1478,7 @@ export async function executePageOperation(
               current;
               current = current.parentElement
             ) {
-              if (current.matches("input, textarea, select, option") || current.isContentEditable)
+              if (current.matches(privateFields) || current.isContentEditable)
                 return failure("PERMISSION_DENIED", "Form field contents cannot be read")
             }
             const style = getComputedStyle(match)
@@ -1417,10 +1504,9 @@ export async function executePageOperation(
         const excluded = new Set<Element>()
         const split = new Set<Node>()
         for (const field of root?.querySelectorAll<HTMLElement>(
-          "input, textarea, select, option, [contenteditable]",
+          `${privateFields}, [contenteditable]`,
         ) ?? []) {
-          if (!field.matches("input, textarea, select, option") && !field.isContentEditable)
-            continue
+          if (!field.matches(privateFields) && !field.isContentEditable) continue
           excluded.add(field)
           for (let parent = field.parentNode; parent; parent = parent.parentNode) {
             if (split.has(parent)) break
@@ -1557,6 +1643,50 @@ export async function executePageOperation(
         if (typeof text !== "string") {
           return failure("INVALID_REQUEST", "The text parameter must be a string")
         }
+        if ("mode" in params) {
+          if (
+            params.mode !== "paste" ||
+            !snapshot ||
+            !boundedString(text, 50_000, 1) ||
+            "selector" in params
+          )
+            return failure("INVALID_REQUEST", "Paste requires a reference and nonempty text")
+          const entry = isolated.__piBrowserAgentElements?.nodes.get(String(params.ref))
+          if (!entry?.monaco || entry.element !== found)
+            return failure("NOT_SUPPORTED", "Paste requires a discovered Monaco editor")
+          if (typeof DataTransfer !== "function" || typeof ClipboardEvent !== "function")
+            return failure("NOT_SUPPORTED", "Paste events are unavailable")
+          if (!confirmed)
+            return failure(
+              "CONFIRMATION_REQUIRED",
+              "Paste into this editor? This can replace the current selection and run page actions.",
+              { action: "paste", ...targetResult() },
+            )
+
+          const clipboardData = new DataTransfer()
+          clipboardData.setData("text/plain", text)
+          const event = new ClipboardEvent("paste", {
+            bubbles: true,
+            cancelable: true,
+            composed: true,
+            clipboardData,
+          })
+          if (!event.clipboardData) return failure("NOT_SUPPORTED", "Paste data is unavailable")
+          entry.element.focus({ preventScroll: true })
+          blockedFilters = new WeakMap()
+          if (document.activeElement !== found || findElement() !== found) return staleReference()
+          // Consume before calling page handlers. Even a canceled paste can change the model.
+          delete isolated.__piBrowserAgentElements
+          found.dispatchEvent(event)
+          return success({
+            ...targetResult(),
+            dispatched: true,
+            finalStateVerified: false,
+            snapshotInvalidated: true,
+          })
+        }
+        if (found.matches(editorInput))
+          return failure("NOT_SUPPORTED", "Use paste with a discovered Monaco editor")
         if (
           found instanceof HTMLInputElement &&
           (found.type === "password" || found.type === "file")
@@ -1583,6 +1713,7 @@ export async function executePageOperation(
         blockedFilters = new WeakMap()
         if (
           !canType(found) ||
+          found.matches(editorInput) ||
           !isVisible(found, snapshot !== null) ||
           (snapshot && findElement() !== found)
         )

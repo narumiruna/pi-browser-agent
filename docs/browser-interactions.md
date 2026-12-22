@@ -16,9 +16,26 @@ Use `browser_list_elements` to find visible controls and vertical scroll contain
 
 Discovery and element details use the native `readOnly` property for inputs and textareas. For other elements, they check `aria-readonly="true"`. Pi does not offer typing on a read-only editor.
 
-Use `snapshotId` and `ref` together from the same result. Each discovery, including another result page, replaces the previous snapshot. References expire after five minutes, navigation, tab or focus changes, or a worker restart. Rediscover after a successful scroll or option selection, even if nothing moved or changed, and after any checked-state activation.
+Use `snapshotId` and `ref` together from the same result. Each discovery, including another result page, replaces the previous snapshot. References expire after five minutes, navigation, tab or focus changes, or a worker restart. Rediscover after a successful scroll or option selection, even if nothing moved or changed, and after any checked-state activation or Monaco paste dispatch.
 
 On `STALE_CONTEXT`, rediscover and review the intended action. Do not substitute another element, guess a selector, or automatically repeat a mutation.
+
+## `browser_type`
+
+For an ordinary editable field, omit `mode`. Use a reference or a CSS selector to replace the field value. An empty string clears the field. Password and file inputs are not supported.
+
+For a supported Monaco editor, place the cursor or select the text to replace. Ask Pi to paste plain text. For example, on [Lean Playground](https://live.lean-lang.org/), select `Nat` in `#check Nat` and ask Pi to paste `String`.
+
+```text
+browser_list_elements({"role":"textbox","type":"monaco"})
+browser_type({"snapshotId":"<snapshotId>","ref":"e1","mode":"paste","text":"String"})
+```
+
+Use the returned `snapshotId` and the editor's `ref` only if its actions include `paste`. Paste requires 1–50,000 Unicode code points and fresh confirmation in every confirmation mode. It does not use the system clipboard. Pi does not select the entire document. The selection **at dispatch**, not at discovery, determines what the editor can replace.
+
+Only visible Monaco editors with one identifiable, editable textarea are supported. If the editor is not listed, do not target its internal input by selector. Editors with a different input mechanism are not supported.
+
+`dispatched: true` means Pi sent one paste event. The page can ignore, change or cancel it, so `finalStateVerified` is false. Inspect the editor before requesting another edit. Do not repeat the paste automatically. A site can also put the document in the tab URL; this can expose code in page context or exceed the URL limit.
 
 ## `browser_find_text`
 

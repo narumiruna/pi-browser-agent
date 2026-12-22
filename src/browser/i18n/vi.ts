@@ -486,6 +486,8 @@ export default {
   "Page activity needs attention": "Hoạt động trên trang cần được chú ý",
   "Page condition was not observed": "Không quan sát thấy điều kiện của trang",
   "Page summary": "Tóm tắt trang",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "Dán vào trình soạn thảo này? Thao tác này có thể thay thế nội dung đang chọn và kích hoạt các hành động trên trang.",
   "Pasted image": "Ảnh đã dán",
   "Pasted image {number}": "Ảnh đã dán {number}",
   "Pen width": "Độ rộng nét bút",

@@ -459,6 +459,8 @@ export default {
   "Page activity needs attention": "กิจกรรมในหน้าต้องได้รับการตรวจสอบ",
   "Page condition was not observed": "ยังไม่พบเงื่อนไขของหน้า",
   "Page summary": "สรุปหน้า",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "วางในตัวแก้ไขนี้ไหม การดำเนินการนี้อาจแทนที่ข้อความที่เลือกอยู่และเรียกใช้การทำงานของหน้าเว็บ",
   "Pasted image": "ภาพที่วาง",
   "Pasted image {number}": "ภาพที่วาง {number}",
   "Pen width": "ความหนาปากกา",

@@ -484,6 +484,8 @@ export const english = {
   "Page activity needs attention": "Page activity needs attention",
   "Page condition was not observed": "Page condition was not observed",
   "Page summary": "Page summary",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "Paste into this editor? This can replace the current selection and run page actions.",
   "Pasted image": "Pasted image",
   "Pasted image {number}": "Pasted image {number}",
   "Pen width": "Pen width",

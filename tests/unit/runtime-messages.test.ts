@@ -16,7 +16,16 @@ describe("internal runtime messages", () => {
       params: { selector: "#x", text: "" },
     })
     if (request.method === "page.type") {
-      expectTypeOf(request.params).toEqualTypeOf<ElementTarget & { text: string }>()
+      if ("mode" in request.params) {
+        expectTypeOf(request.params).toEqualTypeOf<{
+          mode: "paste"
+          snapshotId: string
+          ref: string
+          text: string
+        }>()
+      } else {
+        expectTypeOf(request.params).toEqualTypeOf<ElementTarget & { text: string }>()
+      }
     } else if (request.method === "bookmarks.search") {
       expectTypeOf(request.params).toEqualTypeOf<{ query: string; limit: number }>()
     } else if (request.method === "requests.cancel") {
@@ -168,6 +177,30 @@ describe("internal runtime messages", () => {
     expect(() =>
       parseRuntimeRequest({ ...request(1), params: { ...request(1).params, extra: true } }),
     ).toThrow("Malformed or unknown")
+  })
+
+  test("keeps ordinary replacement bounds and requires explicit paste even when confirmed", () => {
+    const params = { snapshotId: "11111111-1111-1111-1111-111111111111", ref: "e1", text: "" }
+    const request = {
+      kind: "request",
+      requestId: "1",
+      method: "page.type",
+      params,
+      confirmed: true,
+    }
+    expect(parseRuntimeRequest(request)).toBe(request)
+    const text = "😀".repeat(25_001)
+    expect(() => parseRuntimeRequest({ ...request, params: { ...params, text } })).toThrow(
+      "Malformed",
+    )
+    const paste = { ...params, mode: "paste", text }
+    expect(parseRuntimeRequest({ ...request, params: paste }).params).toEqual(paste)
+    for (const invalid of [
+      { ...paste, text: "" },
+      { ...paste, mode: false },
+      { ...paste, selector: "#x" },
+    ])
+      expect(() => parseRuntimeRequest({ ...request, params: invalid })).toThrow("Malformed")
   })
 
   test("accepts only bounded CSS selectors and non-negative safe offsets for page reads", () => {

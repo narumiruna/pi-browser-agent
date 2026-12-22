@@ -477,6 +477,8 @@ export default {
   "Page activity needs attention": "पेज की गतिविधि पर ध्यान देना ज़रूरी है",
   "Page condition was not observed": "पेज की शर्त पूरी होती नहीं दिखी",
   "Page summary": "पेज का सारांश",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "इस एडिटर में पेस्ट करें? इससे अभी चुना गया टेक्स्ट बदल सकता है और पेज की कार्रवाइयाँ चल सकती हैं।",
   "Pasted image": "पेस्ट किया गया चित्र",
   "Pasted image {number}": "पेस्ट किया गया चित्र {number}",
   "Pen width": "पेन की मोटाई",
