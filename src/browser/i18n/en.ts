@@ -691,6 +691,7 @@ export const english = {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "Test and enable requests host access and checks the saved endpoint. No tool is called.",
   "Testing saved endpoint…": "Testing saved endpoint…",
+  "Text to paste": "Text to paste",
   "Text input": "Text input",
   "The annotated screenshot must use 3 MB or less":
     "The annotated screenshot must use 3 MB or less",

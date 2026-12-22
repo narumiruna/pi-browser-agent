@@ -697,6 +697,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "Uji dan aktifkan meminta akses host dan memeriksa endpoint tersimpan. Tidak ada alat yang dipanggil.",
   "Testing saved endpoint…": "Menguji endpoint tersimpan…",
+  "Text to paste": "Teks yang akan ditempel",
   "Text input": "Masukan teks",
   "The annotated screenshot must use 3 MB or less":
     "Tangkapan layar beranotasi harus berukuran 3 MB atau kurang",

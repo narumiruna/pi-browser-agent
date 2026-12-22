@@ -652,6 +652,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "「測試並啟用」會要求主機存取權並檢查已儲存的端點。不會呼叫任何工具。",
   "Testing saved endpoint…": "正在測試已儲存的端點…",
+  "Text to paste": "要貼上的文字",
   "Text input": "文字輸入",
   "The annotated screenshot must use 3 MB or less": "標註後的螢幕截圖不得超過 3 MB",
   "The session changed. Enter the command again.": "工作階段已變更。請重新輸入命令。",

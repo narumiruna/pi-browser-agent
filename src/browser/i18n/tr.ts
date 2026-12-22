@@ -702,6 +702,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "Test et ve etkinleştir, ana makine erişimi ister ve kayıtlı uç noktayı kontrol eder. Hiçbir araç çağrılmaz.",
   "Testing saved endpoint…": "Kayıtlı uç nokta test ediliyor…",
+  "Text to paste": "Yapıştırılacak metin",
   "Text input": "Metin girdisi",
   "The annotated screenshot must use 3 MB or less":
     "Açıklamalı ekran görüntüsü 3 MB veya daha küçük olmalıdır",

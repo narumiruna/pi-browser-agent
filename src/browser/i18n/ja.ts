@@ -690,6 +690,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "「テストして有効にする」はホストへのアクセス権を要求し、保存したエンドポイントを確認します。ツールは呼び出しません。",
   "Testing saved endpoint…": "保存したエンドポイントをテスト中…",
+  "Text to paste": "貼り付けるテキスト",
   "Text input": "テキスト入力",
   "The annotated screenshot must use 3 MB or less":
     "注釈付きスクリーンショットは 3 MB 以下にしてください",

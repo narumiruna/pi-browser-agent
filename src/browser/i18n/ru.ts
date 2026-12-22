@@ -716,6 +716,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "«Проверить и включить» запрашивает доступ к хосту и проверяет сохранённую конечную точку. Инструменты не вызываются.",
   "Testing saved endpoint…": "Проверка сохранённой конечной точки…",
+  "Text to paste": "Текст для вставки",
   "Text input": "Текстовый ввод",
   "The annotated screenshot must use 3 MB or less":
     "Размер снимка экрана с пометками не должен превышать 3 MB",

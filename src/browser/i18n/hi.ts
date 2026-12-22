@@ -679,6 +679,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "जाँचें और चालू करें होस्ट की पहुँच माँगता है और सहेजे गए एंडपॉइंट की जाँच करता है। कोई टूल कॉल नहीं होता।",
   "Testing saved endpoint…": "सहेजा गया एंडपॉइंट जाँचा जा रहा है…",
+  "Text to paste": "पेस्ट किया जाने वाला टेक्स्ट",
   "Text input": "टेक्स्ट इनपुट",
   "The annotated screenshot must use 3 MB or less": "टिप्पणी वाला स्क्रीनशॉट 3 MB या कम होना चाहिए",
   "The session changed. Enter the command again.": "सत्र बदल गया। कमांड फिर दर्ज करें।",

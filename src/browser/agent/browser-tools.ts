@@ -121,11 +121,12 @@ function operationPresentation(
         message: t("This click may submit a form, download a file, or navigate across origins"),
       }
     case "page.type":
-      return params.mode === "paste"
+      return params.mode === "paste" && typeof params.text === "string"
         ? {
             message: t(
               "Paste into this editor? This can replace the current selection and run page actions.",
             ),
+            pasteText: params.text,
           }
         : undefined
     case "page.selectOption":
