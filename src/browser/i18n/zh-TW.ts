@@ -453,6 +453,8 @@ export default {
   "Page activity needs attention": "網頁活動需要處理",
   "Page condition was not observed": "未觀察到網頁條件",
   "Page summary": "網頁摘要",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "要貼到此編輯器中嗎？這可能會取代目前選取的內容，並觸發網頁動作。",
   "Pasted image": "貼上的圖片",
   "Pasted image {number}": "貼上的圖片 {number}",
   "Pen width": "筆畫寬度",

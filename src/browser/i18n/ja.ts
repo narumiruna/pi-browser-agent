@@ -484,6 +484,8 @@ export default {
   "Page activity needs attention": "ページの処理に対応が必要です",
   "Page condition was not observed": "ページの条件を確認できませんでした",
   "Page summary": "ページの要約",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "このエディターに貼り付けますか？現在の選択範囲が置き換えられ、ページ上で操作が実行される可能性があります。",
   "Pasted image": "貼り付けた画像",
   "Pasted image {number}": "貼り付けた画像 {number}",
   "Pen width": "ペンの太さ",

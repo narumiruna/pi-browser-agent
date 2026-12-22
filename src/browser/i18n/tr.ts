@@ -495,6 +495,8 @@ export default {
   "Page activity needs attention": "Sayfa etkinliği dikkat gerektiriyor",
   "Page condition was not observed": "Sayfa koşulu gözlemlenmedi",
   "Page summary": "Sayfa özeti",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "Bu düzenleyiciye yapıştırılsın mı? Bu işlem mevcut seçimin yerini alabilir ve sayfa işlemlerini tetikleyebilir.",
   "Pasted image": "Yapıştırılan resim",
   "Pasted image {number}": "Yapıştırılan resim {number}",
   "Pen width": "Kalem kalınlığı",

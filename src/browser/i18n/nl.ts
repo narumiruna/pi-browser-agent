@@ -504,6 +504,8 @@ export default {
   "Page activity needs attention": "Pagina-activiteit vereist aandacht",
   "Page condition was not observed": "Paginavoorwaarde niet waargenomen",
   "Page summary": "Paginasamenvatting",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "In deze editor plakken? Dit kan de huidige selectie vervangen en acties op de pagina uitvoeren.",
   "Pasted image": "Geplakte afbeelding",
   "Pasted image {number}": "Geplakte afbeelding {number}",
   "Pen width": "Pendikte",

@@ -507,6 +507,8 @@ export default {
   "Page activity needs attention": "L’attività sulla pagina richiede attenzione",
   "Page condition was not observed": "La condizione della pagina non è stata rilevata",
   "Page summary": "Riepilogo della pagina",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "Incollare in questo editor? Questa operazione può sostituire la selezione corrente ed eseguire azioni della pagina.",
   "Pasted image": "Immagine incollata",
   "Pasted image {number}": "Immagine incollata {number}",
   "Pen width": "Spessore del tratto",

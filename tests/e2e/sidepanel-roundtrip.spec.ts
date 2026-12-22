@@ -18,6 +18,7 @@ import {
   finalTextResponse as finalText,
   toolCallResponse as toolCall,
 } from "./support/mock-codex.js"
+import { installMonacoFixture } from "./support/monaco-fixture.js"
 
 function startFixture(): Promise<{ port: number; server: Server }> {
   const server = createServer((request, response) => {
@@ -2706,10 +2707,14 @@ test("runs mocked model tool calls from the Side Panel through the current tab",
   tabContext = await waitForCurrentTab(`http://127.0.0.1:${fixture.port}/`)
 })
 
-async function prepareFeatureSession(modelId = "gpt-5.6-terra"): Promise<void> {
+async function prepareFeatureSession(
+  modelId = "gpt-5.6-terra",
+  confirmationMode = "balanced",
+): Promise<void> {
+  const settings = { modelId, confirmationMode }
   // Do not replace credentials while a preceding reload is still initializing its store.
   await expect(controller.locator("#auth-status")).toHaveAttribute("data-logged-in", /true|false/)
-  await controller.evaluate(async (modelId) => {
+  await controller.evaluate(async ({ modelId, confirmationMode }) => {
     const access = `e30.${btoa(JSON.stringify({ "https://api.openai.com/auth": { chatgpt_account_id: "test-account" } }))}.signature`
     const stored = await chrome.storage.local.get("piBrowserAgentSettings")
     await chrome.storage.local.set({
@@ -2726,6 +2731,7 @@ async function prepareFeatureSession(modelId = "gpt-5.6-terra"): Promise<void> {
         ...(stored.piBrowserAgentSettings as Record<string, unknown> | undefined),
         modelProvider: "openai-codex",
         modelId,
+        confirmationMode,
       },
       piBrowserAgentApprovedHostPermissions: [
         "http://127.0.0.1/*",
@@ -2733,7 +2739,7 @@ async function prepareFeatureSession(modelId = "gpt-5.6-terra"): Promise<void> {
         "https://chatgpt.com/*",
       ],
     })
-  }, modelId)
+  }, settings)
   await controller.reload()
   await expect(controller.locator("#auth-status")).toHaveText(
     "OpenAI Codex configured with an account",
@@ -4347,20 +4353,91 @@ test("selects page elements without activating them and sends bounded structured
   }
 })
 
+interface ElementSnapshot {
+  snapshotId: string
+  elements: Array<{ name: string; ref: string; type: string }>
+}
+
+function findSnapshot(value: unknown): ElementSnapshot | undefined {
+  if (typeof value === "string" && value.startsWith("[Untrusted browser element descriptions"))
+    return JSON.parse(value.slice(value.indexOf("\n") + 1))
+  // A continuation can contain several discoveries. Only the last one is valid.
+  if (value && typeof value === "object")
+    for (const item of Object.values(value).reverse()) {
+      const found = findSnapshot(item)
+      if (found) return found
+    }
+  return undefined
+}
+
+for (const mode of ["strict", "balanced", "convenient"]) {
+  test(`Monaco paste asks for fresh confirmation in ${mode} mode`, async () => {
+    await prepareFeatureSession(undefined, mode)
+    const { events, proxy, lines, other } = await installMonacoFixture(page)
+    const snapshots = new Set<string>()
+    let turn = 0
+    await context.route(codexUrl, async (route) => {
+      const index = turn++
+      let body: string
+      if (index === 6) body = finalText(index, "Monaco round trip complete.")
+      else if (index % 2 === 0) body = toolCall(index, "browser_list_elements", { role: "textbox" })
+      else {
+        const snapshot = findSnapshot(route.request().postDataJSON())
+        const editor = snapshot?.elements.find((entry) => entry.type === "monaco")
+        if (!snapshot || !editor) throw new Error("Missing discovered Monaco editor")
+        expect(editor).toMatchObject({ role: "textbox", actions: ["paste"] })
+        expect(JSON.stringify(snapshot)).not.toMatch(/private-model|private-proxy|#check/)
+        snapshots.add(snapshot.snapshotId)
+        body = toolCall(index, "browser_type", {
+          snapshotId: snapshot.snapshotId,
+          ref: editor.ref,
+          mode: "paste",
+          text: "String\n#check α → β",
+        })
+      }
+      await route.fulfill({ status: 200, contentType: "text/event-stream", body })
+    })
+    try {
+      await controller.locator("#prompt").fill("Discover before each of three paste requests.")
+      await controller.locator("#send").click()
+      const dialog = controller.locator("#confirm-dialog")
+      for (const [index, action] of ["cancel", "confirm", "escape"].entries()) {
+        await expect.poll(() => snapshots.size).toBe(index + 1)
+        await expect(dialog).toBeVisible()
+        const message = await dialog.locator("#confirm-message").textContent()
+        expect(message?.split("\n")[0]).toBe(
+          "Paste into this editor? This can replace the current selection and run page actions.",
+        )
+        expect(message).not.toContain("without a dialog")
+        expect(await events()).toEqual(index === 2 ? ["focus", "paste"] : [])
+        if (action === "escape") {
+          await proxy.blur()
+          await dialog.press("Escape")
+        } else await dialog.locator(`button[value="${action}"]`).click()
+      }
+      await expect(controller.locator("#transcript")).toContainText("Monaco round trip complete.")
+      await expect(controller.locator("#run-status")).toHaveText("Ready")
+      await controller.reload()
+      await waitForConversationReady(controller)
+      await expect(controller.locator("#transcript")).toContainText("Monaco round trip complete.")
+      await expect(dialog).toBeHidden()
+      expect(turn).toBe(7)
+      expect(await events()).toEqual(["focus", "paste"])
+      expect(await lines.textContent()).toBe("#check String\n#check α → β -- tail")
+      await expect(proxy).toHaveValue("private-proxy")
+      await expect(other).toHaveValue("untouched")
+    } finally {
+      await context.unroute(codexUrl)
+      await page.reload()
+      tabContext = await waitForCurrentTab(page.url())
+    }
+  })
+}
+
 test("feeds actual discovered references back through mocked model tools and confirmations", async () => {
   await prepareFeatureSession()
   let turn = 0
-  let snapshot: { snapshotId: string; elements: Array<{ name: string; ref: string }> } | undefined
-  function findSnapshot(value: unknown): typeof snapshot {
-    if (typeof value === "string" && value.startsWith("[Untrusted browser element descriptions"))
-      return JSON.parse(value.slice(value.indexOf("\n") + 1))
-    if (value && typeof value === "object")
-      for (const item of Object.values(value)) {
-        const found = findSnapshot(item)
-        if (found) return found
-      }
-    return undefined
-  }
+  let snapshot: ElementSnapshot | undefined
   const target = (name: string) => {
     const element = snapshot?.elements.find((element) => element.name === name)
     if (!snapshot || !element) throw new Error(`Missing discovered ${name}`)

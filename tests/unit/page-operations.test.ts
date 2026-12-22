@@ -59,6 +59,41 @@ describe("page operations", () => {
     expect(JSON.stringify(result)).not.toContain("private value")
   })
 
+  test("excludes Monaco's rendered draft without excluding the surrounding app", async () => {
+    document.body.innerHTML = `<div class="app monaco-editor"><p>Public</p><div class="monaco-editor"><div class="overflow-guard">
+        <textarea class="inputarea" role="textbox">Private input</textarea>
+        <div class="view-lines"><span>Private draft</span></div>
+      </div></div></div>`
+    for (const element of document.querySelectorAll<HTMLElement>("body, div, p, span, textarea"))
+      makeRendered(element, element.textContent ?? "")
+    const page = await executePageOperation("getVisibleText", {}, false)
+    expect(page).toMatchObject({ ok: true, result: { text: expect.stringContaining("Public") } })
+    expect(JSON.stringify(page)).not.toContain("Private")
+    for (const operation of ["getVisibleText", "findText"] as const)
+      expect(
+        await executePageOperation(
+          operation,
+          { selector: ".view-lines span", query: "Private" },
+          false,
+        ),
+      ).toMatchObject({ ok: false, error: { code: "PERMISSION_DENIED" } })
+    expect(
+      await executePageOperation("type", { selector: "textarea", text: "replacement" }, true),
+    ).toMatchObject({ ok: false, error: { code: "NOT_SUPPORTED" } })
+    expect(document.querySelector("textarea")?.value).toBe("Private input")
+  })
+
+  test("does not downgrade a paste or unknown mode to an ordinary selector write", async () => {
+    document.body.innerHTML = "<textarea>unchanged</textarea>"
+    const area = document.querySelector("textarea") as HTMLTextAreaElement
+    makeVisible(area)
+    for (const mode of ["paste", "bad", null])
+      expect(
+        await executePageOperation("type", { selector: "textarea", mode, text: "changed" }, true),
+      ).toMatchObject({ ok: false, error: { code: "INVALID_REQUEST" } })
+    expect(area.value).toBe("unchanged")
+  })
+
   test("excludes editable and form subtrees from full-page and scoped reads", async () => {
     document.body.innerHTML = `<main><p id="before">Public before</p><div contenteditable="true"><span id="draft">Private draft</span></div><textarea>Private textarea</textarea><select><option>Private option</option></select><p id="after">Public after</p></main>`
     const main = document.querySelector<HTMLElement>("main") as HTMLElement

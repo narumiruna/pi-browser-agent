@@ -508,6 +508,8 @@ export default {
   "Page activity needs attention": "L’activité sur la page nécessite votre attention",
   "Page condition was not observed": "La condition de la page n’a pas été observée",
   "Page summary": "Résumé de la page",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "Coller dans cet éditeur ? Cela peut remplacer la sélection actuelle et déclencher des actions sur la page.",
   "Pasted image": "Image collée",
   "Pasted image {number}": "Image collée {number}",
   "Pen width": "Épaisseur du trait",

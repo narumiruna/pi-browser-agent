@@ -82,7 +82,7 @@ Chrome's speech service may process the audio. Only the editable transcript goes
 | IndexedDB `pi-browser-agent-sessions` | Complete messages, tool results, model state, names, timestamps, optional domain labels, branches, and embedded images | Until retention removes them or the user deletes them |
 | Memory | Live agent, partial streams, confirmations, login state, unsent images and selections, overlays, strokes, temporary region source, and skill reviews | Life of the relevant view, page, or worker at most |
 
-**Strict** asks for each protected operation. **Balanced** (new installations) remembers matching operations and targets or arguments until Chrome restarts. **Convenient** remembers them across restarts. Clearing approvals in Settings or changing modes clears both sets. No mode replaces Chrome permission. Form submissions, downloads, and protected clicks without a stable target always require fresh confirmation.
+**Strict** asks for each protected operation. **Balanced** (new installations) remembers matching operations and targets or arguments until Chrome restarts. **Convenient** remembers them across restarts. Clearing approvals in Settings or changing modes clears both sets. No mode replaces Chrome permission. Form submissions, downloads, Monaco pastes and protected clicks without a stable target always require fresh confirmation.
 
 Remembered approvals store fingerprints, not raw WebMCP arguments, bookmark queries, or full URLs. This restriction is specific to the approval records, not conversation history.
 

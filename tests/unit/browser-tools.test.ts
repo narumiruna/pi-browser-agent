@@ -1,11 +1,156 @@
 import { Value } from "typebox/value"
 import { afterEach, describe, expect, test, vi } from "vitest"
 import { createBrowserTools } from "../../src/browser/agent/browser-tools.js"
+import { ConfirmationPolicy } from "../../src/browser/agent/confirmation-policy.js"
+import { setLanguagePreference } from "../../src/browser/i18n/index.js"
 import { SCREENSHOT_HOST_PERMISSION } from "../../src/browser/permissions.js"
+import { parseRuntimeRequest, REQUEST_LIMITS } from "../../src/browser/runtime/messages.js"
 import { MAX_TEXT_RESULT_BYTES } from "../../src/browser/runtime/types.js"
+import { CONFIRMATION_MODES, type ConfirmationMode } from "../../src/browser/storage.js"
 
 afterEach(() => {
+  setLanguagePreference("en")
   vi.unstubAllGlobals()
+})
+
+describe("browser_type paste", () => {
+  const tabContext = { tabId: 1, url: "https://example.test/", epoch: 1 }
+  const reference = { snapshotId: "11111111-1111-1111-1111-111111111111", ref: "e1" }
+  const paste = { ...reference, mode: "paste", text: "#check Nat\n-- ∀ α : Type, α → α 😀" }
+  const details = { ...reference, action: "paste" }
+  const result = {
+    ...reference,
+    dispatched: true,
+    finalStateVerified: false,
+    snapshotInvalidated: true,
+  }
+
+  test("schema and parser agree on explicit, nonempty, reference-only paste", () => {
+    const tools = createBrowserTools(vi.fn())
+    const type = tools.find((tool) => tool.name === "browser_type")
+    if (!type) throw new Error("Missing type tool")
+    const check = (params: object, valid: boolean) => {
+      expect(Value.Check(type.parameters, params)).toBe(valid)
+      const parse = () =>
+        parseRuntimeRequest({ kind: "request", requestId: "1", method: "page.type", params })
+      if (valid) {
+        expect(parse().params).toEqual(params)
+        expect(type.prepareArguments?.(params)).toEqual(params)
+      } else {
+        expect(parse).toThrow("Malformed")
+        expect(() => type.prepareArguments?.(params)).toThrow("Invalid paste")
+      }
+    }
+    for (const params of [
+      { selector: "#field", text: "" },
+      { ...reference, text: "" },
+      paste,
+      { ...paste, text: " \n" },
+    ])
+      check(params, true)
+    for (const params of [
+      { mode: "paste", selector: "#field", text: "x" },
+      { ...paste, selector: "#field" },
+      { ...paste, selector: null },
+      { ...paste, extra: true },
+      { ...paste, mode: "replace" },
+      { ...paste, mode: null },
+      { ...paste, text: "" },
+      { ...paste, text: 42 },
+      { ...reference, mode: "paste" },
+      { mode: "paste", text: "x", ref: "e1" },
+      { mode: "paste", text: "x", snapshotId: reference.snapshotId },
+      { ...paste, ref: "e0" },
+      { ...paste, snapshotId: "invalid" },
+    ])
+      check(params, false)
+    for (const character of ["x", "😀"]) {
+      const text = character.repeat(REQUEST_LIMITS.typedText)
+      check({ ...paste, text }, true)
+      check({ ...paste, text: text + character }, false)
+    }
+    const click = tools.find((tool) => tool.name === "browser_click")
+    expect(click && Value.Check(click.parameters, { ...reference, mode: "paste" })).toBe(false)
+  })
+
+  function setup(mode: ConfirmationMode) {
+    const sendMessage = vi.fn(async (request: { method: string; confirmed?: boolean }) => {
+      if (request.method === "app.getState") return { ok: true, result: { tabContext } }
+      if (!request.confirmed)
+        return {
+          ok: false,
+          error: { code: "CONFIRMATION_REQUIRED", message: "Worker message", details },
+        }
+      return { ok: true, result }
+    })
+    vi.stubGlobal("chrome", { runtime: { sendMessage } })
+    const show = vi.fn().mockResolvedValue(true)
+    const policy = new ConfirmationPolicy(() => mode, show)
+    const confirm = vi.fn(policy.confirm.bind(policy))
+    const tool = createBrowserTools(confirm).find((item) => item.name === "browser_type")
+    if (!tool) throw new Error("Missing type tool")
+    return { tool, sendMessage, show, confirm }
+  }
+
+  test.each(CONFIRMATION_MODES)("requires fresh paste consent in %s mode", async (mode) => {
+    const { tool, sendMessage, show, confirm } = setup(mode)
+    for (const id of ["first", "second"]) {
+      const response = await tool.execute(id, paste, undefined)
+      expect(response.details).toEqual(result)
+      expect(response.content).toEqual([{ type: "text", text: JSON.stringify(result, null, 2) }])
+      expect(sendMessage).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          method: "page.type",
+          params: paste,
+          tabContext,
+          confirmed: true,
+        }),
+      )
+    }
+    expect(sendMessage).toHaveBeenCalledTimes(6)
+    expect(show).toHaveBeenCalledTimes(2)
+    expect(show).toHaveBeenLastCalledWith("Worker message", details, undefined, {
+      message:
+        "Paste into this editor? This can replace the current selection and run page actions.",
+    })
+    for (const args of confirm.mock.calls) expect(args[3]).toBeUndefined()
+  })
+
+  test("localizes the trusted warning and never retries a lost paste reply", async () => {
+    setLanguagePreference("fr")
+    const { tool, sendMessage, show } = setup("balanced")
+    show.mockImplementationOnce(async () => {
+      sendMessage.mockRejectedValueOnce(new Error("Lost reply"))
+      return true
+    })
+    await expect(tool.execute("id", paste, undefined)).rejects.toThrow("Lost reply")
+    expect(show).toHaveBeenCalledExactlyOnceWith("Worker message", details, undefined, {
+      message: expect.stringContaining("Coller dans cet éditeur"),
+    })
+    expect(sendMessage).toHaveBeenCalledTimes(3)
+  })
+
+  test.each(CONFIRMATION_MODES)(
+    "does not send a declined or cancelled paste in %s mode",
+    async (mode) => {
+      const { tool, sendMessage, show } = setup(mode)
+      show.mockResolvedValueOnce(false)
+      await expect(tool.execute("decline", paste, undefined)).rejects.toMatchObject({
+        code: "PERMISSION_DENIED",
+      })
+      const controller = new AbortController()
+      show.mockImplementationOnce(async () => {
+        controller.abort()
+        return true
+      })
+      await expect(tool.execute("abort", paste, controller.signal)).rejects.toMatchObject({
+        code: "REQUEST_CANCELLED",
+      })
+      expect(show).toHaveBeenCalledTimes(2)
+      expect(sendMessage).toHaveBeenCalledTimes(4)
+      expect(sendMessage).not.toHaveBeenCalledWith(expect.objectContaining({ confirmed: true }))
+    },
+  )
 })
 
 describe("browser agent tools", () => {

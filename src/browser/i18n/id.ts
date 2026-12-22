@@ -489,6 +489,8 @@ export default {
   "Page activity needs attention": "Aktivitas halaman perlu perhatian",
   "Page condition was not observed": "Kondisi halaman tidak teramati",
   "Page summary": "Ringkasan halaman",
+  "Paste into this editor? This can replace the current selection and run page actions.":
+    "Tempel di editor ini? Tindakan ini dapat mengganti teks yang sedang dipilih dan menjalankan tindakan di halaman.",
   "Pasted image": "Gambar yang ditempel",
   "Pasted image {number}": "Gambar yang ditempel {number}",
   "Pen width": "Lebar pena",
