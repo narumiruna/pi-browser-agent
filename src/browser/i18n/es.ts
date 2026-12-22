@@ -723,6 +723,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "Probar y activar solicita acceso al host y comprueba el endpoint guardado. No se invoca ninguna herramienta.",
   "Testing saved endpoint…": "Probando el endpoint guardado…",
+  "Text to paste": "Texto que se pegará",
   "Text input": "Entrada de texto",
   "The annotated screenshot must use 3 MB or less": "La captura anotada debe ocupar 3 MB o menos",
   "The session changed. Enter the command again.":

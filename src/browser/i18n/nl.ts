@@ -718,6 +718,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "Testen en inschakelen vraagt toegang tot de host en controleert het opgeslagen eindpunt. Er wordt geen hulpmiddel aangeroepen.",
   "Testing saved endpoint…": "Opgeslagen eindpunt testen…",
+  "Text to paste": "Te plakken tekst",
   "Text input": "Tekstinvoer",
   "The annotated screenshot must use 3 MB or less":
     "De geannoteerde schermafbeelding mag maximaal 3 MB groot zijn",

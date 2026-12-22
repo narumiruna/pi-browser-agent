@@ -118,6 +118,7 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
   const newSessionButton = element<HTMLButtonElement>("new-session")
   const confirmDialog = element<HTMLDialogElement>("confirm-dialog")
   const confirmMessage = element<HTMLElement>("confirm-message")
+  const pastePreview = element<HTMLElement>("confirm-paste-preview")
   const confirmError = element<HTMLElement>("confirm-error")
   const confirmActionButton = element<HTMLButtonElement>("confirm-action")
   const sendButton = element<HTMLButtonElement>("send")
@@ -207,13 +208,17 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
     presentation?: ConfirmationPresentation,
   ): Promise<boolean> {
     const displayedMessage = presentation?.message ?? message
-    const detailText = details ? JSON.stringify(details, null, 2) : ""
-    confirmMessage.textContent = detailText
-      ? `${displayedMessage}\n${detailText}`
-      : displayedMessage
+    const pasteText = presentation?.pasteText
+    confirmMessage.textContent =
+      details && pasteText === undefined
+        ? `${displayedMessage}\n${JSON.stringify(details, null, 2)}`
+        : displayedMessage
+    pastePreview.textContent = pasteText ?? ""
+    pastePreview.hidden = pasteText === undefined
     confirmError.textContent = ""
     confirmDialog.returnValue = "cancel"
     confirmDialog.showModal()
+    pastePreview.scrollTop = 0
     return new Promise((resolve) => {
       let finished = false
       const requestRequiredAccess = (event: MouseEvent): void => {
@@ -256,6 +261,8 @@ export async function initializeConversationPage(params: URLSearchParams): Promi
         signal?.removeEventListener("abort", cancel)
         confirmDialog.removeEventListener("cancel", dismiss)
         confirmActionButton.removeEventListener("click", requestRequiredAccess)
+        pastePreview.hidden = true
+        pastePreview.textContent = ""
         resolve(confirmDialog.returnValue === "confirm" && !signal?.aborted)
       }
       const dismiss = (): void => {

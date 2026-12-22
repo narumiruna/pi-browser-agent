@@ -163,6 +163,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
+:where(#confirm-paste-preview):focus-visible,
 summary:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
@@ -1973,6 +1974,18 @@ dialog p {
 #confirm-message {
   max-height: 55vh;
   overflow: auto;
+}
+
+#confirm-paste-preview {
+  max-height: 20vh;
+  overflow: auto;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  font-family: ui-monospace, monospace;
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
 }
 
 #confirm-error {

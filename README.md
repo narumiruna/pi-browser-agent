@@ -45,7 +45,7 @@ Load the production artifact:
 
 **Browser action confirmations:** Choose **Strict** to confirm every protected action. **Balanced** can reuse matching approvals until Chrome restarts; **Convenient** can reuse them across restarts. Even identical WebMCP calls can have side effects. Use **Clear remembered approvals** in Settings or switch modes to revoke shortcuts. Chrome's own permission prompts remain separate.
 
-**Paste into a code editor:** In a supported Monaco editor such as [Lean Playground](https://live.lean-lang.org/), place the cursor or select text, then ask Pi to paste. Confirm each paste and check the result in the editor. Pi does not use the system clipboard. See [typing and pasting](docs/browser-interactions.md#browser_type).
+**Paste into a code editor:** In a supported Monaco editor such as [Lean Playground](https://live.lean-lang.org/), place the cursor or select text, then ask Pi to paste. Review the full text before you confirm each paste. Check the result in the editor. Pi does not use the system clipboard. See [typing and pasting](docs/browser-interactions.md#browser_type).
 
 Voice input uses Chrome's Web Speech service in the browser language. Spoken audio may be processed by the browser's speech provider; only the resulting editable transcript is submitted to Pi when you select **Send**.
 

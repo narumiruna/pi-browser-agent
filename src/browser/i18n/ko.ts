@@ -688,6 +688,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "'테스트 및 활성화'는 호스트 액세스 권한을 요청하고 저장된 엔드포인트를 확인합니다. 도구는 호출하지 않습니다.",
   "Testing saved endpoint…": "저장된 엔드포인트 테스트 중…",
+  "Text to paste": "붙여넣을 텍스트",
   "Text input": "텍스트 입력",
   "The annotated screenshot must use 3 MB or less": "주석이 달린 스크린샷은 3 MB 이하여야 합니다",
   "The session changed. Enter the command again.": "세션이 변경되었습니다. 명령을 다시 입력하세요.",

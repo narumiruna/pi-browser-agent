@@ -100,6 +100,8 @@ WebMCP differs from tools that first ask the worker whether confirmation is nece
 
 Inject only fixed operations, never arbitrary code, credentials or transcripts. The worker tracks snapshot freshness. The isolated world holds the actual DOM nodes and private comparison data, including form and control payloads. A reference must still identify the same action, not just an element that looks the same. Never fall back to a selector when a reference goes stale.
 
+The Side Panel takes the Monaco paste preview from the pending `browser_type` request, not from the page. It clears the preview when the confirmation dialog closes.
+
 For Monaco, the isolated registry binds the textarea to its editor root, overflow guard, rendered lines and available model identity. Discovery and details use the rendered surface for geometry. Only an explicit `page.type` paste with that reference can dispatch a plain-text paste event. Both the registry and worker expire the used snapshot on dispatch.
 
 Distinguish a completed mutation that caused navigation from navigation the worker has yet to perform. The former must not be reported as rejected merely because its snapshot expired. The latter still requires a fresh target. An unverified final state is not permission to retry. Never replay mutations or remote MCP calls automatically. See [browser interaction contracts](browser-interactions.md).

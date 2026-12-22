@@ -694,6 +694,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "Kiểm tra và bật yêu cầu quyền truy cập máy chủ và kiểm tra điểm cuối đã lưu. Không gọi công cụ nào.",
   "Testing saved endpoint…": "Đang kiểm tra điểm cuối đã lưu…",
+  "Text to paste": "Văn bản sẽ dán",
   "Text input": "Đầu vào văn bản",
   "The annotated screenshot must use 3 MB or less":
     "Ảnh chụp màn hình có chú thích phải có dung lượng từ 3 MB trở xuống",

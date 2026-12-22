@@ -112,6 +112,7 @@ describe("browser_type paste", () => {
     expect(show).toHaveBeenLastCalledWith("Worker message", details, undefined, {
       message:
         "Paste into this editor? This can replace the current selection and run page actions.",
+      pasteText: paste.text,
     })
     for (const args of confirm.mock.calls) expect(args[3]).toBeUndefined()
   })
@@ -126,6 +127,7 @@ describe("browser_type paste", () => {
     await expect(tool.execute("id", paste, undefined)).rejects.toThrow("Lost reply")
     expect(show).toHaveBeenCalledExactlyOnceWith("Worker message", details, undefined, {
       message: expect.stringContaining("Coller dans cet éditeur"),
+      pasteText: paste.text,
     })
     expect(sendMessage).toHaveBeenCalledTimes(3)
   })

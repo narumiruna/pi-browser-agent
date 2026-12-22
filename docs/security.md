@@ -31,7 +31,7 @@ Isolated picker checks do not establish full-extension compatibility. See the [k
 
 An element reference cannot replace site access, action confirmation, or a fresh target check. Check the original node, visibility, and action details again before acting, including after focus handlers run. A changed form, submitter, radio group, or option list can change the effect of an approved action. Keep private form payloads out of tool output and transcripts.
 
-Require fresh confirmation before each Monaco paste. Verify that the editor owns the same rendered input and visible code surface before and after focus. The page can handle the paste and run actions even if it cancels the event. Exclude the rendered editor content from element names and page-text reads. Sites that encode the document in a URL can still expose it through tab metadata.
+Require fresh confirmation before each Monaco paste. Display the complete proposed text as literal text, separate from the trusted warning. Do not read the editor contents to build the preview. Verify that the editor owns the same rendered input and visible code surface before and after focus. The page can handle the paste and run actions even if it cancels the event. Exclude the rendered editor content from element names and page-text reads. Sites that encode the document in a URL can still expose it through tab metadata.
 
 Visibility checks are conservative. They do not expose closed shadow-root slot assignments or evaluate arbitrary SVG filters and clipping shapes. Limiting filter parsing does not bound the browser's style computation. Search offsets are not stable identities, and a condition wait must not follow navigation.
 

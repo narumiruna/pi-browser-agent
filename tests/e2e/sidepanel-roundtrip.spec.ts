@@ -4374,6 +4374,11 @@ for (const mode of ["strict", "balanced", "convenient"]) {
   test(`Monaco paste asks for fresh confirmation in ${mode} mode`, async () => {
     await prepareFeatureSession(undefined, mode)
     const { events, proxy, lines, other } = await installMonacoFixture(page)
+    const pastes = [
+      `  <em>Not markup</em>\n${"x".repeat(500)}\n${"  #check Nat\n".repeat(80)}\tend  `,
+      "String\n#check α → β",
+      "Bool",
+    ]
     const snapshots = new Set<string>()
     let turn = 0
     await context.route(codexUrl, async (route) => {
@@ -4392,23 +4397,35 @@ for (const mode of ["strict", "balanced", "convenient"]) {
           snapshotId: snapshot.snapshotId,
           ref: editor.ref,
           mode: "paste",
-          text: "String\n#check α → β",
+          text: pastes[(index - 1) / 2],
         })
       }
       await route.fulfill({ status: 200, contentType: "text/event-stream", body })
     })
+    const viewport = controller.viewportSize()
     try {
+      await controller.setViewportSize({ width: 320, height: 720 })
       await controller.locator("#prompt").fill("Discover before each of three paste requests.")
       await controller.locator("#send").click()
       const dialog = controller.locator("#confirm-dialog")
+      const preview = dialog.getByRole("region", { name: "Text to paste" })
       for (const [index, action] of ["cancel", "confirm", "escape"].entries()) {
         await expect.poll(() => snapshots.size).toBe(index + 1)
         await expect(dialog).toBeVisible()
         const message = await dialog.locator("#confirm-message").textContent()
-        expect(message?.split("\n")[0]).toBe(
+        expect(message).toBe(
           "Paste into this editor? This can replace the current selection and run page actions.",
         )
-        expect(message).not.toContain("without a dialog")
+        await expect(dialog.locator("#confirm-action")).toBeInViewport()
+        await expect(preview).toBeVisible()
+        expect(await preview.textContent()).toBe(pastes[index])
+        await expect(preview.locator("em")).toHaveCount(0)
+        expect(await preview.evaluate((node) => node.scrollTop)).toBe(0)
+        if (index === 0) {
+          expect(await preview.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
+          await preview.press("End")
+          await expect.poll(() => preview.evaluate((node) => node.scrollTop)).toBeGreaterThan(0)
+        }
         expect(await events()).toEqual(index === 2 ? ["focus", "paste"] : [])
         if (action === "escape") {
           await proxy.blur()
@@ -4417,6 +4434,7 @@ for (const mode of ["strict", "balanced", "convenient"]) {
       }
       await expect(controller.locator("#transcript")).toContainText("Monaco round trip complete.")
       await expect(controller.locator("#run-status")).toHaveText("Ready")
+      await expect(dialog.locator("#confirm-paste-preview")).toBeEmpty()
       await controller.reload()
       await waitForConversationReady(controller)
       await expect(controller.locator("#transcript")).toContainText("Monaco round trip complete.")
@@ -4427,6 +4445,7 @@ for (const mode of ["strict", "balanced", "convenient"]) {
       await expect(proxy).toHaveValue("private-proxy")
       await expect(other).toHaveValue("untouched")
     } finally {
+      if (viewport) await controller.setViewportSize(viewport)
       await context.unroute(codexUrl)
       await page.reload()
       tabContext = await waitForCurrentTab(page.url())
@@ -4465,6 +4484,7 @@ test("feeds actual discovered references back through mocked model tools and con
       .fill("Discover, fill and click. Test cancelling then approving submit.")
     await controller.locator("#send").click()
     await expect(controller.locator("#confirm-dialog")).toBeVisible()
+    await expect(controller.locator("#confirm-paste-preview")).toBeHidden()
     await expect(page.locator("#title")).toHaveValue("Model reference")
     await expect(page.locator("#result")).toHaveText("clicked")
     await controller.locator('#confirm-dialog button[value="cancel"]').click()

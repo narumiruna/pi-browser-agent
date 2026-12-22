@@ -31,7 +31,7 @@ browser_list_elements({"role":"textbox","type":"monaco"})
 browser_type({"snapshotId":"<snapshotId>","ref":"e1","mode":"paste","text":"String"})
 ```
 
-Use the returned `snapshotId` and the editor's `ref` only if its actions include `paste`. Paste requires 1–50,000 Unicode code points and fresh confirmation in every confirmation mode. It does not use the system clipboard. Pi does not select the entire document. The selection **at dispatch**, not at discovery, determines what the editor can replace.
+Use the returned `snapshotId` and the editor's `ref` only if its actions include `paste`. Paste requires 1–50,000 Unicode code points and fresh confirmation in every confirmation mode. Review the full plain-text preview before you confirm. Scroll to check long text. Press **Esc** to cancel. Pi does not use the system clipboard. Pi does not select the entire document. The selection **at dispatch**, not at discovery, determines what the editor can replace.
 
 Only visible Monaco editors with one identifiable, editable textarea are supported. If the editor is not listed, do not target its internal input by selector. Editors with a different input mechanism are not supported.
 

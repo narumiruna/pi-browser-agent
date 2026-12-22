@@ -656,6 +656,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "ทดสอบและเปิดใช้งานจะขอสิทธิ์เข้าถึงโฮสต์และตรวจสอบปลายทางที่บันทึกไว้ ไม่มีการเรียกเครื่องมือ",
   "Testing saved endpoint…": "กำลังทดสอบปลายทางที่บันทึกไว้…",
+  "Text to paste": "ข้อความที่จะวาง",
   "Text input": "การป้อนข้อความ",
   "The annotated screenshot must use 3 MB or less": "ภาพหน้าจอที่มีคำอธิบายประกอบต้องมีขนาดไม่เกิน 3 MB",
   "The session changed. Enter the command again.": "เซสชันเปลี่ยนไปแล้ว ป้อนคำสั่งอีกครั้ง",

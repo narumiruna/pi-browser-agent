@@ -726,6 +726,7 @@ export default {
   "Test and enable requests host access and checks the saved endpoint. No tool is called.":
     "Tester et activer demande l’accès à l’hôte et vérifie le point de terminaison enregistré. Aucun outil n’est appelé.",
   "Testing saved endpoint…": "Test du point de terminaison enregistré…",
+  "Text to paste": "Texte à coller",
   "Text input": "Saisie de texte",
   "The annotated screenshot must use 3 MB or less":
     "La capture d’écran annotée ne doit pas dépasser 3 MB",

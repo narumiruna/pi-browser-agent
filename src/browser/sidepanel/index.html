@@ -777,10 +777,12 @@
       </div>
     </dialog>
 
-    <dialog id="confirm-dialog">
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
       <form method="dialog">
-        <h2>Confirm browser action</h2>
+        <h2 id="confirm-title">Confirm browser action</h2>
         <p id="confirm-message"></p>
+        <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: The bounded text preview needs keyboard scrolling. -->
+        <section id="confirm-paste-preview" aria-label="Text to paste" tabindex="0" hidden></section>
         <p id="confirm-error" role="alert"></p>
         <div class="dialog-actions">
           <button type="submit" value="cancel" class="subtle">Cancel</button>

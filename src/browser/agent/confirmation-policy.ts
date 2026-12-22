@@ -16,9 +16,11 @@ export interface ApprovalScope {
   bookmarkPermission?: boolean
 }
 
-/** Trusted local text only. Never sent to the worker or used as an approval identity. */
+/** Panel-only display data. Never sent to the worker or used as an approval identity. */
 export interface ConfirmationPresentation {
   message: string
+  /** Untrusted model text. Display it literally, separate from the trusted message. */
+  pasteText?: string
 }
 
 type ShowConfirmation = (
