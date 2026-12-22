@@ -1,5 +1,15 @@
 # pi-browser-agent
 
+## 0.15.0
+
+### Minor Changes
+
+- [#189](https://github.com/narumiruna/pi-browser-agent/pull/189) [`ccb19a8`](https://github.com/narumiruna/pi-browser-agent/commit/ccb19a822f7a3b6c44f081ec86379b8528a1c17b) Thanks [@narumiruna](https://github.com/narumiruna)! - Paste plain text at the cursor or replace selected text in supported Monaco editors, including Lean Playground. Each paste requires confirmation and leaves the system clipboard unchanged.
+
+### Patch Changes
+
+- [#191](https://github.com/narumiruna/pi-browser-agent/pull/191) [`057eebe`](https://github.com/narumiruna/pi-browser-agent/commit/057eebeda2e317198a856f4ed64b6129e4deefa2) Thanks [@narumiruna](https://github.com/narumiruna)! - Review the full text in the confirmation dialog before Pi pastes it into a Monaco editor.
+
 ## 0.14.1
 
 ### Patch Changes
