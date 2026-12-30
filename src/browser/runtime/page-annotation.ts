@@ -34,16 +34,7 @@ export type PageAnnotationSettings = {
   tool?: PageAnnotationTool
 }
 export type PageAnnotationOperation =
-  | "start"
-  | "tool"
-  | "color"
-  | "width"
-  | "undo"
-  | "clear"
-  | "freeze"
-  | "resume"
-  | "state"
-  | "stop"
+  "start" | "tool" | "color" | "width" | "undo" | "clear" | "freeze" | "resume" | "state" | "stop"
 export type PageAnnotationUpdate =
   | { clientId: string; action: "tool"; tool: PageAnnotationTool }
   | { clientId: string; action: "color"; color: PageAnnotationColor }

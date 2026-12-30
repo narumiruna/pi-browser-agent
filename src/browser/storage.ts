@@ -59,8 +59,7 @@ export interface AppSettings {
 
 // Returning undefined from a locked update cancels the settings write.
 export type SettingsUpdate =
-  | Partial<AppSettings>
-  | ((current: AppSettings) => Promise<Partial<AppSettings> | undefined>)
+  Partial<AppSettings> | ((current: AppSettings) => Promise<Partial<AppSettings> | undefined>)
 
 export interface PendingSelection {
   windowId: number
