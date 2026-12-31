@@ -32,7 +32,7 @@
     "version-packages": "changeset version && node scripts/sync-manifest-version.mjs && npm install --package-lock-only --ignore-scripts"
   },
   "dependencies": {
-    "@earendil-works/pi-agent-core": "^1.7.0",
+    "@earendil-works/pi-agent-core": "^1.11.0",
     "@earendil-works/pi-ai": "^1.7.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "dompurify": "3.5.1",
